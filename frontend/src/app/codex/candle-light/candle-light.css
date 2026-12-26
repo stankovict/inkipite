@@ -1,0 +1,47 @@
+:host { position: absolute; inset: 0; pointer-events: none; display: block; }
+
+/* candlelight from the upper left, never quite steady */
+.glow {
+  position: absolute;
+  left: -20%;
+  top: -30%;
+  width: 100%;
+  height: 120%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(closest-side at 50% 50%, rgba(255, 170, 90, 0.32), rgba(255, 140, 60, 0.08) 60%, transparent 100%);
+  animation: flicker 5s infinite;
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  13% { opacity: 0.86; }
+  21% { opacity: 0.97; transform: scale(1.02); }
+  37% { opacity: 0.9; }
+  52% { opacity: 1; transform: scale(0.99); }
+  64% { opacity: 0.83; }
+  71% { opacity: 0.95; }
+  88% { opacity: 0.88; transform: scale(1.01); }
+}
+
+.mote {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: rgba(255, 220, 160, 0.55);
+  filter: blur(1px);
+  animation: drift linear infinite;
+}
+
+@keyframes drift {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.8; }
+  50% { transform: translate(28px, -40px); }
+  85% { opacity: 0.6; }
+  100% { transform: translate(-10px, -90px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow { animation: none; }
+  .mote { display: none; }
+}

@@ -1,0 +1,113 @@
+@import '@fontsource/alegreya/400.css';
+@import '@fontsource/alegreya/400-italic.css';
+@import '@fontsource/alegreya/500.css';
+@import '@fontsource/alegreya/700.css';
+@import '@fontsource/alegreya-sc/500.css';
+@import '@fontsource/alegreya-sc/700.css';
+@import '@fontsource/uncial-antiqua/400.css';
+@import '@fontsource/pirata-one/400.css';
+
+:root {
+  --vellum: #ead9b4;
+  --ink: #2a1c12;
+  --ink-soft: #5b4532;
+  --faded: #8a7357;
+  --vermilion: #a8361c;
+  --lapis: #25407a;
+  --gold: #b8913a;
+  --gold-deep: #8c6a24;
+
+  --font-text: 'Alegreya', Georgia, serif;
+  --font-caps: 'Alegreya SC', Georgia, serif;
+  --font-initial: 'Uncial Antiqua', Georgia, serif;
+  --font-blackletter: 'Pirata One', Georgia, serif;
+
+  /* textures used by the book cover */
+  --desk-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.011' numOctaves='5' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.25 0 0 0 0 0.16 0 0 0 0.55 -0.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  --leather-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018 0.024' numOctaves='4' seed='21'/%3E%3CfeColorMatrix values='0 0 0 0 0.48 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  --leather-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='700'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.01 0 0 0 0.9 -0.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
+  --desk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.06 0 0 0 0 0.03 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --leather-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.01 0 0 0 0.6 -0.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
+  --leather-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.01 0 0 0 0.35 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--vellum); }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-text);
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink);
+  background-color: var(--vellum);
+  background-image:
+    radial-gradient(ellipse 38% 30% at 82% 78%, rgba(150, 105, 45, 0.20), transparent 70%),
+    radial-gradient(ellipse 20% 16% at 12% 88%, rgba(140, 95, 40, 0.16), transparent 70%),
+    radial-gradient(circle 3px at 63% 21%, rgba(120, 70, 30, 0.35), transparent),
+    radial-gradient(circle 2px at 66% 23%, rgba(120, 70, 30, 0.30), transparent),
+    radial-gradient(circle 4px at 9% 41%, rgba(120, 70, 30, 0.22), transparent),
+    radial-gradient(circle 2px at 91% 12%, rgba(120, 70, 30, 0.30), transparent),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.28 0 0 0 0 0.12 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.15 0 0 0 0.35 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+
+::selection { background: rgba(168, 54, 28, 0.22); }
+
+/* text that looks printed: slightly uneven, ink fading here and there */
+.inked { filter: url(#ink); }
+
+a { color: inherit; }
+
+button {
+  font-family: var(--font-caps);
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: var(--vermilion);
+  background: none;
+  border: none;
+  padding: 0.2rem 0.1rem;
+  cursor: pointer;
+  background-image: linear-gradient(rgba(168, 54, 28, 0.35), rgba(168, 54, 28, 0.35));
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+}
+
+button:hover { color: var(--ink); }
+
+button.seal {
+  color: #f6ead0;
+  padding: 0.45rem 1.2rem;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #c04a2c, #8a2a15 70%, #6e1f0e);
+  box-shadow: inset 0 1px 2px rgba(255, 220, 190, 0.35), 0 2px 6px rgba(90, 40, 10, 0.35);
+}
+
+button.seal:hover { filter: brightness(1.08); color: #fff6e6; }
+
+button:disabled { opacity: 0.5; cursor: default; }
+
+input, textarea {
+  font-family: var(--font-text);
+  font-size: 18px;
+  width: 100%;
+  color: var(--ink);
+  border: none;
+  border-radius: 10px;
+  padding: 0.5rem 0.7rem;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 248, 230, 0.55), rgba(255, 248, 230, 0.25));
+  box-shadow: inset 0 1px 5px rgba(110, 70, 28, 0.25);
+}
+
+textarea { resize: vertical; line-height: 1.6; }
+
+input::placeholder, textarea::placeholder { color: var(--faded); font-style: italic; }
+
+input:focus, textarea:focus {
+  outline: none;
+  box-shadow: inset 0 1px 5px rgba(110, 70, 28, 0.25), 0 0 0 3px rgba(168, 54, 28, 0.18);
+}

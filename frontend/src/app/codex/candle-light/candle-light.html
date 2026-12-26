@@ -1,0 +1,6 @@
+<div class="glow"></div>
+@for (m of motes; track $index) {
+  <span class="mote"
+        [style.left.%]="m.x" [style.top.%]="m.y" [style.width.px]="m.size" [style.height.px]="m.size"
+        [style.animation-duration.s]="m.duration" [style.animation-delay.s]="m.delay"></span>
+}

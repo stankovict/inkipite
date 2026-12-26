@@ -52,6 +52,10 @@ public class Project {
         this.description = description;
     }
 
+    public void changeCover(String coverImagePath) {
+        this.coverImagePath = coverImagePath;
+    }
+
     public UUID getId() { return id; }
     public String getName() { return name; }
     public String getDescription() { return description; }

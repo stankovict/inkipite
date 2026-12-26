@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="gold" cx="35%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#e8c97a"/>
+      <stop offset=".55" stop-color="#b8913a"/>
+      <stop offset="1" stop-color="#7d5c1e"/>
+    </radialGradient>
+    <radialGradient id="lapis" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#3d5fa3"/>
+      <stop offset="1" stop-color="#1a2f60"/>
+    </radialGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="7" fill="url(#gold)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="7" fill="none" stroke="#4a3018" stroke-opacity=".6" stroke-width="1"/>
+  <rect x="6.5" y="6.5" width="51" height="51" rx="4" fill="url(#lapis)"/>
+  <path d="M11 53 C 16 43, 9 35, 17 29 S 20 15, 13 11" fill="none" stroke="#d9b866" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M53 11 C 48 21, 55 29, 47 35 S 44 49, 51 53" fill="none" stroke="#d9b866" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="17" cy="29" r="2.3" fill="#c0402a"/>
+  <circle cx="47" cy="35" r="2.3" fill="#c0402a"/>
+  <path transform="translate(21.00 51) scale(0.02650 -0.02650)" d="M750 0H80V37Q134 37 168.5 48.5Q203 60 222.5 79.0Q242 98 249.0 123.0Q256 148 256 176V1266Q256 1286 248.5 1309.0Q241 1332 221.5 1351.5Q202 1371 168.0 1384.0Q134 1397 80 1397V1434H750V1397Q695 1397 660.5 1385.5Q626 1374 606.5 1354.5Q587 1335 580.0 1310.0Q573 1285 573 1257V176Q573 156 579.5 132.0Q586 108 604.5 87.0Q623 66 658.0 51.5Q693 37 750 37Z" fill="#f1e3c0" stroke="#2a1c12" stroke-width="40"/>
+</svg>

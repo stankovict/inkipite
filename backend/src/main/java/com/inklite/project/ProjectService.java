@@ -1,9 +1,11 @@
 package com.inklite.project;
 
 import com.inklite.shared.exception.NotFoundException;
+import com.inklite.shared.media.MediaStorage;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -13,13 +15,15 @@ import java.util.UUID;
 public class ProjectService {
 
     private final ProjectRepository repository;
+    private final MediaStorage mediaStorage;
 
-    public ProjectService(ProjectRepository repository) {
+    public ProjectService(ProjectRepository repository, MediaStorage mediaStorage) {
         this.repository = repository;
+        this.mediaStorage = mediaStorage;
     }
 
     public List<ProjectResponse> findAll() {
-        return repository.findAll(Sort.by("name")).stream()
+        return repository.findAll(Sort.by("createdAt")).stream()
                 .map(ProjectResponse::from)
                 .toList();
     }
@@ -43,7 +47,41 @@ public class ProjectService {
 
     @Transactional
     public void delete(UUID id) {
-        repository.delete(getProject(id));
+        Project project = getProject(id);
+        if (project.getCoverImagePath() != null) {
+            mediaStorage.delete(project.getCoverImagePath());
+        }
+        repository.delete(project);
+    }
+
+    @Transactional
+    public ProjectResponse uploadCover(UUID id, MultipartFile file) {
+        Project project = getProject(id);
+        String oldPath = project.getCoverImagePath();
+        String newPath = mediaStorage.saveImage(file, "covers", id.toString());
+        if (oldPath != null && !oldPath.equals(newPath)) {
+            mediaStorage.delete(oldPath);
+        }
+        project.changeCover(newPath);
+        return ProjectResponse.from(repository.saveAndFlush(project));
+    }
+
+    public StoredImage getCover(UUID id) {
+        String path = getProject(id).getCoverImagePath();
+        if (path == null) {
+            throw new NotFoundException("Project has no cover: " + id);
+        }
+        return new StoredImage(mediaStorage.load(path), mediaStorage.contentType(path));
+    }
+
+    @Transactional
+    public ProjectResponse deleteCover(UUID id) {
+        Project project = getProject(id);
+        if (project.getCoverImagePath() != null) {
+            mediaStorage.delete(project.getCoverImagePath());
+            project.changeCover(null);
+        }
+        return ProjectResponse.from(repository.saveAndFlush(project));
     }
 
     private Project getProject(UUID id) {

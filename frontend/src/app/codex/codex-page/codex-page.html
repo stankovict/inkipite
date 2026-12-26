@@ -1,0 +1,83 @@
+@if (showSpread()) {
+  <div class="spread">
+    <aside class="margin inked" aria-hidden="true"></aside>
+
+    <section class="page left">
+      <div class="rubric inked">Liber mundi · knjiga sveta</div>
+
+      @if (error(); as message) {
+        <p class="error inked">{{ message }}</p>
+      }
+
+      @if (world(); as w) {
+        @if (!editing()) {
+          <h1 class="title inked">{{ w.name }}</h1>
+          <button type="button" class="edit" (click)="startEditing()">uredi</button>
+
+          <div class="intro inked">
+            @if (firstLetter()) {
+              <app-illuminated-initial [letter]="firstLetter()" />
+              <p>{{ firstRest() }}</p>
+              @for (p of otherParagraphs(); track $index) {
+                <p>{{ p }}</p>
+              }
+            } @else {
+              <p class="empty">Ovde ide uvod u tvoj svet. Klikni „uredi” i napiši ga.</p>
+            }
+          </div>
+        } @else {
+          <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
+            <label>
+              <span class="label">Naslov</span>
+              <input formControlName="name" />
+            </label>
+            @if (form.controls.name.touched && form.controls.name.invalid) {
+              <span class="field-error">Naslov je obavezan.</span>
+            }
+            <label>
+              <span class="label">Uvod</span>
+              <textarea formControlName="description" rows="9"
+                        placeholder="Prazan red između pasusa pravi novi pasus."></textarea>
+            </label>
+            <div class="actions">
+              <button type="submit" class="seal" [disabled]="saving()">sačuvaj</button>
+              <button type="button" (click)="cancel()">odustani</button>
+            </div>
+          </form>
+        }
+
+        <nav class="toc inked" aria-label="Sadržaj">
+          <h2>Sadržaj</h2>
+          @for (s of sections; track s.title) {
+            <span class="toc-row" title="Uskoro">
+              <span class="pil">¶</span>{{ s.title }}<span class="dots"></span><span class="num">{{ s.count }}</span>
+            </span>
+          }
+        </nav>
+      }
+    </section>
+
+    <section class="page right">
+      <div class="map-title inked">Mappa mundi</div>
+      <div class="map-slot">
+        <p class="map-hint inked">Ovde živi tvoja mapa.</p>
+        <p class="map-sub inked">Uskoro ćeš ovde moći da dodaš svoju mapu i označiš mesta na njoj.</p>
+      </div>
+    </section>
+
+    <button type="button" class="close-book" (click)="close()">zatvori knjigu</button>
+    <div class="folio inked">fol. i</div>
+  </div>
+}
+
+@if (showCover()) {
+  <app-book-cover
+    [title]="world()?.name ?? ''"
+    [coverUrl]="coverUrl()"
+    [uploading]="uploading()"
+    [error]="error()"
+    (openingStarted)="showSpread.set(true)"
+    (opened)="showCover.set(false)"
+    (fileSelected)="uploadCover($event)"
+    (removeRequested)="removeCover()" />
+}

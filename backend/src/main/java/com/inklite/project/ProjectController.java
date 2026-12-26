@@ -1,8 +1,13 @@
 package com.inklite.project;
 
 import jakarta.validation.Valid;
+import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -43,5 +48,25 @@ public class ProjectController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID id) {
         service.delete(id);
+    }
+
+    @PostMapping(path = "/{id}/cover", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ProjectResponse uploadCover(@PathVariable UUID id,
+                                       @RequestParam("file") MultipartFile file) {
+        return service.uploadCover(id, file);
+    }
+
+    @GetMapping("/{id}/cover")
+    public ResponseEntity<Resource> cover(@PathVariable UUID id) {
+        StoredImage image = service.getCover(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(image.contentType()))
+                .cacheControl(CacheControl.noCache())
+                .body(image.resource());
+    }
+
+    @DeleteMapping("/{id}/cover")
+    public ProjectResponse deleteCover(@PathVariable UUID id) {
+        return service.deleteCover(id);
     }
 }

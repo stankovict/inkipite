@@ -9,3 +9,10 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+inklite:
+  media-dir: ${user.home}/inklite/media
