@@ -1,11 +1,11 @@
 @if (showSpread()) {
-  <div class="spread">
+  <div class="spread" [class.fade-in]="showCover()">
     <aside class="margin inked" aria-hidden="true"></aside>
 
     <section class="page left">
       <div class="rubric inked">Liber mundi · knjiga sveta</div>
 
-      @if (error(); as message) {
+      @if (shownError(); as message) {
         <p class="error inked">{{ message }}</p>
       }
 
@@ -48,17 +48,20 @@
 
         <nav class="toc inked" aria-label="Sadržaj">
           <h2>Sadržaj</h2>
-          @for (s of sections; track s.title) {
-            <span class="toc-row" title="Uskoro">
+          @for (s of sections(); track s.slug) {
+            <a class="toc-row" [routerLink]="['/odeljak', s.slug]">
               <span class="pil">¶</span>{{ s.title }}<span class="dots"></span><span class="num">{{ s.count }}</span>
-            </span>
+            </a>
           }
+          <span class="toc-row muted" title="Uskoro">
+            <span class="pil">¶</span>Veze među njima<span class="dots"></span><span class="num">—</span>
+          </span>
         </nav>
       }
     </section>
 
     <section class="page right">
-      <div class="map-title inked">Mappa mundi</div>
+      <div class="rubric inked">Mappa mundi</div>
       <div class="map-slot">
         <p class="map-hint inked">Ovde živi tvoja mapa.</p>
         <p class="map-sub inked">Uskoro ćeš ovde moći da dodaš svoju mapu i označiš mesta na njoj.</p>
@@ -75,9 +78,9 @@
     [title]="world()?.name ?? ''"
     [coverUrl]="coverUrl()"
     [uploading]="uploading()"
-    [error]="error()"
-    (openingStarted)="showSpread.set(true)"
-    (opened)="showCover.set(false)"
+    [error]="shownError()"
+    (openingStarted)="onOpeningStarted()"
+    (opened)="onOpened()"
     (fileSelected)="uploadCover($event)"
     (removeRequested)="removeCover()" />
 }

@@ -1,0 +1,69 @@
+<div class="spread">
+  <aside class="margin" aria-hidden="true"></aside>
+
+  <section class="page left">
+    <div class="rubric inked">
+      <a routerLink="/">{{ store.world()?.name ?? 'Knjiga' }}</a>
+      @if (section(); as s) { · {{ s.title }} }
+    </div>
+
+    @if (section(); as s) {
+      <h1 class="title inked">{{ s.title }}</h1>
+
+      @if (error(); as message) {
+        <p class="error inked">{{ message }}</p>
+      }
+
+      <nav class="toc entries inked">
+        @if (loading()) {
+          <p class="empty">Listam stranice...</p>
+        } @else {
+          @for (e of entries(); track e.id) {
+            <a class="toc-row" [routerLink]="['/unos', e.id]">
+              <span class="pil">¶</span>
+              <span class="entry-name">{{ e.name }}</span>
+              <span class="dots"></span>
+              <span class="num">{{ types[e.type].label }}</span>
+            </a>
+          } @empty {
+            <p class="empty">Ovo poglavlje je još prazno. Prvi unos dodaj desno.</p>
+          }
+        }
+      </nav>
+    } @else if (notFound()) {
+      <p class="empty inked">Ovo poglavlje ne postoji. <a routerLink="/">Nazad na početak.</a></p>
+    }
+  </section>
+
+  <section class="page right">
+    @if (section(); as s) {
+      <h2 class="heading inked">Novi unos</h2>
+      <form class="edit-form" [formGroup]="form" (ngSubmit)="create()">
+        @if (s.types.length > 1) {
+          <label>
+            <span class="label">Šta je</span>
+            <select formControlName="type">
+              @for (t of s.types; track t) {
+                <option [value]="t">{{ types[t].label }}</option>
+              }
+            </select>
+          </label>
+        }
+        <label>
+          <span class="label">Ime</span>
+          <input formControlName="name" />
+        </label>
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <span class="field-error">Ime je obavezno.</span>
+        }
+        <label>
+          <span class="label">{{ types[form.controls.type.value].subtitleLabel }} <em class="optional">(nije obavezno)</em></span>
+          <input formControlName="epithet" [placeholder]="types[form.controls.type.value].subtitleExample" />
+        </label>
+        <div class="actions">
+          <button type="submit" class="seal" [disabled]="creating()">upiši u knjigu</button>
+        </div>
+      </form>
+    }
+  </section>
+</div>

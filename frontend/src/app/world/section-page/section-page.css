@@ -1,0 +1,7 @@
+.entries { margin-top: 22px; }
+
+.entry-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 70%; }
+
+.right .edit-form { max-width: 420px; margin-top: 10px; }
+
+.optional { font-family: var(--font-text); font-style: italic; letter-spacing: 0; color: var(--faded); text-transform: none; }

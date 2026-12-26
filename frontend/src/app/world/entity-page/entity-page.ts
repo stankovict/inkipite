@@ -1,0 +1,164 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormArray, FormBuilder, FormGroup, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { switchMap } from 'rxjs';
+import { IlluminatedInitial } from '../../shared/illuminated-initial/illuminated-initial';
+import { paragraphsOf } from '../../shared/paragraphs';
+import { WorldStore } from '../world-store';
+import { WorldEntityService } from '../world-entity.service';
+import { Attribute, TYPES, WorldEntity, sectionOf } from '../world-entity.model';
+
+type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<string> }>;
+
+/** One entry of the book, laid out like a page about a character in a manuscript. */
+@Component({
+  selector: 'app-entity-page',
+  imports: [ReactiveFormsModule, RouterLink, IlluminatedInitial],
+  templateUrl: './entity-page.html',
+  styleUrl: './entity-page.css',
+})
+export class EntityPage {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly entityService = inject(WorldEntityService);
+  private readonly fb = inject(FormBuilder);
+  readonly store = inject(WorldStore);
+
+  readonly entity = signal<WorldEntity | null>(null);
+  readonly editing = signal(false);
+  readonly saving = signal(false);
+  readonly error = signal<string | null>(null);
+
+  readonly typeInfo = computed(() => {
+    const e = this.entity();
+    return e ? TYPES[e.type] : null;
+  });
+  readonly section = computed(() => {
+    const e = this.entity();
+    return e ? sectionOf(e.type) : undefined;
+  });
+  readonly facts = computed(() => (this.entity()?.attributes ?? []).filter((a) => a.value));
+  readonly paragraphs = computed(() => paragraphsOf(this.entity()?.content));
+  readonly firstLetter = computed(() => this.paragraphs()[0]?.charAt(0) ?? '');
+  readonly firstRest = computed(() => this.paragraphs()[0]?.slice(1) ?? '');
+  readonly otherParagraphs = computed(() => this.paragraphs().slice(1));
+
+  readonly form = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.maxLength(200)]],
+    epithet: ['', Validators.maxLength(300)],
+    content: ['', Validators.maxLength(100000)],
+    attributes: this.fb.array<AttributeForm>([]),
+  });
+
+  get attributeRows(): FormArray<AttributeForm> {
+    return this.form.controls.attributes;
+  }
+
+  constructor() {
+    this.store.load();
+    this.route.paramMap
+      .pipe(
+        switchMap((params) => this.entityService.get(params.get('id') ?? '')),
+        takeUntilDestroyed(),
+      )
+      .subscribe({
+        next: (entity) => {
+          this.entity.set(entity);
+          this.editing.set(false);
+          this.error.set(null);
+        },
+        error: () => this.error.set('Ova stranica ne postoji ili ne može da se učita.'),
+      });
+  }
+
+  startEditing(): void {
+    const entity = this.entity();
+    if (!entity) {
+      return;
+    }
+    // the suggested facts for this type come first, then anything else already written
+    const suggested = TYPES[entity.type].fields;
+    const byLabel = new Map(entity.attributes.map((a) => [a.label, a.value ?? '']));
+    const rows: Attribute[] = [
+      ...suggested.map((label) => ({ label, value: byLabel.get(label) ?? '' })),
+      ...entity.attributes.filter((a) => !suggested.includes(a.label)),
+    ];
+
+    this.attributeRows.clear();
+    rows.forEach((row) => this.attributeRows.push(this.row(row.label, row.value ?? '')));
+    this.form.patchValue({
+      name: entity.name,
+      epithet: entity.epithet ?? '',
+      content: entity.content ?? '',
+    });
+    this.editing.set(true);
+  }
+
+  addField(): void {
+    this.attributeRows.push(this.row('', ''));
+  }
+
+  removeField(index: number): void {
+    this.attributeRows.removeAt(index);
+  }
+
+  cancel(): void {
+    this.editing.set(false);
+  }
+
+  save(): void {
+    const entity = this.entity();
+    if (!entity) {
+      return;
+    }
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const value = this.form.getRawValue();
+    const attributes = value.attributes
+      .map((a) => ({ label: a.label.trim(), value: a.value.trim() }))
+      .filter((a) => a.label && a.value);
+
+    this.saving.set(true);
+    this.entityService
+      .update(entity.id, {
+        type: entity.type,
+        name: value.name,
+        epithet: value.epithet,
+        content: value.content,
+        attributes,
+      })
+      .subscribe({
+        next: (updated) => {
+          this.entity.set(updated);
+          this.editing.set(false);
+          this.saving.set(false);
+          this.error.set(null);
+        },
+        error: () => {
+          this.error.set('Čuvanje nije uspelo.');
+          this.saving.set(false);
+        },
+      });
+  }
+
+  remove(): void {
+    const entity = this.entity();
+    if (!entity || !confirm(`Izbrisati „${entity.name}” iz knjige?`)) {
+      return;
+    }
+    this.entityService.delete(entity.id).subscribe({
+      next: () => this.router.navigate(['/odeljak', this.section()?.slug ?? '']),
+      error: () => this.error.set('Brisanje nije uspelo.'),
+    });
+  }
+
+  private row(label: string, value: string): AttributeForm {
+    return this.fb.nonNullable.group({
+      label: [label, Validators.maxLength(100)],
+      value: [value, Validators.maxLength(1000)],
+    });
+  }
+}

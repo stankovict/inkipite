@@ -1,89 +1,92 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ProjectService } from '../../projects/project.service';
-import { Project } from '../../projects/project.model';
 import { IlluminatedInitial } from '../../shared/illuminated-initial/illuminated-initial';
+import { paragraphsOf } from '../../shared/paragraphs';
 import { BookCover } from '../book-cover/book-cover';
-
-interface Section {
-  title: string;
-  count: string;
-}
+import { WorldStore } from '../../world/world-store';
+import { WorldEntityService } from '../../world/world-entity.service';
+import { EntityType, SECTIONS } from '../../world/world-entity.model';
 
 /**
  * The book itself. It starts closed (the cover, with your own image if you add one);
- * clicking it opens the first spread: title and introduction on the left, map on the right.
- * InkLite holds one world, stored as the first project.
+ * clicking it opens the first spread: title, introduction and contents on the left, map on the right.
  */
 @Component({
   selector: 'app-codex-page',
-  imports: [ReactiveFormsModule, IlluminatedInitial, BookCover],
+  imports: [ReactiveFormsModule, RouterLink, IlluminatedInitial, BookCover],
   templateUrl: './codex-page.html',
   styleUrl: './codex-page.css',
 })
-export class CodexPage implements OnInit {
+export class CodexPage {
   private readonly projectService = inject(ProjectService);
+  private readonly entityService = inject(WorldEntityService);
+  private readonly store = inject(WorldStore);
   private readonly fb = inject(FormBuilder);
 
-  readonly world = signal<Project | null>(null);
+  readonly world = this.store.world;
+  readonly error = signal<string | null>(null);
+  readonly shownError = computed(() => this.error() ?? this.store.error());
+
   /** the closed book is on screen (also during the opening animation) */
-  readonly showCover = signal(true);
+  readonly showCover = signal(!this.store.bookOpen());
   /** the open pages are on screen (they appear under the cover as it opens) */
-  readonly showSpread = signal(false);
+  readonly showSpread = signal(this.store.bookOpen());
+
   readonly editing = signal(false);
   readonly saving = signal(false);
   readonly uploading = signal(false);
-  readonly error = signal<string | null>(null);
+  private readonly counts = signal<Partial<Record<EntityType, number>>>({});
 
   readonly coverUrl = computed(() => {
     const world = this.world();
     return world ? this.projectService.coverUrl(world) : null;
   });
 
-  /** the introduction split into paragraphs on empty lines */
-  readonly paragraphs = computed(() =>
-    (this.world()?.description ?? '')
-      .split(/\n\s*\n/)
-      .map((p) => p.trim())
-      .filter((p) => p.length > 0),
-  );
-
+  readonly paragraphs = computed(() => paragraphsOf(this.world()?.description));
   readonly firstLetter = computed(() => this.paragraphs()[0]?.charAt(0) ?? '');
   readonly firstRest = computed(() => this.paragraphs()[0]?.slice(1) ?? '');
   readonly otherParagraphs = computed(() => this.paragraphs().slice(1));
 
-  /** counts become real once entities exist */
-  readonly sections: Section[] = [
-    { title: 'Likovi', count: '—' },
-    { title: 'Narodi i vrste', count: '—' },
-    { title: 'Mesta', count: '—' },
-    { title: 'Redovi i kraljevstva', count: '—' },
-    { title: 'Predanja i predmeti', count: '—' },
-    { title: 'Veze među njima', count: '—' },
-  ];
+  /** the table of contents with how many entries each chapter has, in roman numerals */
+  readonly sections = computed(() => {
+    const counts = this.counts();
+    return SECTIONS.map((s) => ({
+      ...s,
+      count: toRoman(s.types.reduce((sum, t) => sum + (counts[t] ?? 0), 0)),
+    }));
+  });
 
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(200)]],
     description: ['', Validators.maxLength(2000)],
   });
 
-  ngOnInit(): void {
-    this.projectService.getAll().subscribe({
-      next: (projects) => {
-        if (projects.length > 0) {
-          this.world.set(projects[0]);
-        } else {
-          this.createWorld();
-        }
-      },
-      error: () => this.error.set('Knjiga ne može da se otvori. Da li backend radi?'),
+  constructor() {
+    this.store.load();
+    effect(() => {
+      const id = this.world()?.id;
+      if (id) {
+        untracked(() => this.loadCounts(id));
+      }
     });
+  }
+
+  onOpeningStarted(): void {
+    this.showSpread.set(true);
+  }
+
+  onOpened(): void {
+    this.showCover.set(false);
+    this.store.bookOpen.set(true);
   }
 
   close(): void {
     this.editing.set(false);
     this.showSpread.set(false);
     this.showCover.set(true);
+    this.store.bookOpen.set(false);
   }
 
   uploadCover(file: File): void {
@@ -153,10 +156,28 @@ export class CodexPage implements OnInit {
     });
   }
 
-  private createWorld(): void {
-    this.projectService.create({ name: 'Moj svet', description: '' }).subscribe({
-      next: (created) => this.world.set(created),
-      error: () => this.error.set('Ne mogu da napravim novu knjigu.'),
+  private loadCounts(projectId: string): void {
+    this.entityService.counts(projectId).subscribe({
+      next: (counts) => this.counts.set(counts),
+      error: () => this.counts.set({}),
     });
   }
+}
+
+function toRoman(n: number): string {
+  if (n <= 0) {
+    return '—';
+  }
+  const numerals: [number, string][] = [
+    [1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'],
+    [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i'],
+  ];
+  let result = '';
+  for (const [value, letters] of numerals) {
+    while (n >= value) {
+      result += letters;
+      n -= value;
+    }
+  }
+  return result;
 }
