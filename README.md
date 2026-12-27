@@ -116,4 +116,9 @@ The installed app and the development server use the same port, so stop one befo
 
 ## License
 
-No license has been chosen yet. Until one is added, the code is visible but may not be reused. See [choosealicense.com](https://choosealicense.com) if you want to allow it.
+InkLite is released under the [Creative Commons Attribution-NoDerivatives 4.0 International](https://creativecommons.org/licenses/by-nd/4.0/) license (CC BY-ND 4.0). See [LICENSE](LICENSE).
+
+- **You may** use InkLite for anything, including writing books you publish and sell, and share unmodified copies, as long as you credit the author and link to this repository.
+- **You may not** share modified versions of the code.
+
+What you write with InkLite is yours. The license covers the application, not your worlds.
