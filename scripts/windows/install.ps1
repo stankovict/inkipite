@@ -17,6 +17,21 @@ function Need($command, $hint) {
     }
 }
 Need 'java' 'Instaliraj Javu 21 ili noviju (npr. Eclipse Temurin, adoptium.net).'
+# the main version (8, 17, 21...) of the given java.exe, or 0 if it cannot be read
+function JavaMajor($java) {
+    # java prints these settings to stderr; in Windows PowerShell 5.1 that must not count as an error
+    $ErrorActionPreference = 'Continue'
+    $out = & $java -XshowSettings:properties -version 2>&1 | ForEach-Object { "$_" }
+    $found = $out | Select-String 'java\.specification\.version = (\S+)' | Select-Object -First 1
+    if (-not $found) { return 0 }
+    $version = $found.Matches[0].Groups[1].Value -replace '^1\.', ''
+    return [int]($version.Split('.')[0])
+}
+$JavaExe = (Get-Command java).Source
+if ((JavaMajor $JavaExe) -lt 21) {
+    Write-Host "InkLite traži Javu 21 ili noviju, a $JavaExe je starija. Instaliraj noviju (npr. Eclipse Temurin, adoptium.net)." -ForegroundColor Red
+    exit 1
+}
 Need 'npm'  'Instaliraj Node.js LTS (nodejs.org).'
 
 Write-Host '1/4  Pravim frontend...'
@@ -28,6 +43,9 @@ try {
     }
     npx ng build
     if ($LASTEXITCODE -ne 0) { throw 'ng build nije uspeo' }
+    # only a warning: a missing English text shows the Serbian one, nothing breaks
+    node scripts\check-i18n.mjs
+    if ($LASTEXITCODE -ne 0) { Write-Host 'Upozorenje: neki tekstovi nemaju engleski prevod (spisak je iznad).' -ForegroundColor Yellow }
 } finally { Pop-Location }
 
 Write-Host '2/4  Ubacujem frontend u backend...'

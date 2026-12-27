@@ -8,8 +8,24 @@ APP_DIR="$HOME/inklite/app"
 STATIC="$ROOT/backend/src/main/resources/static"
 DESKTOP_DIR="$HOME/.local/share/applications"
 
+# true if java is 21 or newer (the version is read the same way on every JDK, old ones included)
+java_ok() {
+  local major
+  major="$(java -XshowSettings:properties -version 2>&1 |
+    awk -F'= ' '/java.specification.version/ { v = $2; sub(/^1\./, "", v); split(v, p, "."); print p[1] }')"
+  case "$major" in ''|*[!0-9]*) return 1 ;; esac
+  [ "$major" -ge 21 ]
+}
+
+if ! command -v java >/dev/null 2>&1 || ! java_ok; then
+  echo "InkLite traži Javu 21 ili noviju. Proveri sa: java -version"
+  exit 1
+fi
+
 echo "1/4  Pravim frontend..."
 (cd "$ROOT/frontend" && npx ng build)
+# only a warning: a missing English text shows the Serbian one, nothing breaks
+(cd "$ROOT/frontend" && node scripts/check-i18n.mjs) || echo "Upozorenje: neki tekstovi nemaju engleski prevod (spisak je iznad)."
 
 echo "2/4  Ubacujem frontend u backend..."
 rm -rf "$STATIC"

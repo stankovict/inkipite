@@ -11,6 +11,15 @@ running() {
   curl -sf --max-time 1 "$URL/api/v1/ping" 2>/dev/null | grep -q inklite
 }
 
+# true if java is 21 or newer
+java_ok() {
+  local major
+  major="$(java -XshowSettings:properties -version 2>&1 |
+    awk -F'= ' '/java.specification.version/ { v = $2; sub(/^1\./, "", v); split(v, p, "."); print p[1] }')"
+  case "$major" in ''|*[!0-9]*) return 1 ;; esac
+  [ "$major" -ge 21 ]
+}
+
 port_taken() {
   curl -s -o /dev/null --max-time 1 "$URL"
 }
@@ -20,8 +29,15 @@ if ! running && port_taken; then
   exit 1
 fi
 
+if ! running && ! java_ok; then
+  notify-send "InkLite" "InkLite traži Javu 21 ili noviju." 2>/dev/null || true
+  exit 1
+fi
+
 if ! running; then
-  nohup java -jar "$APP_DIR/inklite.jar" >> "$LOG_DIR/inklite.log" 2>&1 &
+  # the server keeps its own log (inklite.log, which rotates); this file only catches what happens
+  # before that log starts, and is written anew at every start
+  nohup java -jar "$APP_DIR/inklite.jar" > "$LOG_DIR/inklite-console.log" 2>&1 &
   # wait up to 30 seconds for Spring Boot to wake up
   for _ in $(seq 1 60); do
     running && break
@@ -46,6 +62,6 @@ open_book() {
 if running; then
   open_book
 else
-  notify-send "InkLite" "Nije uspelo pokretanje. Pogledaj $LOG_DIR/inklite.log" 2>/dev/null || true
+  notify-send "InkLite" "Nije uspelo pokretanje. Pogledaj inklite.log i inklite-console.log u $LOG_DIR" 2>/dev/null || true
   exit 1
 fi

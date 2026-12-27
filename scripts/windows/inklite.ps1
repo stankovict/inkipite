@@ -20,6 +20,17 @@ function Running {
     } catch { return $false }
 }
 
+# the main version (8, 17, 21...) of the given java.exe, or 0 if it cannot be read
+function JavaMajor($java) {
+    # java prints these settings to stderr; in Windows PowerShell 5.1 that must not count as an error
+    $ErrorActionPreference = 'Continue'
+    $out = & $java -XshowSettings:properties -version 2>&1 | ForEach-Object { "$_" }
+    $found = $out | Select-String 'java\.specification\.version = (\S+)' | Select-Object -First 1
+    if (-not $found) { return 0 }
+    $version = $found.Matches[0].Groups[1].Value -replace '^1\.', ''
+    return [int]($version.Split('.')[0])
+}
+
 function PortTaken {
     $client = New-Object System.Net.Sockets.TcpClient
     try { $client.Connect('127.0.0.1', 8765); return $true } catch { return $false } finally { $client.Close() }
@@ -36,9 +47,15 @@ if (-not (Running)) {
         Say 'Nije pronađena Java. Instaliraj Javu 21 ili noviju.'
         exit 1
     }
+    if ((JavaMajor $java) -lt 21) {
+        Say "InkLite traži Javu 21 ili noviju, a $java je starija."
+        exit 1
+    }
+    # the server keeps its own log (inklite.log, which rotates); these two files only catch what happens
+    # before that log starts, and are written anew at every start
     Start-Process -FilePath $java -ArgumentList '-jar', "`"$AppDir\inklite.jar`"" -WindowStyle Hidden `
-        -RedirectStandardOutput (Join-Path $LogDir 'inklite.log') `
-        -RedirectStandardError (Join-Path $LogDir 'inklite-greske.log')
+        -RedirectStandardOutput (Join-Path $LogDir 'inklite-console.log') `
+        -RedirectStandardError (Join-Path $LogDir 'inklite-console-greske.log')
     # wait up to 30 seconds for Spring Boot to wake up
     for ($i = 0; $i -lt 60; $i++) {
         if (Running) { break }
@@ -47,7 +64,7 @@ if (-not (Running)) {
 }
 
 if (-not (Running)) {
-    Say "Nije uspelo pokretanje. Pogledaj $LogDir\inklite.log"
+    Say "Nije uspelo pokretanje. Pogledaj inklite.log i inklite-console.log u $LogDir"
     exit 1
 }
 
