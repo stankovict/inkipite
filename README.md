@@ -1,79 +1,119 @@
 # InkLite
 
-Lokalna biblioteka svetova i priča, napravljena da izgleda kao iluminirani rukopis. Sve živi na tvom računaru: nema naloga, nema interneta, nema oblaka.
+**A private, offline worldbuilding codex styled like an illuminated manuscript.**
 
-## Šta ume
+InkLite keeps the worlds you write about (characters, places, peoples, lore, maps and history) in books that live on your own computer. There are no accounts, no cloud and no telemetry. It runs as a small local server and opens in your browser.
 
-- **Više knjiga**: svaka knjiga je jedan svet, sa svojom koricom (kožna ili tvoja slika) i animacijom otvaranja.
-- **Unosi** u odeljcima: likovi, narodi i vrste, mesta, redovi i kraljevstva, predanja i predmeti. Svaki unos ima podnaslov, podatke i tekst sa iluminiranim inicijalom.
-- **Portreti** za likove i **galerije slika** za sve unose, sa potpisima.
-- **Veze** između unosa, sa posebnim nazivom za svaki smer (roditelj / dete) ili samo u jednom smeru.
-- **Mapa sveta**: tvoja nacrtana mapa na prvoj strani, sa oznakama koje vode na mesta.
-- **Hronika**: ere (i one koje teku unazad), događaji po godinama i ko je u njima učestvovao.
-- **Beleške na margini** za svaki unos i za celu knjigu.
-- **Pretraga** cele knjige (Ctrl+K): imena, tekstovi, podaci i događaji, bez obzira na kvačice (`djordje` nalazi „Đorđe”).
-- **Izvoz u PDF**: cela knjiga složena na A4 strane, sa koricom, sadržajem, mapom i hronikom.
-- **Kopije**: jedan zip sa bazom i svim slikama, ručno ili samo jednom dnevno.
+> The interface is in Serbian (Latin script). Your own content can be in any language.
 
-## Tehnologije
+![The open book: introduction, contents and the world map](docs/screenshots/book.jpg)
 
-- backend: Spring Boot, JPA, H2 (baza u fajlu), Flyway (`backend/`)
-- frontend: Angular (`frontend/`)
-- podaci: `~/inklite/` (`data/` baza, `media/` slike, `backups/` kopije, `logs/` logovi, `app/` instalirana aplikacija)
+## Features
 
-## Svakodnevno korišćenje
+- **Several books, one world each.** Each book has a leather cover, or your own cover image, and opens with a short animation, like a real book.
+- **Entries in chapters:** characters, peoples and species, places, orders and kingdoms, lore and objects. Each entry has a subtitle, free-form facts and a long text that opens with an illuminated initial.
+- **Portraits** for characters and **image galleries** with captions for every entry.
+- **Relationships** between entries, with a separate wording for each direction (parent / child), or shown in one direction only.
+- **World map.** Upload a map you drew. It blends into the page, and you can pin markers on it that link to places.
+- **Chronicle.** A timeline of eras and events, including eras that count backwards, with links to everyone and everything involved.
+- **Margin notes** on every entry and on the book's first page.
+- **Search** across a whole book (Ctrl+K). It covers names, texts, facts and events and ignores diacritics (`djordje` finds "Đorđe").
+- **PDF export.** The whole book is laid out on A4 pages, with cover, contents, map, entries and chronicle.
+- **Backups.** One zip with the database and all images, made on demand or automatically once a day.
 
-Instalacija, i posle svake izmene koju želiš u instaliranoj aplikaciji:
+| | |
+|---|---|
+| ![Library with the closed book](docs/screenshots/library.jpg) | ![A character's page](docs/screenshots/entry.jpg) |
+| ![The chronicle](docs/screenshots/chronicle.jpg) | ![PDF export preview](docs/screenshots/pdf.jpg) |
+
+## Getting started
+
+### Requirements
+
+- **JDK 21 or newer** (for example [Eclipse Temurin](https://adoptium.net)); the exact version is `java.version` in `backend/pom.xml`
+- **Node.js** (current LTS)
+- **Git**
+- Firefox is recommended, but any modern browser works
+
+### Linux
 
 ```bash
+git clone https://github.com/stankovict/inklite.git
+cd inklite
+(cd frontend && npm install)
 ./scripts/install.sh
 ```
 
-Posle toga je **InkLite** u meniju aplikacija i otvara se u Firefoxu. Desni klik na ikonicu ima i **Ugasi InkLite**.
-Aplikacija radi na http://localhost:8765. Otvara se samo na računaru na kom je pokrenuta; drugi uređaji u mreži (telefon, tuđi laptop) ne mogu da joj pristupe. Instalirati je možeš na koliko god računara hoćeš.
+The installer builds a single jar, copies it to `~/inklite/app` and adds **InkLite** to your application menu. Right-clicking the icon also offers **Ugasi InkLite** (stop InkLite). Run `install.sh` again to update after pulling changes.
 
-Drugi pregledač: `INKLITE_BROWSER=chromium ~/inklite/app/inklite.sh`.
+The launcher opens Firefox when it is installed and the default browser otherwise. To pick another browser, set `INKLITE_BROWSER`, for example `INKLITE_BROWSER=chromium ~/inklite/app/inklite.sh`.
 
-## Windows
+### Windows
 
-Potrebni su Java 21 ili novija (npr. [Eclipse Temurin](https://adoptium.net)), Node.js LTS i Git.
-Kloniraj repo, pa dupli klik na `scripts\windows\install.cmd` (ili u PowerShellu `scripts\windows\install.ps1`).
-Posle toga je **InkLite** na radnoj površini i u Start meniju, a u Start meniju je i **Ugasi InkLite**.
+Clone the repository, then double-click `scripts\windows\install.cmd` (or run `scripts\windows\install.ps1` in PowerShell). It installs the frontend dependencies, builds the app and adds **InkLite** to the desktop and the Start menu, together with **Ugasi InkLite** (stop InkLite).
 
-Podaci su u `C:\Users\ime\inklite\`. Svaki računar ima svoju biblioteku: knjige prenosiš tako što kopiju sa jednog
-računara vratiš na drugom (vidi „Kopije i vraćanje”).
+## Using InkLite
 
-## PDF
+### Where your data lives
 
-Na prvoj strani knjige klikni **izvoz u PDF**, pa **sačuvaj kao PDF** i u prozoru za štampu izaberi **Sačuvaj u PDF**.
-Ako vidiš bele ivice ili nema boje pergamenta: **Više podešavanja**, margine **Nijedne** i uključi **Štampaj pozadine**.
+Everything is kept in an `inklite` folder in your home directory (`~/inklite` on Linux, `C:\Users\<you>\inklite` on Windows):
 
-## Kopije i vraćanje
+| Folder | Contents |
+|---|---|
+| `data/` | the database (H2, one file) |
+| `media/` | covers, portraits, gallery images and maps |
+| `backups/` | backup zips (the 10 most recent are kept) |
+| `logs/` | server log |
+| `app/` | the installed application |
 
-Svaka kopija je jedan zip u `~/inklite/backups/`, a čuva se poslednjih 10. Pravi se iz glavnog menija, ili sama pri pokretanju ako je poslednja starija od jednog dana.
+Each computer has its own library. To move your books to another computer, make a backup on one and restore it on the other.
 
-Vraćanje iz kopije:
+### Privacy
+
+The server listens only on `127.0.0.1:8765`. Other devices on your network cannot reach it, and InkLite never connects to the internet.
+
+### PDF export
+
+On a book's first page choose **izvoz u PDF** (export to PDF), then **sačuvaj kao PDF** (save as PDF) and pick *Save to PDF* in the browser's print dialog. If the page colour is missing or the pages have white edges, open the print dialog's extra settings, set margins to *None* and enable *Print backgrounds*.
+
+### Backups and restoring
+
+A backup is made from the main menu, and automatically at start-up when the last one is older than a day. Each backup is a zip containing `database.zip` and a `media/` folder.
+
+To restore on Linux:
 
 ```bash
 ~/inklite/app/inklite-stop.sh
-cd /tmp && rm -rf inklite-restore && mkdir inklite-restore && cd inklite-restore
-unzip ~/inklite/backups/IME-KOPIJE.zip
-mv ~/inklite/data ~/inklite/data.staro && mkdir ~/inklite/data
+mkdir -p /tmp/inklite-restore && cd /tmp/inklite-restore
+unzip ~/inklite/backups/<backup>.zip
+mv ~/inklite/data ~/inklite/data.old && mkdir ~/inklite/data
 unzip database.zip -d ~/inklite/data
-mv ~/inklite/media ~/inklite/media.staro && cp -r media ~/inklite/media
+mv ~/inklite/media ~/inklite/media.old && cp -r media ~/inklite/media
 ```
 
-Kad proveriš da je sve na mestu, obriši `data.staro` i `media.staro`.
+On Windows, stop InkLite from the Start menu and do the same with File Explorer: unzip the backup, put the contents of `database.zip` into `inklite\data` and the `media` folder into `inklite\media`. Delete the `.old` folders once everything looks right.
 
-## Razvoj
+## Development
 
-Dva terminala:
+| Part | Stack | Folder |
+|---|---|---|
+| Backend | Spring Boot, Spring Data JPA, H2 (file mode), Flyway | `backend/` |
+| Frontend | Angular (standalone components, signals) | `frontend/` |
+| Scripts | install, start and stop for Linux and Windows | `scripts/` |
+
+Run the two parts separately while developing:
 
 ```bash
-cd backend && ./mvnw spring-boot:run
-cd frontend && npx ng serve
+cd backend && ./mvnw spring-boot:run      # API on http://localhost:8765
+cd frontend && npx ng serve               # app on http://localhost:4200, proxies /api to 8765
 ```
 
-pa http://localhost:4200. Instalirana aplikacija i razvoj koriste isti port (8765), pa ugasi jedno pre nego što pokreneš drugo (`~/inklite/app/inklite-stop.sh`).
+The installed app and the development server use the same port, so stop one before starting the other.
 
-Promene u bazi idu kao nove Flyway migracije u `backend/src/main/resources/db/migration/` (`V9__...sql` i dalje). Postojeće migracije se ne menjaju.
+- **Database changes** go into new Flyway migrations in `backend/src/main/resources/db/migration/` (the next one is `V9__…`). Existing migrations are never edited. Hibernate only validates the schema.
+- **Production build:** `install.sh` / `install.ps1` copy the Angular build into `backend/src/main/resources/static` (ignored by Git) and package everything into one executable jar.
+- **API:** REST under `/api/v1`. Errors are returned as RFC 9457 problem details.
+
+## License
+
+No license has been chosen yet. Until one is added, the code is visible but may not be reused. See [choosealicense.com](https://choosealicense.com) if you want to allow it.
