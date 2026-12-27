@@ -25,8 +25,11 @@
 
 .close-book:hover { color: var(--ink); }
 
+.close-book.pdf-link { left: 220px; }
+
 @media (max-width: 960px) {
   .close-book { left: 24px; }
+  .close-book.pdf-link { left: 170px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,25 @@
+@let b = block();
+@if (b.kind === 'cover') {
+  @if (b.coverUrl) {
+    <img class="cover-image" [src]="b.coverUrl" alt="" />
+  } @else {
+    <div class="leather">
+      <div class="label">
+        <span class="small">Liber mundi</span>
+        <span class="name">{{ b.title }}</span>
+      </div>
+    </div>
+  }
+} @else if (b.kind === 'map') {
+  <div class="map-page">
+    <div class="rubric">Mappa mundi</div>
+    @if (inkedMap(); as src) {
+      <div class="sheet-map">
+        <img class="drawing" [src]="src" alt="" />
+        @for (m of b.markers; track m.id) {
+          <span class="pin" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100"><i></i>{{ m.entityName }}</span>
+        }
+      </div>
+    }
+  </div>
+}

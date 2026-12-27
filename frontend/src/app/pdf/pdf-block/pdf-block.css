@@ -1,0 +1,66 @@
+/* sizes in pt: this is laid out for paper. Spacing is padding, so a measured height includes it. */
+:host { display: block; font-size: 11.5pt; line-height: 1.5; color: var(--ink); }
+
+.rubric { font-family: var(--font-caps); font-size: 9pt; letter-spacing: 0.14em; color: var(--vermilion); }
+
+.title { margin: 4pt 0 0; padding-bottom: 14pt; font-family: var(--font-caps); font-weight: 700; font-size: 30pt; line-height: 1.1; color: var(--lapis); }
+
+.para { padding-bottom: 6pt; }
+.para p { margin: 0; text-align: justify; hyphens: auto; }
+.para.first { padding-top: 4pt; }
+.para::after { content: ''; display: block; clear: both; }
+.para app-illuminated-initial { width: 21mm; height: 21mm; margin: 3pt 9pt 0 0; }
+
+.toc-head { padding-top: 18pt; }
+.toc-row { display: flex; align-items: baseline; gap: 4pt; font-size: 13pt; padding: 1.5pt 0; }
+.pil { color: var(--vermilion); margin-right: 4pt; }
+.count { font-family: var(--font-caps); font-size: 9pt; color: var(--faded); }
+.dots { flex: 1; border-bottom: 1px dotted rgba(90, 65, 40, 0.5); transform: translateY(-3pt); }
+.num { font-family: var(--font-caps); font-size: 10pt; color: var(--ink-soft); }
+
+.section {
+  margin: 0;
+  padding: 50mm 0 18pt;
+  text-align: center;
+  font-family: var(--font-initial);
+  font-weight: normal;
+  font-size: 34pt;
+  color: var(--vermilion);
+}
+
+.entry { padding-top: 16pt; padding-bottom: 6pt; }
+.entry::after { content: ''; display: block; clear: both; }
+.portrait {
+  float: right;
+  width: 46mm;
+  height: 60mm;
+  margin: 0 0 6pt 12pt;
+  object-fit: cover;
+  border-radius: 23mm 23mm 3mm 3mm;
+  box-shadow: 0 1px 4px rgba(60, 35, 10, 0.35);
+}
+.type { font-family: var(--font-caps); font-size: 8.5pt; letter-spacing: 0.12em; color: var(--vermilion); }
+.name { margin: 0; font-family: var(--font-caps); font-weight: 700; font-size: 20pt; line-height: 1.15; color: var(--lapis); }
+.epithet { margin: 1pt 0 0; font-style: italic; color: var(--ink-soft); }
+.facts { list-style: none; margin: 6pt 0 0; padding: 0; }
+.facts li { padding: 0.5pt 0; }
+.k { font-family: var(--font-caps); font-size: 8.5pt; letter-spacing: 0.1em; color: var(--vermilion); margin-right: 3pt; }
+
+.subhead { margin: 0; padding: 8pt 0 2pt; font-family: var(--font-caps); font-size: 10pt; letter-spacing: 0.12em; color: var(--vermilion); }
+
+.lines { list-style: none; margin: 0; padding: 0 0 4pt; }
+.lines em { color: var(--ink-soft); }
+.note { font-style: italic; font-size: 10pt; color: var(--faded); }
+
+.plates { display: flex; gap: 6mm; padding: 4pt 0 6pt; }
+figure { margin: 0; width: calc((100% - 12mm) / 3); }
+figure img { display: block; width: 100%; height: 42mm; object-fit: cover; border-radius: 3mm; box-shadow: 0 1px 4px rgba(60, 35, 10, 0.35); }
+figcaption { padding-top: 2pt; text-align: center; font-size: 9pt; font-style: italic; color: var(--ink-soft); }
+
+.era { margin: 0; padding: 12pt 0 4pt; font-family: var(--font-initial); font-weight: normal; font-size: 17pt; color: var(--vermilion); }
+
+.event { display: grid; grid-template-columns: 16mm 1fr; gap: 5mm; padding: 2pt 0 6pt; }
+.year { text-align: right; font-variant-numeric: oldstyle-nums; color: var(--vermilion); }
+.what { font-weight: 500; }
+.desc { margin: 0; font-size: 10.5pt; color: var(--ink-soft); white-space: pre-line; }
+.who { margin: 1pt 0 0; font-family: var(--font-caps); font-size: 9pt; letter-spacing: 0.04em; color: var(--faded); }

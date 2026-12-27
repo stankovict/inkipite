@@ -5,6 +5,7 @@ import { SectionPage } from './world/section-page/section-page';
 import { EntityPage } from './world/entity-page/entity-page';
 import { RelationsPage } from './world/relations-page/relations-page';
 import { ChroniclePage } from './chronicle/chronicle-page/chronicle-page';
+import { PdfPage } from './pdf/pdf-page/pdf-page';
 
 export const routes: Routes = [
   { path: '', component: LibraryPage },
@@ -12,6 +13,7 @@ export const routes: Routes = [
   { path: 'knjiga/:bookId/odeljak/:slug', component: SectionPage },
   { path: 'knjiga/:bookId/veze', component: RelationsPage },
   { path: 'knjiga/:bookId/hronika', component: ChroniclePage },
+  { path: 'knjiga/:bookId/pdf', component: PdfPage },
   { path: 'unos/:id', component: EntityPage },
   { path: '**', redirectTo: '' },
 ];

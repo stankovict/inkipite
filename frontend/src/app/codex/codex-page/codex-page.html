@@ -73,6 +73,9 @@
   </section>
 
   <a class="close-book" routerLink="/">zatvori knjigu</a>
+  @if (world(); as w) {
+    <a class="close-book pdf-link" [routerLink]="['/knjiga', w.id, 'pdf']">izvoz u PDF</a>
+  }
   <div class="folio inked">fol. i</div>
 </div>
 

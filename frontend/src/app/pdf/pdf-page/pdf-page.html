@@ -1,0 +1,45 @@
+<div class="bar">
+  <a [routerLink]="['/knjiga', bookId()]">← nazad u knjigu</a>
+  @if (ready()) {
+    <span class="count">{{ sheets().length }} strana</span>
+    <button type="button" class="seal" (click)="print()">sačuvaj kao PDF</button>
+    <span class="hint">u prozoru za štampu izaberi „Sačuvaj u PDF”</span>
+  } @else if (error(); as message) {
+    <span class="hint">{{ message }}</span>
+  } @else {
+    <span class="hint">slažem strane…</span>
+  }
+</div>
+
+@if (!ready()) {
+  <div class="measure" #measure aria-hidden="true">
+    @for (b of blocks(); track $index) {
+      @if (b.kind === 'cover' || b.kind === 'map') {
+        <div></div>
+      } @else {
+        <app-pdf-block [block]="b" />
+      }
+    }
+  </div>
+}
+
+<div class="sheets" [style.--paper]="paper()">
+  @for (sheet of sheets(); track $index; let n = $index) {
+    @let first = blocks()[sheet[0]];
+    @if (first.kind === 'cover' || first.kind === 'map') {
+      <section class="sheet full"><app-pdf-feature [block]="first" /></section>
+    } @else {
+      <section class="sheet">
+        @if (first.kind !== 'opening' && first.kind !== 'section') {
+          <div class="running">{{ bookName() }}</div>
+        }
+        <div class="text">
+          @for (i of sheet; track i) {
+            <app-pdf-block [block]="blocks()[i]" [pageOf]="pageOf()" />
+          }
+        </div>
+        <div class="folio">fol. {{ roman(n + 1) }}</div>
+      </section>
+    }
+  }
+</div>

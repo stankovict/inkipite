@@ -238,3 +238,10 @@ a.toc-row:hover { color: var(--vermilion); }
   .page.left, .page.right, .page.right.with-margin { padding: 0; }
   .page.right { margin-top: 40px; }
 }
+
+/* printing the book (see the PDF page): each A4 sheet is drawn edge to edge */
+@page { size: A4; margin: 0; }
+
+@media print {
+  html, body { background: none; min-height: 0; }
+}

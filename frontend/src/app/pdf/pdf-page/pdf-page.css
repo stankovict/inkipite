@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  padding: 76px 0 40px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(120, 70, 30, 0.35), transparent 60%),
+    var(--desk-mottle) center / cover,
+    #2b1a10;
+}
+
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 12px 28px;
+  background: linear-gradient(rgba(30, 17, 9, 0.95), rgba(30, 17, 9, 0.8));
+  color: #e6d3ad;
+}
+
+.bar a { font-family: var(--font-caps); font-size: 14px; letter-spacing: 0.08em; color: #e6d3ad; text-decoration: none; }
+.bar a:hover { color: #fff; }
+.count { font-family: var(--font-caps); font-size: 14px; letter-spacing: 0.06em; color: #c9b48f; }
+.hint { font-style: italic; font-size: 15px; color: #c9b48f; }
+
+/* measured off screen, at the exact width of the text area */
+.measure { position: absolute; left: -10000px; top: 0; width: 170mm; }
+
+.sheets { display: flex; flex-direction: column; align-items: center; gap: 14mm; }
+
+.sheet {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  overflow: hidden;
+  padding: 22mm 20mm 24mm;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 42%, rgba(255, 248, 225, 0.45), transparent 70%),
+    radial-gradient(ellipse 115% 105% at 50% 50%, transparent 58%, rgba(120, 80, 35, 0.28) 100%),
+    var(--paper, none) center / cover,
+    var(--vellum);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.55);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sheet.full { padding: 0; }
+
+.running {
+  position: absolute;
+  top: 11mm;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-caps);
+  font-size: 8.5pt;
+  letter-spacing: 0.16em;
+  color: var(--faded);
+}
+
+.text { height: 100%; }
+
+.folio { position: absolute; right: 20mm; bottom: 11mm; font-style: italic; font-size: 10pt; color: var(--ink-soft); }
+
+@media print {
+  :host { padding: 0; background: none; }
+  .bar { display: none; }
+  .sheets { display: block; }
+  .sheet { box-shadow: none; break-after: page; }
+  .sheet:last-child { break-after: auto; }
+}

@@ -1,0 +1,80 @@
+@let b = block();
+@switch (b.kind) {
+  @case ('opening') {
+    <div class="rubric">Liber mundi · knjiga sveta</div>
+    <h1 class="title">{{ b.title }}</h1>
+  }
+  @case ('para') {
+    <div class="para" [class.first]="b.initial">
+      @if (b.initial) {
+        <app-illuminated-initial [letter]="b.initial" [tone]="b.tone" />
+      }
+      <p>{{ b.text }}</p>
+    </div>
+  }
+  @case ('toc') {
+    <h2 class="subhead toc-head">Sadržaj</h2>
+    @for (r of b.rows; track r.anchor) {
+      <div class="toc-row">
+        <span class="pil">¶</span>{{ r.title }}
+        @if (r.count) { <span class="count">{{ r.count }}</span> }
+        <span class="dots"></span><span class="num">{{ roman(pageOf()[r.anchor] ?? 0) }}</span>
+      </div>
+    }
+  }
+  @case ('section') {
+    <h1 class="section">{{ b.title }}</h1>
+  }
+  @case ('entry') {
+    <div class="entry">
+      @if (b.portraitUrl) {
+        <img class="portrait" [src]="b.portraitUrl" alt="" />
+      }
+      <span class="type">{{ b.type }}</span>
+      <h2 class="name">{{ b.name }}</h2>
+      @if (b.epithet) {
+        <p class="epithet">{{ b.epithet }}</p>
+      }
+      @if (b.facts.length) {
+        <ul class="facts">
+          @for (f of b.facts; track $index) {
+            <li><span class="k">{{ f.label }}</span> {{ f.value }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+  @case ('subhead') {
+    <h3 class="subhead">{{ b.text }}</h3>
+  }
+  @case ('lines') {
+    <ul class="lines">
+      @for (l of b.lines; track $index) {
+        <li><em>{{ l.em }}</em> {{ l.text }}@if (l.note) {<span class="note"> — {{ l.note }}</span>}</li>
+      }
+    </ul>
+  }
+  @case ('plates') {
+    <div class="plates">
+      @for (p of b.plates; track $index) {
+        <figure>
+          <img [src]="p.url" alt="" />
+          @if (p.caption) { <figcaption>{{ p.caption }}</figcaption> }
+        </figure>
+      }
+    </div>
+  }
+  @case ('era') {
+    <h2 class="era">{{ b.text }}</h2>
+  }
+  @case ('event') {
+    <div class="event">
+      <span class="year">{{ b.year }}</span>
+      <div>
+        <span class="what">{{ b.title }}</span>
+        @if (b.description) { <p class="desc">{{ b.description }}</p> }
+        @if (b.who) { <p class="who">{{ b.who }}</p> }
+      </div>
+    </div>
+  }
+}
