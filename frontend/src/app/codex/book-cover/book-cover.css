@@ -21,6 +21,10 @@
   transform-style: preserve-3d;
   transform: perspective(2200px) rotateY(0deg);
   transition: transform 0.4s ease;
+  /* keep the cover on its own layer all the time. Without this, Firefox builds the layer when the
+     hover tilt starts and throws it away when it ends, and the leather textures and the inked title
+     have to be drawn again each time; a quick pass of the cursor showed them blank for a moment */
+  will-change: transform;
 }
 
 /* the inside of the cover becomes the left page once it swings open */
