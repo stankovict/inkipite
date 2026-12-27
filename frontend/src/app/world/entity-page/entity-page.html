@@ -104,3 +104,7 @@
     </section>
   }
 </div>
+
+@if (entity(); as e) {
+  <app-book-search [bookId]="e.projectId" />
+}

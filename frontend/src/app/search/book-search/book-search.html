@@ -1,0 +1,39 @@
+<button type="button" class="glass" (click)="show()" title="Pretraga (Ctrl+K)" aria-label="Pretraga">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6" />
+    <path d="M15.2 15.2 L20.5 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+  </svg>
+</button>
+
+@if (open()) {
+  <div class="veil" (click)="hide()">
+    <div class="panel" (click)="$event.stopPropagation()" role="dialog" aria-label="Pretraga">
+      <input #field class="query" [value]="query()" (input)="typed(field.value)"
+             placeholder="Traži po knjizi..." autocomplete="off" spellcheck="false" />
+
+      @if (results().length) {
+        <ul class="results">
+          @for (r of results(); track r.kind + r.id + r.field; let i = $index) {
+            <li>
+              <button type="button" [class.active]="i === active()" (click)="go(r)" (mouseenter)="active.set(i)">
+                <span class="head">
+                  <span class="name">{{ r.name }}</span>
+                  <span class="type">{{ r.typeLabel }}</span>
+                </span>
+                @if (r.snippet) {
+                  <span class="snippet">{{ r.before }}<mark>{{ r.match }}</mark>{{ r.after }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      } @else if (searched()) {
+        <p class="nothing">Ništa nije nađeno za „{{ query() }}”.</p>
+      } @else {
+        <p class="nothing">Upiši bar dva slova. Velika i mala slova i kvačice nisu bitni: „djordje” nalazi i „Đorđe”.</p>
+      }
+
+      <p class="keys">↑ ↓ biraš · Enter otvara · Esc zatvara</p>
+    </div>
+  </div>
+}

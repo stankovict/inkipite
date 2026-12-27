@@ -70,3 +70,7 @@
   <a class="close-book" routerLink="/">zatvori knjigu</a>
   <div class="folio inked">fol. i</div>
 </div>
+
+@if (world(); as w) {
+  <app-book-search [bookId]="w.id" />
+}
