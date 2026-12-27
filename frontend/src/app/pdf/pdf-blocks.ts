@@ -116,16 +116,16 @@ function pushEntry(blocks: Block[], e: WorldEntity, c: BookContent): void {
   }
   if (lines.length) {
     blocks.push({ kind: 'subhead', keepNext: true, text: 'Veze' });
-    blocks.push({ kind: 'lines', lines });
+    pushLines(blocks, lines);
   }
 
   const events = c.events.filter((ev) => ev.entities.some((p) => p.id === e.id));
   if (events.length) {
     blocks.push({ kind: 'subhead', keepNext: true, text: 'U hronici' });
-    blocks.push({
-      kind: 'lines',
-      lines: events.map((ev) => ({ em: ev.year === null ? '' : `${ev.year}.`, text: ev.title, note: ev.eraName })),
-    });
+    pushLines(
+      blocks,
+      events.map((ev) => ({ em: ev.year === null ? '' : `${ev.year}.`, text: ev.title, note: ev.eraName })),
+    );
   }
 
   if (e.images.length) {
@@ -136,6 +136,13 @@ function pushEntry(blocks: Block[], e: WorldEntity, c: BookContent): void {
         plates: e.images.slice(i, i + 3).map((img) => ({ url: c.imageUrl(img.id), caption: img.caption })),
       });
     }
+  }
+}
+
+/** long lists go in small groups, so they can continue on the next sheet */
+function pushLines(blocks: Block[], lines: Line[]): void {
+  for (let i = 0; i < lines.length; i += 6) {
+    blocks.push({ kind: 'lines', lines: lines.slice(i, i + 6) });
   }
 }
 
