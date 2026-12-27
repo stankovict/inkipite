@@ -130,9 +130,14 @@ The installed app and the development server use the same port, so stop one befo
 
 ## License
 
-InkLite is released under the [Creative Commons Attribution-NoDerivatives 4.0 International](https://creativecommons.org/licenses/by-nd/4.0/) license (CC BY-ND 4.0). See [LICENSE](LICENSE).
+Copyright © 2026 Teodora Stankovic
 
-- **You may** use InkLite for anything, including writing books you publish and sell, and share unmodified copies, as long as you credit the author and link to this repository.
-- **You may not** share modified versions of the code.
+InkLite is free software, released under the [GNU General Public License, version 3 or later](https://www.gnu.org/licenses/gpl-3.0.html) (GPL-3.0-or-later). See [LICENSE](LICENSE).
+
+- **You may** use InkLite for anything, including writing books you publish and sell.
+- **You may** change it and share it, changed or not, as long as you keep the same license, keep the author's credit and make the source code of your version available to everyone you give it to.
+- **You may not** turn it, or a changed version of it, into a closed program.
 
 What you write with InkLite is yours. The license covers the application, not your worlds.
+
+Versions published before this change were released under CC BY-ND 4.0.
