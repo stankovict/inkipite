@@ -3,9 +3,9 @@
 
   <aside class="menu">
     <h1 class="brand">InkLite</h1>
-    <p class="tagline">biblioteka tvojih svetova</p>
+    <p class="tagline">{{ 'biblioteka tvojih svetova' | t }}</p>
 
-    <h2 class="menu-head">Knjige</h2>
+    <h2 class="menu-head">{{ 'Knjige' | t }}</h2>
     @if (store.books().length) {
       <ul class="books" [class.long]="store.books().length > 6">
         @for (b of store.books(); track b.id) {
@@ -16,44 +16,44 @@
         }
       </ul>
     } @else if (store.booksLoaded()) {
-      <p class="note">Na stolu još nema nijedne knjige.</p>
+      <p class="note">{{ 'Na stolu još nema nijedne knjige.' | t }}</p>
     }
 
     @if (adding()) {
       <form class="new-book" [formGroup]="newBook" (ngSubmit)="createBook()">
-        <input formControlName="title" placeholder="naslov nove knjige" />
+        <input formControlName="title" [placeholder]="'naslov nove knjige' | t" />
         <div class="row">
-          <button type="submit" class="seal" [disabled]="busy()">napravi</button>
-          <button type="button" (click)="adding.set(false)">odustani</button>
+          <button type="submit" class="seal" [disabled]="busy()">{{ 'napravi' | t }}</button>
+          <button type="button" (click)="adding.set(false)">{{ 'odustani' | t }}</button>
         </div>
       </form>
     } @else {
-      <button type="button" class="menu-link" (click)="adding.set(true)">+ nova knjiga</button>
+      <button type="button" class="menu-link" (click)="adding.set(true)">{{ '+ nova knjiga' | t }}</button>
     }
 
     @if (store.world(); as book) {
       <div class="sep" aria-hidden="true">· · ❧ · ·</div>
-      <button type="button" class="menu-link" (click)="openBook()">otvori knjigu</button>
+      <button type="button" class="menu-link" (click)="openBook()">{{ 'otvori knjigu' | t }}</button>
       <button type="button" class="menu-link" (click)="coverInput.click()" [disabled]="busy()">
-        {{ coverUrl() ? 'promeni korice' : 'dodaj sliku na korice' }}
+        {{ (coverUrl() ? 'promeni korice' : 'dodaj sliku na korice') | t }}
       </button>
       @if (coverUrl()) {
-        <button type="button" class="menu-link" (click)="removeCover()">skini sliku sa korica</button>
+        <button type="button" class="menu-link" (click)="removeCover()">{{ 'skini sliku sa korica' | t }}</button>
       }
-      <button type="button" class="menu-link quiet" (click)="deleteBook()">izbriši ovu knjigu</button>
+      <button type="button" class="menu-link quiet" (click)="deleteBook()">{{ 'izbriši ovu knjigu' | t }}</button>
     }
 
     <div class="sep" aria-hidden="true">· · ❧ · ·</div>
     <button type="button" class="menu-link" (click)="backup()" [disabled]="busy()">
-      {{ busy() ? 'radim...' : 'napravi kopiju svega' }}
+      {{ (busy() ? 'radim...' : 'napravi kopiju svega') | t }}
     </button>
     @if (lastBackup(); as info) {
       <p class="note">
-        Sačuvano u {{ info.folder }}/{{ info.fileName }}
-        · <a [href]="downloadUrl(info)" download>preuzmi</a>
+        {{ 'Sačuvano u' | t }} {{ info.folder }}/{{ info.fileName }}
+        · <a [href]="downloadUrl(info)" download>{{ 'preuzmi' | t }}</a>
       </p>
     } @else {
-      <p class="note">Kopija se pravi i sama, jednom dnevno, kad pokreneš aplikaciju.</p>
+      <p class="note">{{ 'Kopija se pravi i sama, jednom dnevno, kad pokreneš aplikaciju.' | t }}</p>
     }
 
     @if (message(); as m) {
@@ -62,13 +62,15 @@
     @if (error() ?? store.error(); as e) {
       <p class="error-note">{{ e }}</p>
     }
+
+    <app-lang-switch />
   </aside>
 
   <section class="stage">
     @if (store.world(); as book) {
       <app-book-cover [title]="book.name" [coverUrl]="coverUrl()"
                       (openingStarted)="onOpeningStarted()" (opened)="onOpened()" />
-      <p class="hint">klikni na knjigu da je otvoriš</p>
+      <p class="hint">{{ 'klikni na knjigu da je otvoriš' | t }}</p>
     }
   </section>
 

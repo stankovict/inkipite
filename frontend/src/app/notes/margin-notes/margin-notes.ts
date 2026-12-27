@@ -1,14 +1,17 @@
 import { Component, ElementRef, effect, inject, input, signal, untracked } from '@angular/core';
 import { Note, NoteOwner, NoteService } from '../note.service';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 /** Red notes in the outer margin of the right page, like a reader's notes in an old book. */
 @Component({
   selector: 'app-margin-notes',
+  imports: [TPipe],
   templateUrl: './margin-notes.html',
   styleUrl: './margin-notes.css',
 })
 export class MarginNotes {
   private readonly noteService = inject(NoteService);
+  private readonly i18n = inject(I18n);
   private readonly host = inject(ElementRef<HTMLElement>);
 
   readonly owner = input.required<NoteOwner>();
@@ -85,7 +88,7 @@ export class MarginNotes {
   }
 
   protected remove(note: Note, ask = true): void {
-    if (ask && !confirm('Obrisati ovu belešku?')) {
+    if (ask && !confirm(this.i18n.t('Obrisati ovu belešku?'))) {
       return;
     }
     this.noteService.delete(note.id).subscribe({

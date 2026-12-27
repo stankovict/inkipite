@@ -10,16 +10,18 @@ import { ChronicleService } from '../chronicle.service';
 import { ChronicleEvent, Era, chaptersOf } from '../chronicle.model';
 import { EventForm } from '../event-form/event-form';
 import { EraList } from '../era-list/era-list';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 /** The chronicle of a book: the timeline on the left, writing events and eras on the right. */
 @Component({
   selector: 'app-chronicle-page',
-  imports: [RouterLink, BookSearch, EventForm, EraList],
+  imports: [TPipe, RouterLink, BookSearch, EventForm, EraList],
   templateUrl: './chronicle-page.html',
   styleUrl: './chronicle-page.css',
 })
 export class ChroniclePage {
   private readonly route = inject(ActivatedRoute);
+  private readonly i18n = inject(I18n);
   private readonly chronicle = inject(ChronicleService);
   private readonly entityService = inject(WorldEntityService);
   readonly store = inject(WorldStore);
@@ -70,7 +72,7 @@ export class ChroniclePage {
     const id = this.bookId();
     this.chronicle.eras(id).subscribe({
       next: (eras) => this.eras.set(eras),
-      error: () => this.error.set('Ere nisu učitane.'),
+      error: () => this.error.set(this.i18n.t('Ere nisu učitane.')),
     });
     this.chronicle.events(id).subscribe({
       next: (events) => {
@@ -78,7 +80,7 @@ export class ChroniclePage {
         this.loaded.set(true);
         this.showWanted();
       },
-      error: () => this.error.set('Hronika nije učitana.'),
+      error: () => this.error.set(this.i18n.t('Hronika nije učitana.')),
     });
   }
 

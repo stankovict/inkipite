@@ -4,8 +4,8 @@
   @if (entity(); as e) {
     <section class="page left">
       <div class="rubric inked">
-        <a [routerLink]="['/knjiga', e.projectId]">{{ store.world()?.name ?? 'Knjiga' }}</a>
-        @if (section(); as s) { · <a [routerLink]="['/knjiga', e.projectId, 'odeljak', s.slug]">{{ s.title }}</a> }
+        <a [routerLink]="['/knjiga', e.projectId]">{{ store.world()?.name ?? ('Knjiga' | t) }}</a>
+        @if (section(); as s) { · <a [routerLink]="['/knjiga', e.projectId, 'odeljak', s.slug]">{{ s.title | t }}</a> }
       </div>
 
       @if (!editing()) {
@@ -17,8 +17,8 @@
           <p class="subtitle inked">{{ e.epithet }}</p>
         }
         <div class="tools">
-          <button type="button" (click)="startEditing()">uredi</button>
-          <button type="button" (click)="remove()">izbriši</button>
+          <button type="button" (click)="startEditing()">{{ 'uredi' | t }}</button>
+          <button type="button" (click)="remove()">{{ 'izbriši' | t }}</button>
         </div>
 
 
@@ -29,7 +29,7 @@
             }
           </ul>
         } @else {
-          <p class="empty inked">Još nema zapisanih podataka. Klikni „uredi” da ih dodaš.</p>
+          <p class="empty inked">{{ 'Još nema zapisanih podataka. Klikni „uredi” da ih dodaš.' | t }}</p>
         }
 
         <app-entity-relations [entity]="e" />
@@ -37,35 +37,35 @@
       } @else {
         <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
           <label>
-            <span class="label">Ime</span>
+            <span class="label">{{ 'Ime' | t }}</span>
             <input formControlName="name" />
           </label>
           @if (form.controls.name.touched && form.controls.name.invalid) {
-            <span class="field-error">Ime je obavezno.</span>
+            <span class="field-error">{{ 'Ime je obavezno.' | t }}</span>
           }
           <label>
-            <span class="label">{{ typeInfo()?.subtitleLabel }}</span>
-            <input formControlName="epithet" [placeholder]="typeInfo()?.subtitleExample ?? ''" />
+            <span class="label">{{ typeInfo()?.subtitleLabel | t }}</span>
+            <input formControlName="epithet" [placeholder]="(typeInfo()?.subtitleExample ?? '') | t" />
           </label>
 
-          <span class="label">Podaci</span>
+          <span class="label">{{ 'Podaci' | t }}</span>
           <div class="fact-rows" formArrayName="attributes">
             @for (row of attributeRows.controls; track row; let i = $index) {
               <div class="fact-row" [formGroupName]="i">
-                <input class="fact-label" formControlName="label" placeholder="naziv" />
-                <input formControlName="value" placeholder="vrednost" />
-                <button type="button" class="remove" (click)="removeField(i)" aria-label="Ukloni polje">×</button>
+                <input class="fact-label" formControlName="label" [placeholder]="'naziv' | t" />
+                <input formControlName="value" [placeholder]="'vrednost' | t" />
+                <button type="button" class="remove" (click)="removeField(i)" [attr.aria-label]="'Ukloni polje' | t">×</button>
               </div>
             }
           </div>
-          <button type="button" class="add" (click)="addField()">dodaj polje</button>
+          <button type="button" class="add" (click)="addField()">{{ 'dodaj polje' | t }}</button>
         </form>
       }
     </section>
 
     <section class="page right with-margin">
       <app-margin-notes owner="entity" [ownerId]="e.id" />
-      <h2 class="heading inked">{{ typeInfo()?.contentTitle }}</h2>
+      <h2 class="heading inked">{{ typeInfo()?.contentTitle | t }}</h2>
       @if (!editing()) {
         <div class="bio inked">
           @if (firstLetter()) {
@@ -75,16 +75,16 @@
               <p>{{ p }}</p>
             }
           } @else {
-            <p class="empty">Ova strana je još prazna.</p>
+            <p class="empty">{{ 'Ova strana je još prazna.' | t }}</p>
           }
         </div>
       } @else {
         <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
           <textarea formControlName="content" rows="16"
-                    placeholder="Piši slobodno. Prazan red između pasusa pravi novi pasus."></textarea>
+                    [placeholder]="'Piši slobodno. Prazan red između pasusa pravi novi pasus.' | t"></textarea>
           <div class="actions">
-            <button type="submit" class="seal" [disabled]="saving()">sačuvaj</button>
-            <button type="button" (click)="cancel()">odustani</button>
+            <button type="submit" class="seal" [disabled]="saving()">{{ 'sačuvaj' | t }}</button>
+            <button type="button" (click)="cancel()">{{ 'odustani' | t }}</button>
           </div>
         </form>
       }
@@ -92,16 +92,16 @@
         <p class="error inked">{{ message }}</p>
       }
       @if (!editing()) {
-        <app-entity-gallery [entity]="e" [title]="typeInfo()?.imagesTitle ?? 'Slike'" (changed)="entity.set($event)" />
+        <app-entity-gallery [entity]="e" [title]="(typeInfo()?.imagesTitle ?? 'Slike') | t" (changed)="entity.set($event)" />
       }
     </section>
   } @else {
     <section class="page left">
       @if (error(); as message) {
         <p class="error inked">{{ message }}</p>
-        <a routerLink="/">Nazad na sto</a>
+        <a routerLink="/">{{ 'Nazad na sto' | t }}</a>
       } @else {
-        <p class="empty inked">Okrećem stranice...</p>
+        <p class="empty inked">{{ 'Okrećem stranice...' | t }}</p>
       }
     </section>
   }

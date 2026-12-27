@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 import { SearchResult, SearchService } from '../search.service';
 import { EntityType, TYPES } from '../../world/world-entity.model';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 interface Shown extends SearchResult {
   before: string;
@@ -18,12 +19,14 @@ interface Shown extends SearchResult {
  */
 @Component({
   selector: 'app-book-search',
+  imports: [TPipe],
   templateUrl: './book-search.html',
   styleUrl: './book-search.css',
 })
 export class BookSearch {
   private readonly searchService = inject(SearchService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18n);
 
   readonly bookId = input.required<string>();
 
@@ -113,7 +116,7 @@ export class BookSearch {
       before: s.slice(0, r.matchStart),
       match: s.slice(r.matchStart, r.matchStart + r.matchLength),
       after: s.slice(r.matchStart + r.matchLength),
-      typeLabel: r.kind === 'BOOK' ? 'knjiga' : r.kind === 'EVENT' ? 'događaj' : (TYPES[r.kind as EntityType]?.label ?? ''),
+      typeLabel: this.i18n.t(r.kind === 'BOOK' ? 'knjiga' : r.kind === 'EVENT' ? 'događaj' : (TYPES[r.kind as EntityType]?.label ?? '')),
     };
   }
 }

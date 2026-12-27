@@ -2,15 +2,18 @@ import { Component, HostListener, inject, input, output, signal } from '@angular
 import { concatMap, from, last } from 'rxjs';
 import { WorldEntityService } from '../world-entity.service';
 import { EntityImage, WorldEntity } from '../world-entity.model';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 /** Pictures kept with an entry (maps, sketches...), each with an optional caption. */
 @Component({
   selector: 'app-entity-gallery',
+  imports: [TPipe],
   templateUrl: './entity-gallery.html',
   styleUrl: './entity-gallery.css',
 })
 export class EntityGallery {
   private readonly entityService = inject(WorldEntityService);
+  private readonly i18n = inject(I18n);
 
   readonly entity = input.required<WorldEntity>();
   readonly title = input('Slike');
@@ -65,7 +68,7 @@ export class EntityGallery {
   }
 
   protected remove(image: EntityImage): void {
-    if (!confirm('Ukloniti ovu sliku?')) {
+    if (!confirm(this.i18n.t('Ukloniti ovu sliku?'))) {
       return;
     }
     this.viewing.set(null);

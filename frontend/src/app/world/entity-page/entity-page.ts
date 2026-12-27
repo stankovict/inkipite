@@ -14,18 +14,20 @@ import { paragraphsOf } from '../../shared/paragraphs';
 import { WorldStore } from '../world-store';
 import { WorldEntityService } from '../world-entity.service';
 import { Attribute, TYPES, WorldEntity, sectionOf } from '../world-entity.model';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<string> }>;
 
 /** One entry of the book, laid out like a page about a character in a manuscript. */
 @Component({
   selector: 'app-entity-page',
-  imports: [ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, BookSearch, MarginNotes, EntityEvents],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, BookSearch, MarginNotes, EntityEvents],
   templateUrl: './entity-page.html',
   styleUrl: './entity-page.css',
 })
 export class EntityPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly i18n = inject(I18n);
   private readonly router = inject(Router);
   private readonly entityService = inject(WorldEntityService);
   private readonly fb = inject(FormBuilder);
@@ -74,7 +76,7 @@ export class EntityPage {
           this.editing.set(false);
           this.error.set(null);
         },
-        error: () => this.error.set('Ova stranica ne postoji ili ne može da se učita.'),
+        error: () => this.error.set(this.i18n.t('Ova stranica ne postoji ili ne može da se učita.')),
       });
   }
 
@@ -84,12 +86,18 @@ export class EntityPage {
       return;
     }
     // the suggested facts for this type come first, then anything else already written
-    const suggested = TYPES[entity.type].fields;
-    const byLabel = new Map(entity.attributes.map((a) => [a.label, a.value ?? '']));
-    const rows: Attribute[] = [
-      ...suggested.map((label) => ({ label, value: byLabel.get(label) ?? '' })),
-      ...entity.attributes.filter((a) => !suggested.includes(a.label)),
-    ];
+    // (in the language of the app; a fact already written in the other language keeps its own name)
+    const used = new Set<Attribute>();
+    const suggestedRows: Attribute[] = TYPES[entity.type].fields.map((key) => {
+      const translated = this.i18n.t(key);
+      const existing = entity.attributes.find((a) => !used.has(a) && (a.label === key || a.label === translated));
+      if (existing) {
+        used.add(existing);
+        return existing;
+      }
+      return { label: translated, value: '' };
+    });
+    const rows: Attribute[] = [...suggestedRows, ...entity.attributes.filter((a) => !used.has(a))];
 
     this.attributeRows.clear();
     rows.forEach((row) => this.attributeRows.push(this.row(row.label, row.value ?? '')));
@@ -144,7 +152,7 @@ export class EntityPage {
           this.error.set(null);
         },
         error: () => {
-          this.error.set('Čuvanje nije uspelo.');
+          this.error.set(this.i18n.t('Čuvanje nije uspelo.'));
           this.saving.set(false);
         },
       });
@@ -157,7 +165,7 @@ export class EntityPage {
     }
     this.entityService.delete(entity.id).subscribe({
       next: () => this.router.navigate(['/knjiga', entity.projectId, 'odeljak', this.section()?.slug ?? '']),
-      error: () => this.error.set('Brisanje nije uspelo.'),
+      error: () => this.error.set(this.i18n.t('Brisanje nije uspelo.')),
     });
   }
 

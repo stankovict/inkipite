@@ -2,7 +2,7 @@
 
 @if (mapUrl(); as url) {
   <div class="sheet" #sheet [class.editing]="editing()" (click)="onSheetClick($event)">
-    <img class="drawing" [src]="url" alt="Mapa sveta" draggable="false" />
+    <img class="drawing" [src]="url" [alt]="'Mapa sveta' | t" draggable="false" />
 
     @for (m of markers(); track m.id) {
       @if (editing()) {
@@ -10,7 +10,7 @@
              (pointerdown)="startDrag(m, $event)" (pointermove)="onDrag($event)"
              (pointerup)="endDrag()" (pointercancel)="endDrag()">
           <span class="dot"></span><span class="name">{{ m.entityName }}</span>
-          <button type="button" class="unpin" (click)="remove(m)" aria-label="Skini oznaku">×</button>
+          <button type="button" class="unpin" (click)="remove(m)" [attr.aria-label]="'Skini oznaku' | t">×</button>
         </div>
       } @else {
         <a class="pin" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100" [routerLink]="['/unos', m.entityId]">
@@ -28,21 +28,21 @@
 
   <div class="tools">
     @if (editing()) {
-      <span class="hint">klikni na mapu da dodaš oznaku, prevuci je da je pomeriš</span>
-      <button type="button" (click)="toggleEditing()">gotovo</button>
+      <span class="hint">{{ 'klikni na mapu da dodaš oznaku, prevuci je da je pomeriš' | t }}</span>
+      <button type="button" (click)="toggleEditing()">{{ 'gotovo' | t }}</button>
     } @else {
-      <button type="button" (click)="toggleEditing()">označi mesta</button>
-      <button type="button" (click)="file.click()" [disabled]="busy()">promeni mapu</button>
+      <button type="button" (click)="toggleEditing()">{{ 'označi mesta' | t }}</button>
+      <button type="button" (click)="file.click()" [disabled]="busy()">{{ 'promeni mapu' | t }}</button>
       <button type="button" (click)="removeMap()" [disabled]="busy()">
-        {{ confirmRemove() ? 'sigurno? klikni još jednom' : 'ukloni mapu' }}
+        {{ (confirmRemove() ? 'sigurno? klikni još jednom' : 'ukloni mapu') | t }}
       </button>
     }
   </div>
 } @else {
   <div class="empty">
-    <p class="hint-big inked">Ovde živi tvoja mapa.</p>
-    <p class="sub inked">Dodaj sliku mape koju si nacrtala, pa na njoj označi mesta iz knjige.</p>
-    <button type="button" class="seal" (click)="file.click()" [disabled]="busy()">dodaj mapu</button>
+    <p class="hint-big inked">{{ 'Ovde živi tvoja mapa.' | t }}</p>
+    <p class="sub inked">{{ 'Dodaj sliku mape koju si nacrtala, pa na njoj označi mesta iz knjige.' | t }}</p>
+    <button type="button" class="seal" (click)="file.click()" [disabled]="busy()">{{ 'dodaj mapu' | t }}</button>
   </div>
 }
 

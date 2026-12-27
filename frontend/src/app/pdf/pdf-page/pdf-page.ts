@@ -10,6 +10,7 @@ import { MapService } from '../../map/map.service';
 import { Block, buildBlocks, paginate, roman } from '../pdf-blocks';
 import { PdfBlock } from '../pdf-block/pdf-block';
 import { PdfFeature } from '../pdf-feature/pdf-feature';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 /** sheet: A4; text area inside the margins, in CSS pixels (96 per inch) */
 const MM = 96 / 25.4;
@@ -21,12 +22,13 @@ const TEXT_HEIGHT = (297 - 22 - 24) * MM;
  */
 @Component({
   selector: 'app-pdf-page',
-  imports: [RouterLink, PdfBlock, PdfFeature],
+  imports: [TPipe, RouterLink, PdfBlock, PdfFeature],
   templateUrl: './pdf-page.html',
   styleUrl: './pdf-page.css',
 })
 export class PdfPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly i18n = inject(I18n);
   private readonly projects = inject(ProjectService);
   private readonly entities = inject(WorldEntityService);
   private readonly relations = inject(RelationService);
@@ -100,11 +102,12 @@ export class PdfPage {
               events: data.events,
               portraitUrl: (e) => this.entities.portraitUrl(e),
               imageUrl: (id) => this.entities.imageUrl(id),
+              t: (text) => this.i18n.t(text),
             }),
           );
           this.layOut();
         },
-        error: () => this.error.set('Knjiga nije učitana.'),
+        error: () => this.error.set(this.i18n.t('Knjiga nije učitana.')),
       });
   }
 

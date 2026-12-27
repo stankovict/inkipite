@@ -2,7 +2,7 @@
   <aside class="margin inked" aria-hidden="true"></aside>
 
   <section class="page left">
-    <div class="rubric inked">Liber mundi · knjiga sveta</div>
+    <div class="rubric inked">{{ 'Liber mundi · knjiga sveta' | t }}</div>
 
     @if (shownError(); as message) {
       <p class="error inked">{{ message }}</p>
@@ -11,7 +11,7 @@
     @if (world(); as w) {
       @if (!editing()) {
         <h1 class="title inked">{{ w.name }}</h1>
-        <button type="button" class="edit" (click)="startEditing()">uredi</button>
+        <button type="button" class="edit" (click)="startEditing()">{{ 'uredi' | t }}</button>
 
         <div class="intro inked">
           @if (firstLetter()) {
@@ -21,42 +21,42 @@
               <p>{{ p }}</p>
             }
           } @else {
-            <p class="empty">Ovde ide uvod u tvoj svet. Klikni „uredi” i napiši ga.</p>
+            <p class="empty">{{ 'Ovde ide uvod u tvoj svet. Klikni „uredi” i napiši ga.' | t }}</p>
           }
         </div>
       } @else {
         <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
           <label>
-            <span class="label">Naslov</span>
+            <span class="label">{{ 'Naslov' | t }}</span>
             <input formControlName="name" />
           </label>
           @if (form.controls.name.touched && form.controls.name.invalid) {
-            <span class="field-error">Naslov je obavezan.</span>
+            <span class="field-error">{{ 'Naslov je obavezan.' | t }}</span>
           }
           <label>
-            <span class="label">Uvod</span>
+            <span class="label">{{ 'Uvod' | t }}</span>
             <textarea formControlName="description" rows="9"
-                      placeholder="Prazan red između pasusa pravi novi pasus."></textarea>
+                      [placeholder]="'Prazan red između pasusa pravi novi pasus.' | t"></textarea>
           </label>
           <div class="actions">
-            <button type="submit" class="seal" [disabled]="saving()">sačuvaj</button>
-            <button type="button" (click)="cancel()">odustani</button>
+            <button type="submit" class="seal" [disabled]="saving()">{{ 'sačuvaj' | t }}</button>
+            <button type="button" (click)="cancel()">{{ 'odustani' | t }}</button>
           </div>
         </form>
       }
 
-      <nav class="toc inked" aria-label="Sadržaj">
-        <h2>Sadržaj</h2>
+      <nav class="toc inked" [attr.aria-label]="'Sadržaj' | t">
+        <h2>{{ 'Sadržaj' | t }}</h2>
         @for (s of sections(); track s.slug) {
           <a class="toc-row" [routerLink]="['/knjiga', w.id, 'odeljak', s.slug]">
-            <span class="pil">¶</span>{{ s.title }}<span class="dots"></span><span class="num">{{ s.count }}</span>
+            <span class="pil">¶</span>{{ s.title | t }}<span class="dots"></span><span class="num">{{ s.count }}</span>
           </a>
         }
         <a class="toc-row" [routerLink]="['/knjiga', w.id, 'veze']">
-          <span class="pil">¶</span>Veze među njima<span class="dots"></span><span class="num">{{ relationCount() }}</span>
+          <span class="pil">¶</span>{{ 'Veze među njima' | t }}<span class="dots"></span><span class="num">{{ relationCount() }}</span>
         </a>
         <a class="toc-row" [routerLink]="['/knjiga', w.id, 'hronika']">
-          <span class="pil">¶</span>Hronika<span class="dots"></span><span class="num">{{ eventCount() }}</span>
+          <span class="pil">¶</span>{{ 'Hronika' | t }}<span class="dots"></span><span class="num">{{ eventCount() }}</span>
         </a>
       </nav>
     }
@@ -72,9 +72,9 @@
     }
   </section>
 
-  <a class="close-book" routerLink="/">zatvori knjigu</a>
+  <a class="close-book" routerLink="/">{{ 'zatvori knjigu' | t }}</a>
   @if (world(); as w) {
-    <a class="close-book pdf-link" [routerLink]="['/knjiga', w.id, 'pdf']">izvoz u PDF</a>
+    <a class="close-book pdf-link" [routerLink]="['/knjiga', w.id, 'pdf']">{{ 'izvoz u PDF' | t }}</a>
   }
   <div class="folio inked">fol. i</div>
 </div>

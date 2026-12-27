@@ -1,4 +1,4 @@
-<div #book class="book" [class.opening]="opening()" role="button" tabindex="0" aria-label="Otvori knjigu"
+<div #book class="book" [class.opening]="opening()" role="button" tabindex="0" [attr.aria-label]="'Otvori knjigu' | t"
      [style.--open-move]="openMove()" [style.--open-scale]="openScale()"
      (click)="open()" (keydown.enter)="open()">
   <div class="first-page" aria-hidden="true"></div>

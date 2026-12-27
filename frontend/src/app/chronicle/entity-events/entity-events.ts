@@ -3,14 +3,15 @@ import { RouterLink } from '@angular/router';
 import { WorldEntity } from '../../world/world-entity.model';
 import { ChronicleService } from '../chronicle.service';
 import { ChronicleEvent } from '../chronicle.model';
+import { TPipe } from '../../i18n/i18n';
 
 /** "In the chronicle": the events an entry took part in, on its own page. */
 @Component({
   selector: 'app-entity-events',
-  imports: [RouterLink],
+  imports: [RouterLink, TPipe],
   template: `
     @if (events().length) {
-      <h2 class="heading inked">U hronici</h2>
+      <h2 class="heading inked">{{ 'U hronici' | t }}</h2>
       <ul class="list inked">
         @for (e of events(); track e.id) {
           <li>

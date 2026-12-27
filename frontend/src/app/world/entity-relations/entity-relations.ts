@@ -5,16 +5,18 @@ import { RelationService } from '../relation.service';
 import { WorldEntityService } from '../world-entity.service';
 import { CUSTOM_KIND, RELATION_KINDS, RelationView } from '../relation.model';
 import { TYPES, WorldEntity, WorldEntitySummary } from '../world-entity.model';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 /** The links of one entry, written like a sentence ("neprijatelj · Kael"), with adding and removing. */
 @Component({
   selector: 'app-entity-relations',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './entity-relations.html',
   styleUrl: './entity-relations.css',
 })
 export class EntityRelations {
   private readonly relationService = inject(RelationService);
+  private readonly i18n = inject(I18n);
   private readonly entityService = inject(WorldEntityService);
 
   readonly entity = input.required<WorldEntity>();
@@ -81,20 +83,21 @@ export class EntityRelations {
   protected save(): void {
     const target = this.chosen();
     if (!target) {
-      this.failed.set('Izaberi unos sa spiska.');
+      this.failed.set(this.i18n.t('Izaberi unos sa spiska.'));
       return;
     }
     const { kind, label, inverseLabel, note, oneWay } = this.form.getRawValue();
     let names: { label: string; inverseLabel: string };
     if (kind === CUSTOM_KIND) {
       if (!label.trim()) {
-        this.failed.set('Upiši naziv veze.');
+        this.failed.set(this.i18n.t('Upiši naziv veze.'));
         return;
       }
       names = { label: label.trim(), inverseLabel: inverseLabel.trim() || label.trim() };
     } else {
       const known = RELATION_KINDS.find((k) => k.key === kind)!;
-      names = { label: known.label, inverseLabel: known.inverse };
+      // saved in the language the app is in when the link is made
+      names = { label: this.i18n.t(known.label), inverseLabel: this.i18n.t(known.inverse) };
     }
     this.busy.set(true);
     this.relationService.add(this.entity().id, { targetId: target.id, kind, note, oneWay, ...names }).subscribe({
@@ -104,20 +107,21 @@ export class EntityRelations {
         this.busy.set(false);
       },
       error: () => {
-        this.failed.set('Veza nije sačuvana.');
+        this.failed.set(this.i18n.t('Veza nije sačuvana.'));
         this.busy.set(false);
       },
     });
   }
 
   protected remove(relation: RelationView): void {
-    const where = relation.oneWay ? '' : ' Nestaće sa obe strane.';
-    if (!confirm(`Ukloniti vezu „${relation.label} · ${relation.otherName}”?${where}`)) {
+    const question = this.i18n.t('Ukloniti vezu „{link}”?', { link: `${relation.label} · ${relation.otherName}` });
+    const where = relation.oneWay ? '' : ' ' + this.i18n.t('Nestaće sa obe strane.');
+    if (!confirm(question + where)) {
       return;
     }
     this.relationService.delete(relation.id).subscribe({
       next: () => this.relations.update((list) => list.filter((r) => r.id !== relation.id)),
-      error: () => this.failed.set('Veza nije uklonjena.'),
+      error: () => this.failed.set(this.i18n.t('Veza nije uklonjena.')),
     });
   }
 

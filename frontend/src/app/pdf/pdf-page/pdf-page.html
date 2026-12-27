@@ -1,13 +1,13 @@
 <div class="bar">
-  <a [routerLink]="['/knjiga', bookId()]">← nazad u knjigu</a>
+  <a [routerLink]="['/knjiga', bookId()]">{{ '← nazad u knjigu' | t }}</a>
   @if (ready()) {
-    <span class="count">{{ sheets().length }} strana</span>
-    <button type="button" class="seal" (click)="print()">sačuvaj kao PDF</button>
-    <span class="hint">u prozoru za štampu izaberi „Sačuvaj u PDF”</span>
+    <span class="count">{{ '{n} strana' | t: { n: sheets().length } }}</span>
+    <button type="button" class="seal" (click)="print()">{{ 'sačuvaj kao PDF' | t }}</button>
+    <span class="hint">{{ 'u prozoru za štampu izaberi „Sačuvaj u PDF”' | t }}</span>
   } @else if (error(); as message) {
     <span class="hint">{{ message }}</span>
   } @else {
-    <span class="hint">slažem strane…</span>
+    <span class="hint">{{ 'slažem strane…' | t }}</span>
   }
 </div>
 

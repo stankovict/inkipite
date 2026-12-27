@@ -1,15 +1,18 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { WorldEntityService } from '../world-entity.service';
 import { WorldEntity } from '../world-entity.model';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 /** The arched portrait of a character, with adding, changing and removing the picture. */
 @Component({
   selector: 'app-entity-portrait',
+  imports: [TPipe],
   templateUrl: './entity-portrait.html',
   styleUrl: './entity-portrait.css',
 })
 export class EntityPortrait {
   private readonly entityService = inject(WorldEntityService);
+  private readonly i18n = inject(I18n);
 
   readonly entity = input.required<WorldEntity>();
   readonly changed = output<WorldEntity>();
@@ -33,7 +36,7 @@ export class EntityPortrait {
   }
 
   protected remove(): void {
-    if (!confirm('Ukloniti portret?')) {
+    if (!confirm(this.i18n.t('Ukloniti portret?'))) {
       return;
     }
     this.entityService.deletePortrait(this.entity().id).subscribe({

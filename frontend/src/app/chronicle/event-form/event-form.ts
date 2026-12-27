@@ -3,16 +3,18 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TYPES, WorldEntitySummary } from '../../world/world-entity.model';
 import { ChronicleService } from '../chronicle.service';
 import { ChronicleEvent, Era, EventRequest, Participant } from '../chronicle.model';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 /** Writes a new event, or changes the one chosen in the timeline. */
 @Component({
   selector: 'app-event-form',
-  imports: [ReactiveFormsModule],
+  imports: [TPipe, ReactiveFormsModule],
   templateUrl: './event-form.html',
   styleUrl: './event-form.css',
 })
 export class EventForm {
   private readonly chronicle = inject(ChronicleService);
+  private readonly i18n = inject(I18n);
   private readonly fb = inject(FormBuilder);
 
   readonly bookId = input.required<string>();
@@ -91,7 +93,7 @@ export class EventForm {
     const v = this.form.getRawValue();
     const year = v.year.trim() === '' ? null : Number.parseInt(v.year, 10);
     if (year !== null && Number.isNaN(year)) {
-      this.error.set('Godina treba da bude broj.');
+      this.error.set(this.i18n.t('Godina treba da bude broj.'));
       return;
     }
     const request: EventRequest = {
@@ -116,7 +118,7 @@ export class EventForm {
       },
       error: () => {
         this.saving.set(false);
-        this.error.set('Događaj nije sačuvan.');
+        this.error.set(this.i18n.t('Događaj nije sačuvan.'));
       },
     });
   }
@@ -132,7 +134,7 @@ export class EventForm {
     }
     this.chronicle.deleteEvent(editing.id).subscribe({
       next: () => this.saved.emit(),
-      error: () => this.error.set('Događaj nije obrisan.'),
+      error: () => this.error.set(this.i18n.t('Događaj nije obrisan.')),
     });
   }
 

@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ProjectService } from '../projects/project.service';
 import { Project } from '../projects/project.model';
+import { I18n } from '../i18n/i18n';
 
 /**
  * All the books (each one a world, stored as a project) and the one you are in now,
@@ -9,6 +10,7 @@ import { Project } from '../projects/project.model';
 @Injectable({ providedIn: 'root' })
 export class WorldStore {
   private readonly projectService = inject(ProjectService);
+  private readonly i18n = inject(I18n);
 
   readonly books = signal<Project[]>([]);
   readonly booksLoaded = signal(false);
@@ -29,7 +31,7 @@ export class WorldStore {
           this.world.set(books[0] ?? null);
         }
       },
-      error: () => this.error.set('Biblioteka ne može da se otvori. Da li backend radi?'),
+      error: () => this.error.set(this.i18n.t('Biblioteka ne može da se otvori. Da li backend radi?')),
     });
   }
 
@@ -41,7 +43,7 @@ export class WorldStore {
     }
     this.projectService.get(id).subscribe({
       next: (book) => this.world.set(book),
-      error: () => this.error.set('Ova knjiga ne postoji.'),
+      error: () => this.error.set(this.i18n.t('Ova knjiga ne postoji.')),
     });
   }
 

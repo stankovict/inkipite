@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnDestroy, input, output, signal, viewChild } from '@angular/core';
 import { LeatherBinding } from '../leather-binding/leather-binding';
+import { TPipe } from '../../i18n/i18n';
 
 const OPENING_MS = 1600;
 
@@ -10,7 +11,7 @@ const OPENING_MS = 1600;
  */
 @Component({
   selector: 'app-book-cover',
-  imports: [LeatherBinding],
+  imports: [TPipe, LeatherBinding],
   templateUrl: './book-cover.html',
   styleUrl: './book-cover.css',
 })

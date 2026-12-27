@@ -1,5 +1,5 @@
 @if (!eras().length) {
-  <p class="hint inked">Ere su doba tvog sveta, npr. „pre Pepela” i „Era Pepela”. Događaji se ređaju po erama, pa po godinama.</p>
+  <p class="hint inked">{{ 'Ere su doba tvog sveta, npr. „pre Pepela” i „Era Pepela”. Događaji se ređaju po erama, pa po godinama.' | t }}</p>
 }
 
 <ol class="eras">
@@ -10,25 +10,25 @@
         <input #name class="rename" [value]="era.name" (keydown.enter)="rename(era, name.value)"
                (keydown.escape)="renaming.set(null)" (blur)="rename(era, name.value)" />
       } @else {
-        <button type="button" class="name" (click)="renaming.set(era.id)" title="Klikni da preimenuješ">{{ era.name }}</button>
+        <button type="button" class="name" (click)="renaming.set(era.id)" [title]="'Klikni da preimenuješ' | t">{{ era.name }}</button>
       }
       <button type="button" class="dir" (click)="toggleDirection(era)"
-              [title]="era.countsDown ? 'godine teku unazad, kao pre nove ere' : 'godine teku unapred'">
-        {{ era.countsDown ? 'unazad' : 'unapred' }}
+              [title]="(era.countsDown ? 'godine teku unazad, kao pre nove ere' : 'godine teku unapred') | t">
+        {{ (era.countsDown ? 'unazad' : 'unapred') | t }}
       </button>
       <span class="tools">
-        <button type="button" [disabled]="first" (click)="move(i, -1)" aria-label="Pomeri gore">↑</button>
-        <button type="button" [disabled]="last" (click)="move(i, 1)" aria-label="Pomeri dole">↓</button>
-        <button type="button" (click)="remove(era)">{{ confirmDelete() === era.id ? 'sigurno?' : '×' }}</button>
+        <button type="button" [disabled]="first" (click)="move(i, -1)" [attr.aria-label]="'Pomeri gore' | t">↑</button>
+        <button type="button" [disabled]="last" (click)="move(i, 1)" [attr.aria-label]="'Pomeri dole' | t">↓</button>
+        <button type="button" (click)="remove(era)">{{ (confirmDelete() === era.id ? 'sigurno?' : '×') | t }}</button>
       </span>
     </li>
   }
 </ol>
 
 <form class="add" [formGroup]="newEra" (ngSubmit)="add()">
-  <input formControlName="name" placeholder="nova era" />
-  <label class="check"><input type="checkbox" formControlName="countsDown" /> godine teku unazad</label>
-  <button type="submit" [disabled]="newEra.invalid">dodaj</button>
+  <input formControlName="name" [placeholder]="'nova era' | t" />
+  <label class="check"><input type="checkbox" formControlName="countsDown" /> {{ 'godine teku unazad' | t }}</label>
+  <button type="submit" [disabled]="newEra.invalid">{{ 'dodaj' | t }}</button>
 </form>
 
 @if (error(); as message) {

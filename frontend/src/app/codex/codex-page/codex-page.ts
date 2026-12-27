@@ -13,16 +13,18 @@ import { BookSearch } from '../../search/book-search/book-search';
 import { MarginNotes } from '../../notes/margin-notes/margin-notes';
 import { BookMap } from '../../map/book-map/book-map';
 import { ChronicleService } from '../../chronicle/chronicle.service';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 /** The first spread of a book: title, introduction and contents on the left, map on the right. */
 @Component({
   selector: 'app-codex-page',
-  imports: [ReactiveFormsModule, RouterLink, IlluminatedInitial, BookSearch, MarginNotes, BookMap],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, BookSearch, MarginNotes, BookMap],
   templateUrl: './codex-page.html',
   styleUrl: './codex-page.css',
 })
 export class CodexPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly i18n = inject(I18n);
   private readonly projectService = inject(ProjectService);
   private readonly entityService = inject(WorldEntityService);
   private readonly relationService = inject(RelationService);
@@ -110,7 +112,7 @@ export class CodexPage {
         this.error.set(null);
       },
       error: () => {
-        this.error.set('Čuvanje nije uspelo.');
+        this.error.set(this.i18n.t('Čuvanje nije uspelo.'));
         this.saving.set(false);
       },
     });

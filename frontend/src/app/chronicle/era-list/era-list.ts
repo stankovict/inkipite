@@ -2,16 +2,18 @@ import { Component, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ChronicleService } from '../chronicle.service';
 import { Era } from '../chronicle.model';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 /** The ages of the world, in order: add, rename, move up and down, remove. */
 @Component({
   selector: 'app-era-list',
-  imports: [ReactiveFormsModule],
+  imports: [TPipe, ReactiveFormsModule],
   templateUrl: './era-list.html',
   styleUrl: './era-list.css',
 })
 export class EraList {
   private readonly chronicle = inject(ChronicleService);
+  private readonly i18n = inject(I18n);
   private readonly fb = inject(FormBuilder);
 
   readonly bookId = input.required<string>();
@@ -37,7 +39,7 @@ export class EraList {
         this.newEra.reset({ name: '', countsDown: false });
         this.changed.emit();
       },
-      error: () => this.error.set('Era nije dodata.'),
+      error: () => this.error.set(this.i18n.t('Era nije dodata.')),
     });
   }
 
@@ -63,7 +65,7 @@ export class EraList {
     [ids[index], ids[target]] = [ids[target], ids[index]];
     this.chronicle.reorderEras(this.bookId(), ids).subscribe({
       next: () => this.changed.emit(),
-      error: () => this.error.set('Redosled nije sačuvan.'),
+      error: () => this.error.set(this.i18n.t('Redosled nije sačuvan.')),
     });
   }
 
@@ -75,14 +77,14 @@ export class EraList {
     this.confirmDelete.set(null);
     this.chronicle.deleteEra(era.id).subscribe({
       next: () => this.changed.emit(),
-      error: () => this.error.set('Era nije obrisana.'),
+      error: () => this.error.set(this.i18n.t('Era nije obrisana.')),
     });
   }
 
   private update(era: Era, name: string, countsDown: boolean): void {
     this.chronicle.updateEra(era.id, name, countsDown).subscribe({
       next: () => this.changed.emit(),
-      error: () => this.error.set('Era nije sačuvana.'),
+      error: () => this.error.set(this.i18n.t('Era nije sačuvana.')),
     });
   }
 }

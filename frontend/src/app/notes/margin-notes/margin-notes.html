@@ -21,23 +21,23 @@
                 (keydown.escape)="editing.set(null)"
                 (blur)="save(n, edit.value)"></textarea>
     } @else {
-      <button type="button" class="text inked" (click)="startEditing(n)" title="Klikni da izmeniš">
+      <button type="button" class="text inked" (click)="startEditing(n)" [title]="'Klikni da izmeniš' | t">
         {{ n.text }}
       </button>
-      <button type="button" class="remove" (click)="remove(n)" aria-label="Obriši belešku">×</button>
+      <button type="button" class="remove" (click)="remove(n)" [attr.aria-label]="'Obriši belešku' | t">×</button>
     }
   </div>
 }
 
 @if (writing()) {
-  <textarea #fresh class="ink-input" rows="3" placeholder="beleška..."
+  <textarea #fresh class="ink-input" rows="3" [placeholder]="'beleška...' | t"
             (keydown.enter)="enterSaves($event, () => add(fresh.value))"
             (keydown.escape)="writing.set(false)"
             (blur)="add(fresh.value)"></textarea>
 } @else {
-  <button type="button" class="add" (click)="startWriting()">+ beleška</button>
+  <button type="button" class="add" (click)="startWriting()">{{ '+ beleška' | t }}</button>
 }
 
 @if (failed()) {
-  <p class="failed">Beleška nije sačuvana.</p>
+  <p class="failed">{{ 'Beleška nije sačuvana.' | t }}</p>
 }

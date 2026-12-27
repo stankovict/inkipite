@@ -6,6 +6,8 @@ import { WorldStore } from '../../world/world-store';
 import { BackupInfo, BackupService } from '../../backup/backup.service';
 import { BookCover } from '../../codex/book-cover/book-cover';
 import { CandleLight } from '../../codex/candle-light/candle-light';
+import { LangSwitch } from '../../i18n/lang-switch';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 /**
  * The desk: the main menu on the left (your books, a new book, covers, backup)
@@ -13,12 +15,13 @@ import { CandleLight } from '../../codex/candle-light/candle-light';
  */
 @Component({
   selector: 'app-library-page',
-  imports: [ReactiveFormsModule, BookCover, CandleLight],
+  imports: [TPipe, LangSwitch, ReactiveFormsModule, BookCover, CandleLight],
   templateUrl: './library-page.html',
   styleUrl: './library-page.css',
 })
 export class LibraryPage {
   private readonly projectService = inject(ProjectService);
+  private readonly i18n = inject(I18n);
   private readonly backupService = inject(BackupService);
   private readonly router = inject(Router);
   readonly store = inject(WorldStore);
@@ -88,7 +91,7 @@ export class LibraryPage {
         this.adding.set(false);
         this.done(`Nova knjiga „${book.name}” je na stolu.`);
       },
-      error: () => this.fail('Knjiga nije napravljena.'),
+      error: () => this.fail(this.i18n.t('Knjiga nije napravljena.')),
     });
   }
 
@@ -106,18 +109,18 @@ export class LibraryPage {
         this.store.replace(updated);
         this.done(null);
       },
-      error: () => this.fail('Korice nisu sačuvane. Dozvoljeni su JPG, PNG, WEBP i GIF do 20 MB.'),
+      error: () => this.fail(this.i18n.t('Korice nisu sačuvane. Dozvoljeni su JPG, PNG, WEBP i GIF do 20 MB.')),
     });
   }
 
   removeCover(): void {
     const book = this.store.world();
-    if (!book || !confirm('Ukloniti sliku sa korica?')) {
+    if (!book || !confirm(this.i18n.t('Ukloniti sliku sa korica?'))) {
       return;
     }
     this.projectService.deleteCover(book.id).subscribe({
       next: (updated) => this.store.replace(updated),
-      error: () => this.fail('Slika nije uklonjena.'),
+      error: () => this.fail(this.i18n.t('Slika nije uklonjena.')),
     });
   }
 
@@ -138,7 +141,7 @@ export class LibraryPage {
         this.store.remove(book.id);
         this.done(`Knjiga „${book.name}” je izbrisana.`);
       },
-      error: () => this.fail('Knjiga nije izbrisana.'),
+      error: () => this.fail(this.i18n.t('Knjiga nije izbrisana.')),
     });
   }
 
@@ -149,7 +152,7 @@ export class LibraryPage {
         this.lastBackup.set(info);
         this.done(null);
       },
-      error: () => this.fail('Kopija nije napravljena.'),
+      error: () => this.fail(this.i18n.t('Kopija nije napravljena.')),
     });
   }
 

@@ -3,12 +3,12 @@
 
   <section class="page left">
     <div class="rubric inked">
-      <a [routerLink]="['/knjiga', bookId()]">{{ store.world()?.name ?? 'Knjiga' }}</a>
-      @if (section(); as s) { · {{ s.title }} }
+      <a [routerLink]="['/knjiga', bookId()]">{{ store.world()?.name ?? ('Knjiga' | t) }}</a>
+      @if (section(); as s) { · {{ s.title | t }} }
     </div>
 
     @if (section(); as s) {
-      <h1 class="title inked">{{ s.title }}</h1>
+      <h1 class="title inked">{{ s.title | t }}</h1>
 
       @if (error(); as message) {
         <p class="error inked">{{ message }}</p>
@@ -16,52 +16,52 @@
 
       <nav class="toc entries inked">
         @if (loading()) {
-          <p class="empty">Listam stranice...</p>
+          <p class="empty">{{ 'Listam stranice...' | t }}</p>
         } @else {
           @for (e of entries(); track e.id) {
             <a class="toc-row" [routerLink]="['/unos', e.id]">
               <span class="pil">¶</span>
               <span class="entry-name">{{ e.name }}</span>
               <span class="dots"></span>
-              <span class="num">{{ types[e.type].label }}</span>
+              <span class="num">{{ types[e.type].label | t }}</span>
             </a>
           } @empty {
-            <p class="empty">Ovo poglavlje je još prazno. Prvi unos dodaj desno.</p>
+            <p class="empty">{{ 'Ovo poglavlje je još prazno. Prvi unos dodaj desno.' | t }}</p>
           }
         }
       </nav>
     } @else if (notFound()) {
-      <p class="empty inked">Ovo poglavlje ne postoji. <a routerLink="/">Nazad na sto.</a></p>
+      <p class="empty inked">{{ 'Ovo poglavlje ne postoji.' | t }} <a routerLink="/">{{ 'Nazad na sto.' | t }}</a></p>
     }
   </section>
 
   <section class="page right">
     @if (section(); as s) {
-      <h2 class="heading inked">Novi unos</h2>
+      <h2 class="heading inked">{{ 'Novi unos' | t }}</h2>
       <form class="edit-form" [formGroup]="form" (ngSubmit)="create()">
         @if (s.types.length > 1) {
           <label>
-            <span class="label">Šta je</span>
+            <span class="label">{{ 'Šta je' | t }}</span>
             <select formControlName="type">
               @for (t of s.types; track t) {
-                <option [value]="t">{{ types[t].label }}</option>
+                <option [value]="t">{{ types[t].label | t }}</option>
               }
             </select>
           </label>
         }
         <label>
-          <span class="label">Ime</span>
+          <span class="label">{{ 'Ime' | t }}</span>
           <input formControlName="name" />
         </label>
         @if (form.controls.name.touched && form.controls.name.invalid) {
-          <span class="field-error">Ime je obavezno.</span>
+          <span class="field-error">{{ 'Ime je obavezno.' | t }}</span>
         }
         <label>
-          <span class="label">{{ types[form.controls.type.value].subtitleLabel }} <em class="optional">(nije obavezno)</em></span>
-          <input formControlName="epithet" [placeholder]="types[form.controls.type.value].subtitleExample" />
+          <span class="label">{{ types[form.controls.type.value].subtitleLabel | t }} <em class="optional">{{ '(nije obavezno)' | t }}</em></span>
+          <input formControlName="epithet" [placeholder]="types[form.controls.type.value].subtitleExample | t" />
         </label>
         <div class="actions">
-          <button type="submit" class="seal" [disabled]="creating()">upiši u knjigu</button>
+          <button type="submit" class="seal" [disabled]="creating()">{{ 'upiši u knjigu' | t }}</button>
         </div>
       </form>
     }

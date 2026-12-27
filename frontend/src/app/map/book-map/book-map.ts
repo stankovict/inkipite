@@ -7,16 +7,18 @@ import { WorldEntityService } from '../../world/world-entity.service';
 import { WorldEntitySummary } from '../../world/world-entity.model';
 import { MapService, Marker } from '../map.service';
 import { PlacePicker } from '../place-picker/place-picker';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 /** The book's own map on the first page, with marks that lead to entries. */
 @Component({
   selector: 'app-book-map',
-  imports: [RouterLink, PlacePicker],
+  imports: [TPipe, RouterLink, PlacePicker],
   templateUrl: './book-map.html',
   styleUrl: './book-map.css',
 })
 export class BookMap {
   private readonly projectService = inject(ProjectService);
+  private readonly i18n = inject(I18n);
   private readonly mapService = inject(MapService);
   private readonly entityService = inject(WorldEntityService);
   private readonly store = inject(WorldStore);
@@ -81,14 +83,14 @@ export class BookMap {
     this.pending.set(null);
     this.mapService.add(this.book().id, entry.id, point.x, point.y).subscribe({
       next: (marker) => this.markers.update((list) => [...list, marker]),
-      error: () => this.error.set('Oznaka nije sačuvana.'),
+      error: () => this.error.set(this.i18n.t('Oznaka nije sačuvana.')),
     });
   }
 
   remove(marker: Marker): void {
     this.mapService.remove(marker.id).subscribe({
       next: () => this.markers.update((list) => list.filter((m) => m.id !== marker.id)),
-      error: () => this.error.set('Oznaka nije obrisana.'),
+      error: () => this.error.set(this.i18n.t('Oznaka nije obrisana.')),
     });
   }
 
@@ -125,7 +127,7 @@ export class BookMap {
     const moved = this.markers().find((m) => m.id === drag.marker.id);
     if (moved) {
       this.mapService.move(moved.id, moved.x, moved.y).subscribe({
-        error: () => this.error.set('Novo mesto oznake nije sačuvano.'),
+        error: () => this.error.set(this.i18n.t('Novo mesto oznake nije sačuvano.')),
       });
     }
   }
@@ -139,7 +141,7 @@ export class BookMap {
     this.busy.set(true);
     this.projectService.uploadMap(this.book().id, file).subscribe({
       next: (book) => this.done(book),
-      error: () => this.failed('Mapa nije sačuvana. Probaj JPG, PNG ili WEBP do 20 MB.'),
+      error: () => this.failed(this.i18n.t('Mapa nije sačuvana. Probaj JPG, PNG ili WEBP do 20 MB.')),
     });
   }
 
@@ -151,7 +153,7 @@ export class BookMap {
     this.busy.set(true);
     this.projectService.deleteMap(this.book().id).subscribe({
       next: (book) => this.done(book),
-      error: () => this.failed('Mapa nije uklonjena.'),
+      error: () => this.failed(this.i18n.t('Mapa nije uklonjena.')),
     });
   }
 

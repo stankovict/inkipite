@@ -1,7 +1,7 @@
 @let b = block();
 @switch (b.kind) {
   @case ('opening') {
-    <div class="rubric">Liber mundi · knjiga sveta</div>
+    <div class="rubric">{{ 'Liber mundi · knjiga sveta' | t }}</div>
     <h1 class="title">{{ b.title }}</h1>
   }
   @case ('para') {
@@ -13,7 +13,7 @@
     </div>
   }
   @case ('toc') {
-    <h2 class="subhead toc-head">Sadržaj</h2>
+    <h2 class="subhead toc-head">{{ 'Sadržaj' | t }}</h2>
     @for (r of b.rows; track r.anchor) {
       <div class="toc-row">
         <span class="pil">¶</span>{{ r.title }}

@@ -3,17 +3,17 @@
 <div class="plates">
   @for (image of entity().images; track image.id) {
     <figure class="plate">
-      <button type="button" class="picture" (click)="viewing.set(image)" aria-label="Pogledaj sliku">
+      <button type="button" class="picture" (click)="viewing.set(image)" [attr.aria-label]="'Pogledaj sliku' | t">
         <img [src]="url(image)" [alt]="image.caption ?? ''" loading="lazy" />
       </button>
       <figcaption>
         @if (editingCaption() === image.id) {
-          <input #cap [value]="image.caption ?? ''" placeholder="potpis"
+          <input #cap [value]="image.caption ?? ''" [placeholder]="'potpis' | t"
                  (keydown.enter)="saveCaption(image, cap.value)"
                  (blur)="saveCaption(image, cap.value)" />
         } @else {
           <button type="button" class="caption" [class.blank]="!image.caption" (click)="editCaption(image)">
-            {{ image.caption || 'dodaj potpis' }}
+            {{ image.caption || ('dodaj potpis' | t) }}
           </button>
         }
       </figcaption>
@@ -22,10 +22,10 @@
 </div>
 
 <button type="button" class="add" (click)="files.click()" [disabled]="busy()">
-  {{ busy() ? 'čuvam...' : 'dodaj sliku' }}
+  {{ (busy() ? 'čuvam...' : 'dodaj sliku') | t }}
 </button>
 @if (failed()) {
-  <p class="failed">Nešto nije sačuvano (JPG, PNG, WEBP ili GIF, do 20 MB).</p>
+  <p class="failed">{{ 'Nešto nije sačuvano (JPG, PNG, WEBP ili GIF, do 20 MB).' | t }}</p>
 }
 <input #files type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif" (change)="onFiles($event)" />
 
@@ -37,8 +37,8 @@
         <figcaption>{{ image.caption }}</figcaption>
       }
       <div class="viewer-links">
-        <button type="button" (click)="viewing.set(null)">zatvori</button>
-        <button type="button" (click)="remove(image)">ukloni sliku</button>
+        <button type="button" (click)="viewing.set(null)">{{ 'zatvori' | t }}</button>
+        <button type="button" (click)="remove(image)">{{ 'ukloni sliku' | t }}</button>
       </div>
     </figure>
   </div>

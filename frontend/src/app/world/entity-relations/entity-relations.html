@@ -1,4 +1,4 @@
-<h2 class="heading inked">Veze</h2>
+<h2 class="heading inked">{{ 'Veze' | t }}</h2>
 
 @if (relations().length) {
   <ul class="links">
@@ -6,51 +6,51 @@
       <li>
         <span class="kind">{{ r.label }}</span>
         <a class="other" [routerLink]="['/unos', r.otherId]">{{ r.otherName }}</a>
-        <span class="type">{{ types[r.otherType].label }}</span>
+        <span class="type">{{ types[r.otherType].label | t }}</span>
         @if (r.oneWay) {
-          <span class="one-way" title="Vidi se samo ovde">jednosmerno</span>
+          <span class="one-way" [title]="'Vidi se samo ovde' | t">{{ 'jednosmerno' | t }}</span>
         }
         @if (r.note) {
           <span class="note">— {{ r.note }}</span>
         }
-        <button type="button" class="remove" (click)="remove(r)" aria-label="Ukloni vezu">×</button>
+        <button type="button" class="remove" (click)="remove(r)" [attr.aria-label]="'Ukloni vezu' | t">×</button>
       </li>
     }
   </ul>
 } @else if (!adding()) {
-  <p class="empty">Još nema veza sa drugim unosima.</p>
+  <p class="empty">{{ 'Još nema veza sa drugim unosima.' | t }}</p>
 }
 
 @if (adding()) {
   <form class="add-form" [formGroup]="form" (ngSubmit)="save()">
     <label>
-      <span class="label">Veza</span>
+      <span class="label">{{ 'Veza' | t }}</span>
       <select formControlName="kind">
         @for (k of kinds; track k.key) {
-          <option [value]="k.key">{{ k.label }}</option>
+          <option [value]="k.key">{{ k.label | t }}</option>
         }
-        <option [value]="customKind">svoja vrsta veze...</option>
+        <option [value]="customKind">{{ 'svoja vrsta veze...' | t }}</option>
       </select>
     </label>
 
     @if (form.controls.kind.value === customKind) {
       <div class="pair" [class.single]="form.controls.oneWay.value">
-        <input formControlName="label" placeholder="kako se zove odavde (npr. dužnik)" />
+        <input formControlName="label" [placeholder]="'kako se zove odavde (npr. dužnik)' | t" />
         @if (!form.controls.oneWay.value) {
-          <input formControlName="inverseLabel" placeholder="kako se zove s druge strane (npr. poverilac)" />
+          <input formControlName="inverseLabel" [placeholder]="'kako se zove s druge strane (npr. poverilac)' | t" />
         }
       </div>
     }
 
     <label class="target">
-      <span class="label">S kim ili čim</span>
-      <input #search [value]="query()" (input)="typed(search.value)" placeholder="počni da kucaš ime..." autocomplete="off" />
+      <span class="label">{{ 'S kim ili čim' | t }}</span>
+      <input #search [value]="query()" (input)="typed(search.value)" [placeholder]="'počni da kucaš ime...' | t" autocomplete="off" />
       @if (!chosen() && matches().length) {
         <ul class="suggestions">
           @for (c of matches(); track c.id) {
             <li>
               <button type="button" (click)="choose(c)">
-                {{ c.name }} <span class="type">{{ types[c.type].label }}</span>
+                {{ c.name }} <span class="type">{{ types[c.type].label | t }}</span>
               </button>
             </li>
           }
@@ -59,25 +59,25 @@
     </label>
 
     <label>
-      <span class="label">Beleška <em class="optional">(nije obavezno)</em></span>
-      <input formControlName="note" placeholder="npr. od pada Frostvalea" />
+      <span class="label">{{ 'Beleška' | t }} <em class="optional">{{ '(nije obavezno)' | t }}</em></span>
+      <input formControlName="note" [placeholder]="'npr. od pada Frostvalea' | t" />
     </label>
 
     <label class="check">
       <input type="checkbox" formControlName="oneWay" />
       <span>
-        prikaži samo ovde
-        <em>druga strana ne zna za ovu vezu (npr. tajna ljubav, skrivena mržnja)</em>
+        {{ 'prikaži samo ovde' | t }}
+        <em>{{ 'druga strana ne zna za ovu vezu (npr. tajna ljubav, skrivena mržnja)' | t }}</em>
       </span>
     </label>
 
     <div class="actions">
-      <button type="submit" class="seal" [disabled]="busy()">poveži</button>
-      <button type="button" (click)="adding.set(false)">odustani</button>
+      <button type="submit" class="seal" [disabled]="busy()">{{ 'poveži' | t }}</button>
+      <button type="button" (click)="adding.set(false)">{{ 'odustani' | t }}</button>
     </div>
   </form>
 } @else {
-  <button type="button" class="add" (click)="startAdding()">dodaj vezu</button>
+  <button type="button" class="add" (click)="startAdding()">{{ 'dodaj vezu' | t }}</button>
 }
 
 @if (failed(); as message) {

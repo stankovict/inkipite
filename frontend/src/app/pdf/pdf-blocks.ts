@@ -39,6 +39,8 @@ export interface BookContent {
   eras: Era[];
   events: ChronicleEvent[];
   portraitUrl: (e: WorldEntity) => string | null;
+  /** the app's own words (headings, type names) in the chosen language */
+  t: (text: string) => string;
   imageUrl: (id: string) => string;
 }
 
@@ -66,8 +68,8 @@ export function buildBlocks(c: BookContent): Block[] {
     if (!entries.length) {
       continue;
     }
-    toc.push({ title: section.title, anchor: section.slug, count: roman(entries.length) });
-    blocks.push({ kind: 'section', page: 'start', title: section.title, anchor: section.slug });
+    toc.push({ title: c.t(section.title), anchor: section.slug, count: roman(entries.length) });
+    blocks.push({ kind: 'section', page: 'start', title: c.t(section.title), anchor: section.slug });
     for (const e of entries) {
       pushEntry(blocks, e, c);
     }
@@ -75,10 +77,10 @@ export function buildBlocks(c: BookContent): Block[] {
 
   const chapters = chaptersOf(c.eras, c.events).filter((ch) => ch.events.length);
   if (chapters.length) {
-    toc.push({ title: 'Hronika', anchor: 'hronika', count: roman(c.events.length) });
-    blocks.push({ kind: 'section', page: 'start', title: 'Hronika', anchor: 'hronika' });
+    toc.push({ title: c.t('Hronika'), anchor: 'hronika', count: roman(c.events.length) });
+    blocks.push({ kind: 'section', page: 'start', title: c.t('Hronika'), anchor: 'hronika' });
     for (const ch of chapters) {
-      blocks.push({ kind: 'era', keepNext: true, text: ch.era?.name ?? 'Bez ere' });
+      blocks.push({ kind: 'era', keepNext: true, text: ch.era?.name ?? c.t('Bez ere') });
       for (const ev of ch.events) {
         blocks.push({
           kind: 'event',
@@ -100,7 +102,7 @@ function pushEntry(blocks: Block[], e: WorldEntity, c: BookContent): void {
     keepNext: true,
     name: e.name,
     epithet: e.epithet,
-    type: info.label,
+    type: c.t(info.label),
     portraitUrl: info.hasPortrait ? c.portraitUrl(e) : null,
     facts: e.attributes.filter((a) => a.value).map((a) => ({ label: a.label, value: a.value ?? '' })),
   });
@@ -115,13 +117,13 @@ function pushEntry(blocks: Block[], e: WorldEntity, c: BookContent): void {
     }
   }
   if (lines.length) {
-    blocks.push({ kind: 'subhead', keepNext: true, text: 'Veze' });
+    blocks.push({ kind: 'subhead', keepNext: true, text: c.t('Veze') });
     pushLines(blocks, lines);
   }
 
   const events = c.events.filter((ev) => ev.entities.some((p) => p.id === e.id));
   if (events.length) {
-    blocks.push({ kind: 'subhead', keepNext: true, text: 'U hronici' });
+    blocks.push({ kind: 'subhead', keepNext: true, text: c.t('U hronici') });
     pushLines(
       blocks,
       events.map((ev) => ({ em: ev.year === null ? '' : `${ev.year}.`, text: ev.title, note: ev.eraName })),
@@ -129,7 +131,7 @@ function pushEntry(blocks: Block[], e: WorldEntity, c: BookContent): void {
   }
 
   if (e.images.length) {
-    blocks.push({ kind: 'subhead', keepNext: true, text: info.imagesTitle });
+    blocks.push({ kind: 'subhead', keepNext: true, text: c.t(info.imagesTitle) });
     for (let i = 0; i < e.images.length; i += 3) {
       blocks.push({
         kind: 'plates',

@@ -4,7 +4,7 @@
 
 InkLite keeps the worlds you write about (characters, places, peoples, lore, maps and history) in books that live on your own computer. There are no accounts, no cloud and no telemetry. It runs as a small local server and opens in your browser.
 
-> The interface is in Serbian (Latin script). Your own content can be in any language.
+> The interface is available in **Serbian** and **English** (switch at the bottom of the main menu). Only the app's own words are translated; what you write stays exactly as you wrote it.
 
 ![The open book: introduction, contents and the world map](docs/screenshots/book.jpg)
 

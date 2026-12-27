@@ -1,9 +1,11 @@
 import { Component, ElementRef, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
 import { TYPES, WorldEntitySummary } from '../../world/world-entity.model';
+import { TPipe } from '../../i18n/i18n';
 
 /** a small slip that opens where the map was clicked: type a name, pick the entry */
 @Component({
   selector: 'app-place-picker',
+  imports: [TPipe],
   templateUrl: './place-picker.html',
   styleUrl: './place-picker.css',
 })

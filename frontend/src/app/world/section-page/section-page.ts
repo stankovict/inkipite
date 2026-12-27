@@ -6,16 +6,18 @@ import { WorldStore } from '../world-store';
 import { WorldEntityService } from '../world-entity.service';
 import { EntityType, SECTIONS, Section, TYPES, WorldEntitySummary } from '../world-entity.model';
 import { BookSearch } from '../../search/book-search/book-search';
+import { I18n, TPipe } from '../../i18n/i18n';
 
 /** One chapter of the book (e.g. Likovi): the list of its entries and a form for a new one. */
 @Component({
   selector: 'app-section-page',
-  imports: [ReactiveFormsModule, RouterLink, BookSearch],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, BookSearch],
   templateUrl: './section-page.html',
   styleUrl: './section-page.css',
 })
 export class SectionPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly i18n = inject(I18n);
   private readonly router = inject(Router);
   private readonly entityService = inject(WorldEntityService);
   private readonly fb = inject(FormBuilder);
@@ -76,7 +78,7 @@ export class SectionPage {
     this.entityService.create(worldId, { type, name, epithet, content: '', attributes: [] }).subscribe({
       next: (created) => this.router.navigate(['/unos', created.id]),
       error: () => {
-        this.error.set('Unos nije sačuvan.');
+        this.error.set(this.i18n.t('Unos nije sačuvan.'));
         this.creating.set(false);
       },
     });
@@ -90,7 +92,7 @@ export class SectionPage {
         this.loading.set(false);
       },
       error: () => {
-        this.error.set('Unosi ne mogu da se učitaju.');
+        this.error.set(this.i18n.t('Unosi ne mogu da se učitaju.'));
         this.loading.set(false);
       },
     });

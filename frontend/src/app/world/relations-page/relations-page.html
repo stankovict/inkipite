@@ -1,13 +1,13 @@
 <ng-template #groupList let-groups>
   @for (g of groups; track g.id) {
     <section class="group">
-      <h3 class="who"><a [routerLink]="['/unos', g.id]">{{ g.name }}</a> <span class="type">{{ typeLabel(g.type) }}</span></h3>
+      <h3 class="who"><a [routerLink]="['/unos', g.id]">{{ g.name }}</a> <span class="type">{{ typeLabel(g.type) | t }}</span></h3>
       <ul>
         @for (r of g.links; track r.key) {
           <li>
             <span class="kind">{{ r.label }}</span>
             <a [routerLink]="['/unos', r.otherId]">{{ r.otherName }}</a>
-            @if (r.oneWay) { <span class="one-way" title="Vidi se samo kod ovog unosa">jednosmerno</span> }
+            @if (r.oneWay) { <span class="one-way" [title]="'Vidi se samo kod ovog unosa' | t">{{ 'jednosmerno' | t }}</span> }
             @if (r.note) { <span class="note">— {{ r.note }}</span> }
           </li>
         }
@@ -21,14 +21,14 @@
 
   <section class="page left">
     <div class="rubric inked">
-      <a [routerLink]="['/knjiga', bookId()]">{{ store.world()?.name ?? 'Knjiga' }}</a> · Veze među njima
+      <a [routerLink]="['/knjiga', bookId()]">{{ store.world()?.name ?? ('Knjiga' | t) }}</a> · {{ 'Veze među njima' | t }}
     </div>
-    <h1 class="title inked">Veze među njima</h1>
+    <h1 class="title inked">{{ 'Veze među njima' | t }}</h1>
 
     @if (loading()) {
-      <p class="empty">Tražim niti...</p>
+      <p class="empty">{{ 'Tražim niti...' | t }}</p>
     } @else if (!relations().length) {
-      <p class="empty">U ovoj knjizi još nema veza. Dodaj ih na stranici bilo kog lika, mesta ili reda.</p>
+      <p class="empty">{{ 'U ovoj knjizi još nema veza. Dodaj ih na stranici bilo kog lika, mesta ili reda.' | t }}</p>
     } @else {
       <div class="inked">
         <ng-container *ngTemplateOutlet="groupList; context: { $implicit: columns().left }" />
