@@ -30,9 +30,18 @@ Instalacija, i posle svake izmene koju želiš u instaliranoj aplikaciji:
 ```
 
 Posle toga je **InkLite** u meniju aplikacija i otvara se u Firefoxu. Desni klik na ikonicu ima i **Ugasi InkLite**.
-Aplikacija radi na http://localhost:8765 i dostupna je samo sa ovog računara.
+Aplikacija radi na http://localhost:8765. Otvara se samo na računaru na kom je pokrenuta; drugi uređaji u mreži (telefon, tuđi laptop) ne mogu da joj pristupe. Instalirati je možeš na koliko god računara hoćeš.
 
 Drugi pregledač: `INKLITE_BROWSER=chromium ~/inklite/app/inklite.sh`.
+
+## Windows
+
+Potrebni su Java 21 ili novija (npr. [Eclipse Temurin](https://adoptium.net)), Node.js LTS i Git.
+Kloniraj repo, pa dupli klik na `scripts\windows\install.cmd` (ili u PowerShellu `scripts\windows\install.ps1`).
+Posle toga je **InkLite** na radnoj površini i u Start meniju, a u Start meniju je i **Ugasi InkLite**.
+
+Podaci su u `C:\Users\ime\inklite\`. Svaki računar ima svoju biblioteku: knjige prenosiš tako što kopiju sa jednog
+računara vratiš na drugom (vidi „Kopije i vraćanje”).
 
 ## PDF
 
