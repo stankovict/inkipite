@@ -78,7 +78,7 @@ On a book's first page choose **izvoz u PDF** (export to PDF), then **sačuvaj k
 
 ### Backups and restoring
 
-A backup is made from the main menu, and automatically at start-up when the last one is older than a day. Each backup is a zip containing `database.zip` and a `media/` folder.
+A backup is made from the main menu, and automatically at start-up when the last one is older than a day. Each backup is a zip containing `database.zip`, `database.sql` and a `media/` folder. `database.zip` is the quickest way back. `database.sql` holds the same data as plain SQL, for the case where a newer version of InkLite can no longer open an older database file (see below).
 
 To restore on Linux:
 
@@ -92,6 +92,20 @@ mv ~/inklite/media ~/inklite/media.old && cp -r media ~/inklite/media
 ```
 
 On Windows, stop InkLite from the Start menu and do the same with File Explorer: unzip the backup, put the contents of `database.zip` into `inklite\data` and the `media` folder into `inklite\media`. Delete the `.old` folders once everything looks right.
+
+#### Restoring from `database.sql`
+
+If InkLite does not start after a restore or an update and `~/inklite/logs/inklite.log` mentions an unsupported database file version, rebuild the database from the SQL copy instead. The steps use the H2 version that is inside your installed InkLite:
+
+```bash
+~/inklite/app/inklite-stop.sh
+cd /tmp/inklite-restore                       # the unzipped backup, as above
+unzip -o -j ~/inklite/app/inklite.jar 'BOOT-INF/lib/h2-*.jar' -d .
+mv ~/inklite/data ~/inklite/data.old && mkdir ~/inklite/data
+java -cp h2-*.jar org.h2.tools.RunScript -url "jdbc:h2:$HOME/inklite/data/inklite" -user sa -script database.sql
+```
+
+Then copy the `media` folder back as above and start InkLite.
 
 ## Development
 
