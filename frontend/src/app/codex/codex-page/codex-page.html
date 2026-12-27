@@ -52,9 +52,9 @@
             <span class="pil">¶</span>{{ s.title }}<span class="dots"></span><span class="num">{{ s.count }}</span>
           </a>
         }
-        <span class="toc-row muted" title="Uskoro">
-          <span class="pil">¶</span>Veze među njima<span class="dots"></span><span class="num">—</span>
-        </span>
+        <a class="toc-row" [routerLink]="['/knjiga', w.id, 'veze']">
+          <span class="pil">¶</span>Veze među njima<span class="dots"></span><span class="num">{{ relationCount() }}</span>
+        </a>
       </nav>
     }
   </section>

@@ -6,6 +6,7 @@ import { switchMap } from 'rxjs';
 import { IlluminatedInitial } from '../../shared/illuminated-initial/illuminated-initial';
 import { EntityPortrait } from '../entity-portrait/entity-portrait';
 import { EntityGallery } from '../entity-gallery/entity-gallery';
+import { EntityRelations } from '../entity-relations/entity-relations';
 import { paragraphsOf } from '../../shared/paragraphs';
 import { WorldStore } from '../world-store';
 import { WorldEntityService } from '../world-entity.service';
@@ -16,7 +17,7 @@ type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<
 /** One entry of the book, laid out like a page about a character in a manuscript. */
 @Component({
   selector: 'app-entity-page',
-  imports: [ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery],
+  imports: [ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations],
   templateUrl: './entity-page.html',
   styleUrl: './entity-page.css',
 })

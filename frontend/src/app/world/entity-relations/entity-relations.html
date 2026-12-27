@@ -1,0 +1,85 @@
+<h2 class="heading inked">Veze</h2>
+
+@if (relations().length) {
+  <ul class="links">
+    @for (r of relations(); track r.id) {
+      <li>
+        <span class="kind">{{ r.label }}</span>
+        <a class="other" [routerLink]="['/unos', r.otherId]">{{ r.otherName }}</a>
+        <span class="type">{{ types[r.otherType].label }}</span>
+        @if (r.oneWay) {
+          <span class="one-way" title="Vidi se samo ovde">jednosmerno</span>
+        }
+        @if (r.note) {
+          <span class="note">— {{ r.note }}</span>
+        }
+        <button type="button" class="remove" (click)="remove(r)" aria-label="Ukloni vezu">×</button>
+      </li>
+    }
+  </ul>
+} @else if (!adding()) {
+  <p class="empty">Još nema veza sa drugim unosima.</p>
+}
+
+@if (adding()) {
+  <form class="add-form" [formGroup]="form" (ngSubmit)="save()">
+    <label>
+      <span class="label">Veza</span>
+      <select formControlName="kind">
+        @for (k of kinds; track k.key) {
+          <option [value]="k.key">{{ k.label }}</option>
+        }
+        <option [value]="customKind">svoja vrsta veze...</option>
+      </select>
+    </label>
+
+    @if (form.controls.kind.value === customKind) {
+      <div class="pair" [class.single]="form.controls.oneWay.value">
+        <input formControlName="label" placeholder="kako se zove odavde (npr. dužnik)" />
+        @if (!form.controls.oneWay.value) {
+          <input formControlName="inverseLabel" placeholder="kako se zove s druge strane (npr. poverilac)" />
+        }
+      </div>
+    }
+
+    <label class="target">
+      <span class="label">S kim ili čim</span>
+      <input #search [value]="query()" (input)="typed(search.value)" placeholder="počni da kucaš ime..." autocomplete="off" />
+      @if (!chosen() && matches().length) {
+        <ul class="suggestions">
+          @for (c of matches(); track c.id) {
+            <li>
+              <button type="button" (click)="choose(c)">
+                {{ c.name }} <span class="type">{{ types[c.type].label }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </label>
+
+    <label>
+      <span class="label">Beleška <em class="optional">(nije obavezno)</em></span>
+      <input formControlName="note" placeholder="npr. od pada Frostvalea" />
+    </label>
+
+    <label class="check">
+      <input type="checkbox" formControlName="oneWay" />
+      <span>
+        prikaži samo ovde
+        <em>druga strana ne zna za ovu vezu (npr. tajna ljubav, skrivena mržnja)</em>
+      </span>
+    </label>
+
+    <div class="actions">
+      <button type="submit" class="seal" [disabled]="busy()">poveži</button>
+      <button type="button" (click)="adding.set(false)">odustani</button>
+    </div>
+  </form>
+} @else {
+  <button type="button" class="add" (click)="startAdding()">dodaj vezu</button>
+}
+
+@if (failed(); as message) {
+  <p class="failed">{{ message }}</p>
+}

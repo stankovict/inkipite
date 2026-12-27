@@ -21,6 +21,8 @@ export class SectionPage {
   readonly store = inject(WorldStore);
 
   readonly types = TYPES;
+  /** taken from the address, so the link back to the book works even before the book has loaded */
+  readonly bookId = signal('');
   readonly section = signal<Section | null>(null);
   readonly entries = signal<WorldEntitySummary[]>([]);
   readonly loading = signal(true);
@@ -38,6 +40,7 @@ export class SectionPage {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const bookId = params.get('bookId');
       if (bookId) {
+        this.bookId.set(bookId);
         this.store.ensure(bookId);
       }
       const section = SECTIONS.find((s) => s.slug === params.get('slug')) ?? null;

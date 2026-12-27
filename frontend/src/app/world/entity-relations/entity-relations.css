@@ -1,0 +1,89 @@
+:host { display: block; margin-top: 28px; }
+
+.links { list-style: none; margin: 4px 0 10px; padding: 0; }
+
+.links li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; padding: 3px 0; }
+
+.kind { font-style: italic; color: var(--ink-soft); }
+
+.other {
+  color: var(--ink);
+  text-decoration: none;
+  background-image: linear-gradient(rgba(168, 54, 28, 0.45), rgba(168, 54, 28, 0.45));
+  background-size: 100% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+}
+
+.other:hover { color: var(--vermilion); }
+
+.type { font-family: var(--font-caps); font-size: 13px; letter-spacing: 0.06em; color: var(--faded); }
+
+.note { font-size: 15px; font-style: italic; color: var(--faded); }
+
+.remove {
+  font-family: var(--font-text);
+  font-size: 18px;
+  line-height: 1;
+  color: var(--faded);
+  background-image: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.links li:hover .remove { opacity: 1; }
+
+.add { font-size: 13px; }
+
+.add-form { display: flex; flex-direction: column; gap: 0.7rem; max-width: 460px; margin-top: 6px; }
+.add-form label { display: flex; flex-direction: column; gap: 0.25rem; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.pair input { font-size: 15px; }
+.pair.single { grid-template-columns: 1fr; }
+
+.one-way {
+  font-family: var(--font-caps);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--vermilion);
+  opacity: 0.75;
+}
+
+.add-form .check { flex-direction: row; align-items: flex-start; gap: 0.6rem; cursor: pointer; }
+.check input { width: auto; margin-top: 0.35rem; accent-color: var(--vermilion); box-shadow: none; }
+.check span { font-size: 16px; color: var(--ink); }
+.check em { display: block; font-size: 14px; color: var(--faded); }
+
+.target { position: relative; }
+
+.suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0.3rem 0;
+  border-radius: 10px;
+  background: #f1e3c0;
+  box-shadow: 0 8px 20px rgba(60, 35, 10, 0.35);
+}
+
+.suggestions button {
+  width: 100%;
+  text-align: left;
+  padding: 0.3rem 0.8rem;
+  font-family: var(--font-text);
+  font-size: 17px;
+  letter-spacing: 0;
+  color: var(--ink);
+  background-image: none;
+}
+
+.suggestions button:hover { background: rgba(168, 54, 28, 0.12); }
+
+.optional { font-family: var(--font-text); font-style: italic; letter-spacing: 0; color: var(--faded); text-transform: none; }
+
+.failed { font-size: 14px; font-style: italic; color: var(--vermilion); }

@@ -3,7 +3,7 @@
 
   <section class="page left">
     <div class="rubric inked">
-      <a [routerLink]="['/knjiga', store.world()?.id]">{{ store.world()?.name ?? 'Knjiga' }}</a>
+      <a [routerLink]="['/knjiga', bookId()]">{{ store.world()?.name ?? 'Knjiga' }}</a>
       @if (section(); as s) { · {{ s.title }} }
     </div>
 

@@ -1,0 +1,44 @@
+<ng-template #groupList let-groups>
+  @for (g of groups; track g.id) {
+    <section class="group">
+      <h3 class="who"><a [routerLink]="['/unos', g.id]">{{ g.name }}</a> <span class="type">{{ typeLabel(g.type) }}</span></h3>
+      <ul>
+        @for (r of g.links; track r.key) {
+          <li>
+            <span class="kind">{{ r.label }}</span>
+            <a [routerLink]="['/unos', r.otherId]">{{ r.otherName }}</a>
+            @if (r.oneWay) { <span class="one-way" title="Vidi se samo kod ovog unosa">jednosmerno</span> }
+            @if (r.note) { <span class="note">— {{ r.note }}</span> }
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</ng-template>
+
+<div class="spread">
+  <aside class="margin" aria-hidden="true"></aside>
+
+  <section class="page left">
+    <div class="rubric inked">
+      <a [routerLink]="['/knjiga', bookId()]">{{ store.world()?.name ?? 'Knjiga' }}</a> · Veze među njima
+    </div>
+    <h1 class="title inked">Veze među njima</h1>
+
+    @if (loading()) {
+      <p class="empty">Tražim niti...</p>
+    } @else if (!relations().length) {
+      <p class="empty">U ovoj knjizi još nema veza. Dodaj ih na stranici bilo kog lika, mesta ili reda.</p>
+    } @else {
+      <div class="inked">
+        <ng-container *ngTemplateOutlet="groupList; context: { $implicit: columns().left }" />
+      </div>
+    }
+  </section>
+
+  <section class="page right">
+    <div class="inked">
+      <ng-container *ngTemplateOutlet="groupList; context: { $implicit: columns().right }" />
+    </div>
+  </section>
+</div>

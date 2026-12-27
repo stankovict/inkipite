@@ -1,6 +1,6 @@
 # InkLite
 
-Lokalna biblioteka svetova i priča: knjige, likovi, mesta, narodi, predanja, slike i kopije, sve na tvom računaru.
+Lokalna biblioteka svetova i priča: knjige, likovi, mesta, narodi, predanja, veze, slike i kopije, sve na tvom računaru.
 
 - backend: Spring Boot + H2 + Flyway (`backend/`)
 - frontend: Angular (`frontend/`)
@@ -15,6 +15,7 @@ Instalacija (i posle svake izmene koju želiš u instaliranoj aplikaciji):
 ```
 
 Posle toga je **InkLite** u meniju aplikacija. Desni klik na ikonicu ima i **Ugasi InkLite**.
+Aplikacija radi na http://localhost:8765 i dostupna je samo sa ovog računara.
 
 ## Razvoj
 

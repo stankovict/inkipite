@@ -8,6 +8,7 @@ import { paragraphsOf } from '../../shared/paragraphs';
 import { WorldStore } from '../../world/world-store';
 import { WorldEntityService } from '../../world/world-entity.service';
 import { EntityType, SECTIONS } from '../../world/world-entity.model';
+import { RelationService } from '../../world/relation.service';
 
 /** The first spread of a book: title, introduction and contents on the left, map on the right. */
 @Component({
@@ -20,6 +21,7 @@ export class CodexPage {
   private readonly route = inject(ActivatedRoute);
   private readonly projectService = inject(ProjectService);
   private readonly entityService = inject(WorldEntityService);
+  private readonly relationService = inject(RelationService);
   private readonly store = inject(WorldStore);
   private readonly fb = inject(FormBuilder);
 
@@ -32,6 +34,8 @@ export class CodexPage {
   readonly editing = signal(false);
   readonly saving = signal(false);
   private readonly counts = signal<Partial<Record<EntityType, number>>>({});
+  private readonly relationTotal = signal(0);
+  readonly relationCount = computed(() => toRoman(this.relationTotal()));
 
   readonly paragraphs = computed(() => paragraphsOf(this.world()?.description));
   readonly firstLetter = computed(() => this.paragraphs()[0]?.charAt(0) ?? '');
@@ -109,6 +113,10 @@ export class CodexPage {
     this.entityService.counts(projectId).subscribe({
       next: (counts) => this.counts.set(counts),
       error: () => this.counts.set({}),
+    });
+    this.relationService.forBook(projectId).subscribe({
+      next: (list) => this.relationTotal.set(list.length),
+      error: () => this.relationTotal.set(0),
     });
   }
 }
