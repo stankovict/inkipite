@@ -19,6 +19,11 @@ export class WorldEntityService {
     return this.http.get<Record<EntityType, number>>(`/api/v1/projects/${projectId}/entities/counts`);
   }
 
+  /** every entry of a book in full, in one request (for the printed book) */
+  listFull(projectId: string): Observable<WorldEntity[]> {
+    return this.http.get<WorldEntity[]>(`/api/v1/projects/${projectId}/entities/full`);
+  }
+
   get(id: string): Observable<WorldEntity> {
     return this.http.get<WorldEntity>(`/api/v1/entities/${id}`);
   }

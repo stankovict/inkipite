@@ -75,7 +75,8 @@ export class MarginNotes {
     }
     this.editing.set(null);
     if (!text.trim()) {
-      this.remove(note, false);
+      // emptying a note by accident must not lose it, so this asks like the delete button
+      this.remove(note);
       return;
     }
     if (text.trim() === note.text) {

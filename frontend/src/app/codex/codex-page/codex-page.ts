@@ -14,6 +14,7 @@ import { MarginNotes } from '../../notes/margin-notes/margin-notes';
 import { BookMap } from '../../map/book-map/book-map';
 import { ChronicleService } from '../../chronicle/chronicle.service';
 import { I18n, TPipe } from '../../i18n/i18n';
+import { HasUnsavedChanges } from '../../shared/unsaved-changes';
 
 /** The first spread of a book: title, introduction and contents on the left, map on the right. */
 @Component({
@@ -21,8 +22,9 @@ import { I18n, TPipe } from '../../i18n/i18n';
   imports: [TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, BookSearch, MarginNotes, BookMap],
   templateUrl: './codex-page.html',
   styleUrl: './codex-page.css',
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
 })
-export class CodexPage {
+export class CodexPage implements HasUnsavedChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly i18n = inject(I18n);
   private readonly projectService = inject(ProjectService);
@@ -87,10 +89,27 @@ export class CodexPage {
       return;
     }
     this.form.setValue({ name: world.name, description: world.description ?? '' });
+    // filling the form is not a change; only what you type from now on is
+    this.form.markAsPristine();
     this.editing.set(true);
   }
 
+  /** true while the form holds something you typed and have not saved */
+  hasUnsavedChanges(): boolean {
+    return this.editing() && this.form.dirty;
+  }
+
+  /** closing the tab or reloading: the browser shows its own question */
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) {
+      event.preventDefault();
+    }
+  }
+
   cancel(): void {
+    if (this.hasUnsavedChanges() && !confirm(this.i18n.t('Odbaciti izmene koje nisu sačuvane?'))) {
+      return;
+    }
     this.editing.set(false);
   }
 
@@ -107,6 +126,7 @@ export class CodexPage {
     this.projectService.update(world.id, this.form.getRawValue()).subscribe({
       next: (updated) => {
         this.store.replace(updated);
+        this.form.markAsPristine();
         this.editing.set(false);
         this.saving.set(false);
         this.error.set(null);
@@ -119,17 +139,43 @@ export class CodexPage {
   }
 
   private loadCounts(projectId: string): void {
+    // answers can come late; one for a book you already left must not overwrite this one's numbers
+    const stillHere = () => this.world()?.id === projectId;
     this.entityService.counts(projectId).subscribe({
-      next: (counts) => this.counts.set(counts),
-      error: () => this.counts.set({}),
+      next: (counts) => {
+        if (stillHere()) {
+          this.counts.set(counts);
+        }
+      },
+      error: () => {
+        if (stillHere()) {
+          this.counts.set({});
+        }
+      },
     });
     this.relationService.forBook(projectId).subscribe({
-      next: (list) => this.relationTotal.set(list.length),
-      error: () => this.relationTotal.set(0),
+      next: (list) => {
+        if (stillHere()) {
+          this.relationTotal.set(list.length);
+        }
+      },
+      error: () => {
+        if (stillHere()) {
+          this.relationTotal.set(0);
+        }
+      },
     });
     this.chronicleService.count(projectId).subscribe({
-      next: (n) => this.eventTotal.set(n),
-      error: () => this.eventTotal.set(0),
+      next: (n) => {
+        if (stillHere()) {
+          this.eventTotal.set(n);
+        }
+      },
+      error: () => {
+        if (stillHere()) {
+          this.eventTotal.set(0);
+        }
+      },
     });
   }
 }

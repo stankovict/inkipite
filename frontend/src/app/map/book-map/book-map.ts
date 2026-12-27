@@ -46,7 +46,12 @@ export class BookMap {
         this.editing.set(false);
         this.pending.set(null);
         this.mapService.markers(id).subscribe({
-          next: (list) => this.markers.set(list),
+          // a late answer for a book you already left must not show its marks on this one
+          next: (list) => {
+            if (this.book().id === id) {
+              this.markers.set(list);
+            }
+          },
           error: () => this.markers.set([]),
         });
       });
@@ -127,7 +132,11 @@ export class BookMap {
     const moved = this.markers().find((m) => m.id === drag.marker.id);
     if (moved) {
       this.mapService.move(moved.id, moved.x, moved.y).subscribe({
-        error: () => this.error.set(this.i18n.t('Novo mesto oznake nije sačuvano.')),
+        error: () => {
+          // put the mark back where the saved book has it
+          this.markers.update((list) => list.map((m) => (m.id === drag.marker.id ? drag.marker : m)));
+          this.error.set(this.i18n.t('Novo mesto oznake nije sačuvano.'));
+        },
       });
     }
   }

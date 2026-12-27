@@ -72,23 +72,17 @@ export class PdfPage {
           this.sheets.set([]);
           return forkJoin({
             book: this.projects.get(id),
-            list: this.entities.list(id),
+            // all entries with their facts and pictures in one request, however big the book is
+            full: this.entities.listFull(id),
             relations: this.relations.forBook(id).pipe(catchError(() => of([]))),
             eras: this.chronicle.eras(id).pipe(catchError(() => of([]))),
             events: this.chronicle.events(id).pipe(catchError(() => of([]))),
             markers: this.maps.markers(id).pipe(catchError(() => of([]))),
-          }).pipe(
-            switchMap((data) =>
-              forkJoin({
-                data: of(data),
-                full: data.list.length ? forkJoin(data.list.map((e) => this.entities.get(e.id))) : of([]),
-              }),
-            ),
-          );
+          });
         }),
       )
       .subscribe({
-        next: ({ data, full }) => {
+        next: ({ full, ...data }) => {
           this.bookName.set(data.book.name);
           this.blocks.set(
             buildBlocks({

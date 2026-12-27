@@ -1,6 +1,6 @@
 <div #book class="book" [class.opening]="opening()" role="button" tabindex="0" [attr.aria-label]="'Otvori knjigu' | t"
      [style.--open-move]="openMove()" [style.--open-scale]="openScale()"
-     (click)="open()" (keydown.enter)="open()">
+     (click)="open()" (keydown.enter)="open()" (keydown.space)="$event.preventDefault(); open()">
   <div class="first-page" aria-hidden="true"></div>
   <div class="pages-edge" aria-hidden="true"></div>
   <div class="cover-wrap">

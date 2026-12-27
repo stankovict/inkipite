@@ -15,6 +15,7 @@ import { WorldStore } from '../world-store';
 import { WorldEntityService } from '../world-entity.service';
 import { Attribute, TYPES, WorldEntity, sectionOf } from '../world-entity.model';
 import { I18n, TPipe } from '../../i18n/i18n';
+import { HasUnsavedChanges } from '../../shared/unsaved-changes';
 
 type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<string> }>;
 
@@ -24,8 +25,9 @@ type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<
   imports: [TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, BookSearch, MarginNotes, EntityEvents],
   templateUrl: './entity-page.html',
   styleUrl: './entity-page.css',
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
 })
-export class EntityPage {
+export class EntityPage implements HasUnsavedChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly i18n = inject(I18n);
   private readonly router = inject(Router);
@@ -106,18 +108,41 @@ export class EntityPage {
       epithet: entity.epithet ?? '',
       content: entity.content ?? '',
     });
+    // filling the form is not a change; only what you type from now on is
+    this.form.markAsPristine();
     this.editing.set(true);
   }
 
+  /** true while the form holds something you typed and have not saved */
+  hasUnsavedChanges(): boolean {
+    return this.editing() && this.form.dirty;
+  }
+
+  /** closing the tab or reloading: the browser shows its own question */
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) {
+      event.preventDefault();
+    }
+  }
+
   addField(): void {
+    // an empty row is dropped on saving anyway, so adding one changes nothing yet
     this.attributeRows.push(this.row('', ''));
   }
 
   removeField(index: number): void {
+    const row = this.attributeRows.at(index).getRawValue();
     this.attributeRows.removeAt(index);
+    // the form does not notice a removed row by itself
+    if (row.label.trim() || row.value.trim()) {
+      this.form.markAsDirty();
+    }
   }
 
   cancel(): void {
+    if (this.hasUnsavedChanges() && !confirm(this.i18n.t('Odbaciti izmene koje nisu sačuvane?'))) {
+      return;
+    }
     this.editing.set(false);
   }
 
@@ -147,6 +172,7 @@ export class EntityPage {
       .subscribe({
         next: (updated) => {
           this.entity.set(updated);
+          this.form.markAsPristine();
           this.editing.set(false);
           this.saving.set(false);
           this.error.set(null);
@@ -160,7 +186,7 @@ export class EntityPage {
 
   remove(): void {
     const entity = this.entity();
-    if (!entity || !confirm(`Izbrisati „${entity.name}” iz knjige?`)) {
+    if (!entity || !confirm(this.i18n.t('Izbrisati „{name}” iz knjige?', { name: entity.name }))) {
       return;
     }
     this.entityService.delete(entity.id).subscribe({
