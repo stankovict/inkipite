@@ -4,6 +4,7 @@ import { TYPES, WorldEntitySummary } from '../../world/world-entity.model';
 import { ChronicleService } from '../chronicle.service';
 import { ChronicleEvent, Era, EventRequest, Participant } from '../chronicle.model';
 import { I18n, TPipe } from '../../i18n/i18n';
+import { fold } from '../../shared/fold';
 
 /** Writes a new event, or changes the one chosen in the timeline. */
 @Component({
@@ -68,7 +69,9 @@ export class EventForm {
   }
 
   onWhoKey(event: KeyboardEvent): void {
-    const count = this.matches().length;
+    // keys act only on the list you can see; after Escape, Enter must not add a hidden name
+    const shown = this.listOpen() ? this.matches() : [];
+    const count = shown.length;
     if (event.key === 'ArrowDown' && count) {
       event.preventDefault();
       this.active.set((this.active() + 1) % count);
@@ -78,7 +81,7 @@ export class EventForm {
     } else if (event.key === 'Enter') {
       // Enter picks a name here instead of sending the form
       event.preventDefault();
-      const choice = this.matches()[this.active()];
+      const choice = shown[this.active()];
       if (choice) {
         this.addWho(choice);
       }
@@ -154,8 +157,4 @@ export class EventForm {
     });
     this.who.set(event ? [...event.entities] : []);
   }
-}
-
-function fold(text: string): string {
-  return text.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }

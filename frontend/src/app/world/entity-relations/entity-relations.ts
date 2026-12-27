@@ -6,6 +6,7 @@ import { WorldEntityService } from '../world-entity.service';
 import { CUSTOM_KIND, RELATION_KINDS, RelationView } from '../relation.model';
 import { TYPES, WorldEntity, WorldEntitySummary } from '../world-entity.model';
 import { I18n, TPipe } from '../../i18n/i18n';
+import { fold } from '../../shared/fold';
 
 /** The links of one entry, written like a sentence ("neprijatelj · Kael"), with adding and removing. */
 @Component({
@@ -154,8 +155,4 @@ export class EntityRelations {
       error: () => this.relations.set([]),
     });
   }
-}
-
-function fold(text: string): string {
-  return text.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
