@@ -1,0 +1,52 @@
+:host { display: block; max-width: 520px; }
+
+.when { display: grid; grid-template-columns: 1fr 110px; gap: 0.7rem; }
+.when label { display: flex; flex-direction: column; gap: 0.25rem; }
+.year input { font-variant-numeric: oldstyle-nums; }
+
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.2rem 0.1rem 0.6rem;
+  border-radius: 12px 14px 11px 13px;
+  font-size: 15px;
+  color: var(--ink);
+  background: rgba(168, 54, 28, 0.1);
+}
+
+.chip button { font-family: var(--font-text); font-size: 15px; line-height: 1; color: var(--faded); background-image: none; }
+
+.find { position: relative; flex: 1; min-width: 180px; }
+.find input { width: 100%; font-size: 16px; }
+
+.suggestions {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0.3rem 0;
+  border-radius: 10px;
+  background: #f1e3c0;
+  box-shadow: 0 8px 20px rgba(60, 35, 10, 0.35);
+}
+
+.suggestions button {
+  width: 100%;
+  text-align: left;
+  padding: 0.25rem 0.8rem;
+  font-family: var(--font-text);
+  font-size: 16px;
+  letter-spacing: 0;
+  color: var(--ink);
+  background-image: none;
+}
+
+.suggestions button.active { background: rgba(168, 54, 28, 0.12); color: var(--vermilion); }
+
+.type { font-family: var(--font-caps); font-size: 12px; letter-spacing: 0.06em; color: var(--faded); }

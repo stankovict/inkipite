@@ -1,0 +1,63 @@
+<form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
+  <div class="when">
+    <label>
+      <span class="label">Era</span>
+      <select formControlName="eraId">
+        <option value="">bez ere</option>
+        @for (era of eras(); track era.id) {
+          <option [value]="era.id">{{ era.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="year">
+      <span class="label">Godina</span>
+      <input formControlName="year" inputmode="numeric" placeholder="318" />
+    </label>
+  </div>
+
+  <label>
+    <span class="label">Šta se dogodilo</span>
+    <input formControlName="title" placeholder="Pad Frostvalea" />
+  </label>
+  @if (form.controls.title.touched && form.controls.title.invalid) {
+    <span class="field-error">Napiši bar kratko šta se dogodilo.</span>
+  }
+
+  <label>
+    <span class="label">Opis</span>
+    <textarea formControlName="description" rows="4" placeholder="nije obavezno"></textarea>
+  </label>
+
+  <span class="label">Ko i gde</span>
+  <div class="who">
+    @for (p of who(); track p.id) {
+      <span class="chip">{{ p.name }}<button type="button" (click)="removeWho(p.id)" aria-label="Ukloni">×</button></span>
+    }
+    <div class="find">
+      <input [value]="query()" placeholder="ime lika, mesta…"
+             (input)="query.set($any($event.target).value); active.set(0)" (keydown)="onWhoKey($event)" />
+      @if (matches().length) {
+        <ul class="suggestions">
+          @for (m of matches(); track m.id; let i = $index) {
+            <li>
+              <button type="button" [class.active]="i === active()" (mousedown)="$event.preventDefault()"
+                      (click)="addWho(m)">{{ m.name }} <span class="type">{{ types[m.type].label }}</span></button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+
+  @if (error(); as message) {
+    <span class="field-error">{{ message }}</span>
+  }
+
+  <div class="actions">
+    <button type="submit" class="seal" [disabled]="saving()">{{ event() ? 'sačuvaj' : 'upiši' }}</button>
+    @if (event()) {
+      <button type="button" (click)="cancelled.emit()">odustani</button>
+      <button type="button" (click)="remove()">{{ confirmDelete() ? 'sigurno? klikni još jednom' : 'izbriši' }}</button>
+    }
+  </div>
+</form>

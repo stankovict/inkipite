@@ -1,0 +1,101 @@
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
+import { WorldStore } from '../../world/world-store';
+import { WorldEntityService } from '../../world/world-entity.service';
+import { WorldEntitySummary } from '../../world/world-entity.model';
+import { BookSearch } from '../../search/book-search/book-search';
+import { ChronicleService } from '../chronicle.service';
+import { ChronicleEvent, Era, chaptersOf } from '../chronicle.model';
+import { EventForm } from '../event-form/event-form';
+import { EraList } from '../era-list/era-list';
+
+/** The chronicle of a book: the timeline on the left, writing events and eras on the right. */
+@Component({
+  selector: 'app-chronicle-page',
+  imports: [RouterLink, BookSearch, EventForm, EraList],
+  templateUrl: './chronicle-page.html',
+  styleUrl: './chronicle-page.css',
+})
+export class ChroniclePage {
+  private readonly route = inject(ActivatedRoute);
+  private readonly chronicle = inject(ChronicleService);
+  private readonly entityService = inject(WorldEntityService);
+  readonly store = inject(WorldStore);
+
+  readonly bookId = toSignal(this.route.paramMap.pipe(map((p) => p.get('bookId') ?? '')), { initialValue: '' });
+  /** an event to show first, when coming from an entry's page */
+  private readonly wanted = toSignal(this.route.queryParamMap.pipe(map((p) => p.get('dogadjaj'))));
+
+  readonly eras = signal<Era[]>([]);
+  readonly events = signal<ChronicleEvent[]>([]);
+  readonly entries = signal<WorldEntitySummary[]>([]);
+  readonly loaded = signal(false);
+  readonly error = signal<string | null>(null);
+  /** the event open in the form on the right; null means writing a new one */
+  readonly selected = signal<ChronicleEvent | null>(null);
+
+  readonly chapters = computed(() => chaptersOf(this.eras(), this.events()));
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const id = params.get('bookId');
+      if (id) {
+        this.store.ensure(id);
+      }
+    });
+    effect(() => {
+      const id = this.bookId();
+      if (id) {
+        untracked(() => {
+          this.selected.set(null);
+          this.reload();
+          this.entityService.list(id).subscribe({
+            next: (list) => this.entries.set(list),
+            error: () => this.entries.set([]),
+          });
+        });
+      }
+    });
+  }
+
+  reload(): void {
+    const id = this.bookId();
+    this.chronicle.eras(id).subscribe({
+      next: (eras) => this.eras.set(eras),
+      error: () => this.error.set('Ere nisu učitane.'),
+    });
+    this.chronicle.events(id).subscribe({
+      next: (events) => {
+        this.events.set(events);
+        this.loaded.set(true);
+        this.showWanted();
+      },
+      error: () => this.error.set('Hronika nije učitana.'),
+    });
+  }
+
+  select(event: ChronicleEvent): void {
+    this.selected.set(this.selected()?.id === event.id ? null : event);
+  }
+
+  onSaved(): void {
+    this.selected.set(null);
+    this.reload();
+  }
+
+  yearOf(event: ChronicleEvent): string {
+    return event.year === null ? '' : `${event.year}.`;
+  }
+
+  private showWanted(): void {
+    const id = this.wanted();
+    const event = id ? this.events().find((e) => e.id === id) : undefined;
+    if (!event || this.selected()) {
+      return;
+    }
+    this.selected.set(event);
+    setTimeout(() => document.getElementById('d-' + id)?.scrollIntoView({ block: 'center' }));
+  }
+}

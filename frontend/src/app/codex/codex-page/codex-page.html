@@ -55,6 +55,9 @@
         <a class="toc-row" [routerLink]="['/knjiga', w.id, 'veze']">
           <span class="pil">¶</span>Veze među njima<span class="dots"></span><span class="num">{{ relationCount() }}</span>
         </a>
+        <a class="toc-row" [routerLink]="['/knjiga', w.id, 'hronika']">
+          <span class="pil">¶</span>Hronika<span class="dots"></span><span class="num">{{ eventCount() }}</span>
+        </a>
       </nav>
     }
   </section>

@@ -33,6 +33,7 @@
         }
 
         <app-entity-relations [entity]="e" />
+        <app-entity-events [entity]="e" />
       } @else {
         <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
           <label>

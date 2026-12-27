@@ -12,6 +12,7 @@ import { RelationService } from '../../world/relation.service';
 import { BookSearch } from '../../search/book-search/book-search';
 import { MarginNotes } from '../../notes/margin-notes/margin-notes';
 import { BookMap } from '../../map/book-map/book-map';
+import { ChronicleService } from '../../chronicle/chronicle.service';
 
 /** The first spread of a book: title, introduction and contents on the left, map on the right. */
 @Component({
@@ -25,6 +26,7 @@ export class CodexPage {
   private readonly projectService = inject(ProjectService);
   private readonly entityService = inject(WorldEntityService);
   private readonly relationService = inject(RelationService);
+  private readonly chronicleService = inject(ChronicleService);
   private readonly store = inject(WorldStore);
   private readonly fb = inject(FormBuilder);
 
@@ -39,6 +41,8 @@ export class CodexPage {
   private readonly counts = signal<Partial<Record<EntityType, number>>>({});
   private readonly relationTotal = signal(0);
   readonly relationCount = computed(() => toRoman(this.relationTotal()));
+  private readonly eventTotal = signal(0);
+  readonly eventCount = computed(() => toRoman(this.eventTotal()));
 
   readonly paragraphs = computed(() => paragraphsOf(this.world()?.description));
   readonly firstLetter = computed(() => this.paragraphs()[0]?.charAt(0) ?? '');
@@ -120,6 +124,10 @@ export class CodexPage {
     this.relationService.forBook(projectId).subscribe({
       next: (list) => this.relationTotal.set(list.length),
       error: () => this.relationTotal.set(0),
+    });
+    this.chronicleService.count(projectId).subscribe({
+      next: (n) => this.eventTotal.set(n),
+      error: () => this.eventTotal.set(0),
     });
   }
 }

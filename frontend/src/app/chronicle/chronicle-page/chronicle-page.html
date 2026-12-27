@@ -1,0 +1,62 @@
+<div class="spread">
+  <aside class="margin" aria-hidden="true"></aside>
+
+  <section class="page left">
+    <div class="rubric inked">
+      <a [routerLink]="['/knjiga', bookId()]">{{ store.world()?.name ?? 'Knjiga' }}</a> · Hronika
+    </div>
+    <h1 class="title inked">Hronika</h1>
+    <p class="subtitle inked">šta se dogodilo, i kojim redom</p>
+
+    @if (error(); as message) {
+      <p class="error inked">{{ message }}</p>
+    }
+
+    @if (loaded() && !events().length) {
+      <p class="empty inked">Hronika je još prazna. Upiši prvi događaj na desnoj strani.</p>
+    }
+
+    <div class="timeline">
+      @for (ch of chapters(); track ch.era?.id ?? 'none') {
+        @if (ch.events.length) {
+          <h2 class="era inked">{{ ch.era?.name ?? 'Bez ere' }}</h2>
+          <ol class="events">
+            @for (e of ch.events; track e.id) {
+              <li class="event" [id]="'d-' + e.id" [class.chosen]="selected()?.id === e.id"
+                  (click)="select(e)" title="Klikni da izmeniš">
+                <span class="year inked">{{ yearOf(e) }}</span>
+                <span class="mark" aria-hidden="true"></span>
+                <div class="body inked">
+                  <span class="what">{{ e.title }}</span>
+                  @if (e.description) {
+                    <p class="desc">{{ e.description }}</p>
+                  }
+                  @if (e.entities.length) {
+                    <p class="who">
+                      @for (p of e.entities; track p.id; let last = $last) {
+                        <a [routerLink]="['/unos', p.id]" (click)="$event.stopPropagation()">{{ p.name }}</a>@if (!last) {<span>, </span>}
+                      }
+                    </p>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        }
+      }
+    </div>
+  </section>
+
+  <section class="page right">
+    <h2 class="heading inked">{{ selected() ? 'Izmeni događaj' : 'Upiši događaj' }}</h2>
+    <app-event-form [bookId]="bookId()" [eras]="eras()" [entries]="entries()" [event]="selected()"
+                    (saved)="onSaved()" (cancelled)="selected.set(null)" />
+
+    <h2 class="heading inked eras-heading">Ere</h2>
+    <app-era-list [bookId]="bookId()" [eras]="eras()" (changed)="reload()" />
+  </section>
+</div>
+
+@if (bookId()) {
+  <app-book-search [bookId]="bookId()" />
+}

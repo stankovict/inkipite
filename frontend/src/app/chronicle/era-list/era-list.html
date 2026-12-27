@@ -1,0 +1,36 @@
+@if (!eras().length) {
+  <p class="hint inked">Ere su doba tvog sveta, npr. „pre Pepela” i „Era Pepela”. Događaji se ređaju po erama, pa po godinama.</p>
+}
+
+<ol class="eras">
+  @for (era of eras(); track era.id; let i = $index; let first = $first; let last = $last) {
+    <li>
+      <span class="num inked">{{ i + 1 }}.</span>
+      @if (renaming() === era.id) {
+        <input #name class="rename" [value]="era.name" (keydown.enter)="rename(era, name.value)"
+               (keydown.escape)="renaming.set(null)" (blur)="rename(era, name.value)" />
+      } @else {
+        <button type="button" class="name" (click)="renaming.set(era.id)" title="Klikni da preimenuješ">{{ era.name }}</button>
+      }
+      <button type="button" class="dir" (click)="toggleDirection(era)"
+              [title]="era.countsDown ? 'godine teku unazad, kao pre nove ere' : 'godine teku unapred'">
+        {{ era.countsDown ? 'unazad' : 'unapred' }}
+      </button>
+      <span class="tools">
+        <button type="button" [disabled]="first" (click)="move(i, -1)" aria-label="Pomeri gore">↑</button>
+        <button type="button" [disabled]="last" (click)="move(i, 1)" aria-label="Pomeri dole">↓</button>
+        <button type="button" (click)="remove(era)">{{ confirmDelete() === era.id ? 'sigurno?' : '×' }}</button>
+      </span>
+    </li>
+  }
+</ol>
+
+<form class="add" [formGroup]="newEra" (ngSubmit)="add()">
+  <input formControlName="name" placeholder="nova era" />
+  <label class="check"><input type="checkbox" formControlName="countsDown" /> godine teku unazad</label>
+  <button type="submit" [disabled]="newEra.invalid">dodaj</button>
+</form>
+
+@if (error(); as message) {
+  <p class="error">{{ message }}</p>
+}
