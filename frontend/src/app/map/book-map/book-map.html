@@ -1,0 +1,51 @@
+<input #file type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="upload(file)" />
+
+@if (mapUrl(); as url) {
+  <div class="sheet" #sheet [class.editing]="editing()" (click)="onSheetClick($event)">
+    <img class="drawing" [src]="url" alt="Mapa sveta" draggable="false" />
+
+    @for (m of markers(); track m.id) {
+      @if (editing()) {
+        <div class="pin" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100"
+             (pointerdown)="startDrag(m, $event)" (pointermove)="onDrag($event)"
+             (pointerup)="endDrag()" (pointercancel)="endDrag()">
+          <span class="dot"></span><span class="name">{{ m.entityName }}</span>
+          <button type="button" class="unpin" (click)="remove(m)" aria-label="Skini oznaku">×</button>
+        </div>
+      } @else {
+        <a class="pin" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100" [routerLink]="['/unos', m.entityId]">
+          <span class="dot"></span><span class="name">{{ m.entityName }}</span>
+        </a>
+      }
+    }
+
+    @if (pending(); as p) {
+      <app-place-picker [entries]="entries()" (picked)="place($event)" (cancelled)="pending.set(null)"
+                        [style.left.%]="p.x * 100" [style.top.%]="p.y * 100"
+                        [class.flip]="p.x > 0.55" [class.up]="p.y > 0.6" />
+    }
+  </div>
+
+  <div class="tools">
+    @if (editing()) {
+      <span class="hint">klikni na mapu da dodaš oznaku, prevuci je da je pomeriš</span>
+      <button type="button" (click)="toggleEditing()">gotovo</button>
+    } @else {
+      <button type="button" (click)="toggleEditing()">označi mesta</button>
+      <button type="button" (click)="file.click()" [disabled]="busy()">promeni mapu</button>
+      <button type="button" (click)="removeMap()" [disabled]="busy()">
+        {{ confirmRemove() ? 'sigurno? klikni još jednom' : 'ukloni mapu' }}
+      </button>
+    }
+  </div>
+} @else {
+  <div class="empty">
+    <p class="hint-big inked">Ovde živi tvoja mapa.</p>
+    <p class="sub inked">Dodaj sliku mape koju si nacrtala, pa na njoj označi mesta iz knjige.</p>
+    <button type="button" class="seal" (click)="file.click()" [disabled]="busy()">dodaj mapu</button>
+  </div>
+}
+
+@if (error(); as message) {
+  <p class="error">{{ message }}</p>
+}

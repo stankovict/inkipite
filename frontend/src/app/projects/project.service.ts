@@ -45,4 +45,22 @@ export class ProjectService {
     }
     return `${this.baseUrl}/${project.id}/cover?v=${encodeURIComponent(project.updatedAt)}`;
   }
+
+  uploadMap(id: string, file: File): Observable<Project> {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<Project>(`${this.baseUrl}/${id}/map`, form);
+  }
+
+  deleteMap(id: string): Observable<Project> {
+    return this.http.delete<Project>(`${this.baseUrl}/${id}/map`);
+  }
+
+  /** URL of the book's map picture, or null */
+  mapUrl(project: Project): string | null {
+    if (!project.mapImagePath) {
+      return null;
+    }
+    return `${this.baseUrl}/${project.id}/map?v=${encodeURIComponent(project.updatedAt)}`;
+  }
 }

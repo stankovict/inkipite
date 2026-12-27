@@ -1,0 +1,15 @@
+<input class="find" placeholder="koje mesto je ovo?" [value]="query()"
+       (input)="onInput($any($event.target).value)" (keydown)="onKey($event)" />
+<ul class="list">
+  @for (e of matches(); track e.id; let i = $index) {
+    <li>
+      <button type="button" [class.active]="i === active()" (mousedown)="$event.preventDefault()"
+              (click)="picked.emit(e)" (mouseenter)="active.set(i)">
+        {{ e.name }} <span class="type">{{ types[e.type].label }}</span>
+      </button>
+    </li>
+  } @empty {
+    <li class="none">Nema takvog unosa. Prvo ga dodaj u knjigu.</li>
+  }
+</ul>
+<button type="button" class="cancel" (click)="cancelled.emit()">odustani</button>

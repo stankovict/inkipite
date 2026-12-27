@@ -62,7 +62,8 @@
       }
     </section>
 
-    <section class="page right">
+    <section class="page right with-margin">
+      <app-margin-notes owner="entity" [ownerId]="e.id" />
       <h2 class="heading inked">{{ typeInfo()?.contentTitle }}</h2>
       @if (!editing()) {
         <div class="bio inked">

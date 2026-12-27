@@ -1,0 +1,72 @@
+:host {
+  position: absolute;
+  /* below the search glass in the corner */
+  top: 70px;
+  right: 22px;
+  width: 168px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.note { position: relative; }
+
+.text {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  font-family: var(--font-text);
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--vermilion);
+  background-image: none;
+  white-space: pre-line;
+  cursor: text;
+}
+
+/* manicule: drawn in red ink, only an ornament */
+.hand {
+  display: block;
+  width: 58px;
+  height: 27px;
+  margin: 0 0 -0.55rem -4px;
+  color: var(--vermilion);
+  pointer-events: none;
+  user-select: none;
+}
+
+.remove {
+  position: absolute;
+  top: -4px;
+  right: -16px;
+  font-family: var(--font-text);
+  font-size: 16px;
+  color: var(--faded);
+  background-image: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.note:hover .remove { opacity: 1; }
+
+.ink-input {
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.35;
+  color: var(--vermilion);
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+}
+
+.add { align-self: flex-start; font-size: 12px; opacity: 0.75; }
+.add:hover { opacity: 1; }
+
+.failed { margin: 0; font-size: 13px; font-style: italic; color: var(--vermilion); }
+
+@media (max-width: 960px) {
+  :host { position: static; width: auto; margin-top: 30px; }
+}

@@ -8,6 +8,7 @@ import { EntityPortrait } from '../entity-portrait/entity-portrait';
 import { EntityGallery } from '../entity-gallery/entity-gallery';
 import { EntityRelations } from '../entity-relations/entity-relations';
 import { BookSearch } from '../../search/book-search/book-search';
+import { MarginNotes } from '../../notes/margin-notes/margin-notes';
 import { paragraphsOf } from '../../shared/paragraphs';
 import { WorldStore } from '../world-store';
 import { WorldEntityService } from '../world-entity.service';
@@ -18,7 +19,7 @@ type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<
 /** One entry of the book, laid out like a page about a character in a manuscript. */
 @Component({
   selector: 'app-entity-page',
-  imports: [ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, BookSearch],
+  imports: [ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, BookSearch, MarginNotes],
   templateUrl: './entity-page.html',
   styleUrl: './entity-page.css',
 })

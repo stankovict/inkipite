@@ -69,4 +69,24 @@ public class ProjectController {
     public ProjectResponse deleteCover(@PathVariable UUID id) {
         return service.deleteCover(id);
     }
+
+    @PostMapping(path = "/{id}/map", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ProjectResponse uploadMap(@PathVariable UUID id,
+                                     @RequestParam("file") MultipartFile file) {
+        return service.uploadMap(id, file);
+    }
+
+    @GetMapping("/{id}/map")
+    public ResponseEntity<Resource> map(@PathVariable UUID id) {
+        StoredImage image = service.getMap(id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(image.contentType()))
+                .cacheControl(CacheControl.noCache())
+                .body(image.resource());
+    }
+
+    @DeleteMapping("/{id}/map")
+    public ProjectResponse deleteMap(@PathVariable UUID id) {
+        return service.deleteMap(id);
+    }
 }

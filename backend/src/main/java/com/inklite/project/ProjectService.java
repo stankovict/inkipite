@@ -54,6 +54,9 @@ public class ProjectService {
         if (project.getCoverImagePath() != null) {
             mediaStorage.delete(project.getCoverImagePath());
         }
+        if (project.getMapImagePath() != null) {
+            mediaStorage.delete(project.getMapImagePath());
+        }
         // entries are removed by the database (ON DELETE CASCADE), their picture files by us
         worldEntityService.deleteMediaOfProject(id);
         repository.delete(project);
@@ -85,6 +88,37 @@ public class ProjectService {
         if (project.getCoverImagePath() != null) {
             mediaStorage.delete(project.getCoverImagePath());
             project.changeCover(null);
+        }
+        return ProjectResponse.from(repository.saveAndFlush(project));
+    }
+
+    @Transactional
+    public ProjectResponse uploadMap(UUID id, MultipartFile file) {
+        Project project = getProject(id);
+        String oldPath = project.getMapImagePath();
+        String newPath = mediaStorage.saveImage(file, "maps", id.toString());
+        if (oldPath != null && !oldPath.equals(newPath)) {
+            mediaStorage.delete(oldPath);
+        }
+        project.changeMap(newPath);
+        return ProjectResponse.from(repository.saveAndFlush(project));
+    }
+
+    public StoredImage getMap(UUID id) {
+        String path = getProject(id).getMapImagePath();
+        if (path == null) {
+            throw new NotFoundException("Project has no map: " + id);
+        }
+        return new StoredImage(mediaStorage.load(path), mediaStorage.contentType(path));
+    }
+
+    /** removes the picture; the marks stay, so a new map can be put under them */
+    @Transactional
+    public ProjectResponse deleteMap(UUID id) {
+        Project project = getProject(id);
+        if (project.getMapImagePath() != null) {
+            mediaStorage.delete(project.getMapImagePath());
+            project.changeMap(null);
         }
         return ProjectResponse.from(repository.saveAndFlush(project));
     }

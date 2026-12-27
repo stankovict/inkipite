@@ -59,12 +59,14 @@
     }
   </section>
 
-  <section class="page right">
+  <section class="page right with-margin">
+    @if (world(); as w) {
+      <app-margin-notes owner="book" [ownerId]="w.id" />
+    }
     <div class="rubric inked">Mappa mundi</div>
-    <div class="map-slot">
-      <p class="map-hint inked">Ovde živi tvoja mapa.</p>
-      <p class="map-sub inked">Uskoro ćeš ovde moći da dodaš svoju mapu i označiš mesta na njoj.</p>
-    </div>
+    @if (world(); as w) {
+      <app-book-map class="wide" [book]="w" />
+    }
   </section>
 
   <a class="close-book" routerLink="/">zatvori knjigu</a>

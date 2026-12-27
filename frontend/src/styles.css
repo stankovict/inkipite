@@ -139,6 +139,9 @@ input:focus, textarea:focus {
 .page.left { padding: 0 56px 0 22px; }
 .page.right { padding: 0 20px 0 56px; display: flex; flex-direction: column; }
 
+/* the outer margin of the right page holds the notes (see app-margin-notes) */
+.page.right.with-margin { position: relative; padding-right: 220px; }
+
 .rubric {
   font-family: var(--font-caps);
   font-weight: 500;
@@ -232,6 +235,6 @@ a.toc-row:hover { color: var(--vermilion); }
     background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(110, 70, 28, 0.28) 85%, rgba(70, 40, 12, 0.55) 100%);
   }
   .margin { display: none; }
-  .page.left, .page.right { padding: 0; }
+  .page.left, .page.right, .page.right.with-margin { padding: 0; }
   .page.right { margin-top: 40px; }
 }

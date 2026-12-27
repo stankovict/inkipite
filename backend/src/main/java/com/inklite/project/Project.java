@@ -21,6 +21,9 @@ public class Project {
     @Column(name = "cover_image_path", length = 500)
     private String coverImagePath;
 
+    @Column(name = "map_image_path", length = 500)
+    private String mapImagePath;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -56,10 +59,15 @@ public class Project {
         this.coverImagePath = coverImagePath;
     }
 
+    public void changeMap(String mapImagePath) {
+        this.mapImagePath = mapImagePath;
+    }
+
     public UUID getId() { return id; }
     public String getName() { return name; }
     public String getDescription() { return description; }
     public String getCoverImagePath() { return coverImagePath; }
+    public String getMapImagePath() { return mapImagePath; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 }

@@ -10,11 +10,13 @@ import { WorldEntityService } from '../../world/world-entity.service';
 import { EntityType, SECTIONS } from '../../world/world-entity.model';
 import { RelationService } from '../../world/relation.service';
 import { BookSearch } from '../../search/book-search/book-search';
+import { MarginNotes } from '../../notes/margin-notes/margin-notes';
+import { BookMap } from '../../map/book-map/book-map';
 
 /** The first spread of a book: title, introduction and contents on the left, map on the right. */
 @Component({
   selector: 'app-codex-page',
-  imports: [ReactiveFormsModule, RouterLink, IlluminatedInitial, BookSearch],
+  imports: [ReactiveFormsModule, RouterLink, IlluminatedInitial, BookSearch, MarginNotes, BookMap],
   templateUrl: './codex-page.html',
   styleUrl: './codex-page.css',
 })
