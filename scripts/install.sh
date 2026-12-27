@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Builds InkLite into one jar and installs it with a launcher icon.
+# Builds InkLite into one jar and installs it with a launcher icon (install-app.sh).
+# For developers: it needs Node.js and a JDK. To only use InkLite, take the ready-made Linux package instead.
 # Run it again after every change you want in the installed app.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP_DIR="$HOME/inklite/app"
 STATIC="$ROOT/backend/src/main/resources/static"
-DESKTOP_DIR="$HOME/.local/share/applications"
 
 # true if java is 21 or newer (the version is read the same way on every JDK, old ones included)
 java_ok() {
@@ -36,16 +35,6 @@ echo "3/4  Pravim jar..."
 (cd "$ROOT/backend" && ./mvnw -q -DskipTests package)
 JAR="$(ls "$ROOT"/backend/target/*.jar | grep -v -- '-plain' | head -n 1)"
 
-echo "4/4  Instaliram u $APP_DIR..."
-mkdir -p "$APP_DIR" "$DESKTOP_DIR"
-# an older version may be running; stop it before replacing the jar
-pkill -f "$APP_DIR/inklite.jar" 2>/dev/null && sleep 1 || true
-cp "$JAR" "$APP_DIR/inklite.jar"
-cp "$ROOT/scripts/inklite.sh" "$ROOT/scripts/inklite-stop.sh" "$ROOT/scripts/inklite.png" "$APP_DIR/"
-chmod +x "$APP_DIR/inklite.sh" "$APP_DIR/inklite-stop.sh"
-sed "s|@APP_DIR@|$APP_DIR|g" "$ROOT/scripts/inklite.desktop" > "$DESKTOP_DIR/inklite.desktop"
-update-desktop-database "$DESKTOP_DIR" 2>/dev/null || true
-
-echo
-echo "Gotovo. InkLite je u meniju aplikacija (Super taster, pa ukucaj InkLite)."
-echo "Desni klik na ikonicu ima i 'Ugasi InkLite'."
+echo "4/4  Instaliram..."
+# the same installer as in the ready-made Linux package, given the jar just built
+"$ROOT/scripts/install-app.sh" "$JAR"

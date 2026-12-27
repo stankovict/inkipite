@@ -1,0 +1,23 @@
+InkLite za Linux / InkLite for Linux
+====================================
+
+SRPSKI
+
+1. Instaliraj Javu 21 ili noviju iz menadžera paketa (paket openjdk 21 ili noviji).
+   Proveri u terminalu: java -version
+2. U terminalu, u ovom folderu:  ./install-app.sh
+3. InkLite je sada u meniju aplikacija. Desni klik na ikonicu ima i "Ugasi InkLite".
+
+Tvoje knjige se čuvaju u ~/inklite.
+Nova verzija: raspakuj novi paket i ponovo pokreni ./install-app.sh. Knjige ostaju.
+
+ENGLISH
+
+1. Install Java 21 or newer from your package manager (openjdk 21 or newer).
+   Check in a terminal: java -version
+2. In a terminal, in this folder:  ./install-app.sh
+3. InkLite is now in your applications menu. Right-clicking its icon also offers
+   "Ugasi InkLite" (stop InkLite).
+
+Your books are kept in ~/inklite.
+New version: unpack the new package and run ./install-app.sh again. Your books stay.

@@ -28,14 +28,27 @@ InkLite keeps the worlds you write about (characters, places, peoples, lore, map
 
 ## Getting started
 
-### Requirements
+### Requirements for building from source
 
 - **JDK 21 or newer** (for example [Eclipse Temurin](https://adoptium.net)); the exact version is `java.version` in `backend/pom.xml`
 - **Node.js** (current LTS)
 - **Git**
 - Firefox is recommended, but any modern browser works
 
-### Linux
+### Ready-made packages (to use InkLite)
+
+You need only **Java 21 or newer** ([Eclipse Temurin](https://adoptium.net), or `openjdk` 21+ from your Linux package manager). Nothing is built on your computer.
+
+- **Windows:** unzip `InkLite-windows-<version>.zip` and double-click **Instaliraj InkLite.cmd** (install InkLite). It adds **InkLite** to the desktop and the Start menu, together with **Ugasi InkLite** (stop InkLite).
+- **Linux:** unpack `InkLite-linux-<version>.tar.gz` and run `./install-app.sh` in that folder. It adds **InkLite** to your application menu; right-clicking the icon also offers **Ugasi InkLite**.
+
+To update, install the newer package the same way. Your books stay where they are.
+
+### Building from source (to develop InkLite)
+
+This needs the full requirements above.
+
+**Linux:**
 
 ```bash
 git clone https://github.com/stankovict/inklite.git
@@ -44,15 +57,13 @@ cd inklite
 ./scripts/install.sh
 ```
 
-The installer builds a single jar, copies it to `~/inklite/app` and adds **InkLite** to your application menu. Right-clicking the icon also offers **Ugasi InkLite** (stop InkLite). Run `install.sh` again to update after pulling changes.
+The installer builds a single jar, copies it to `~/inklite/app` and adds **InkLite** to your application menu. Run `install.sh` again to update after pulling changes.
 
 The launcher opens Firefox when it is installed and the default browser otherwise. To pick another browser, set `INKLITE_BROWSER`, for example `INKLITE_BROWSER=chromium ~/inklite/app/inklite.sh`.
 
-### Windows
+**Windows:** clone the repository and double-click `scripts\windows\install.cmd`. It builds the app and installs it the same way as the package.
 
-**To use InkLite** you need only Java 21 or newer ([Eclipse Temurin](https://adoptium.net)). Take the ready-made package `InkLite-windows-<version>.zip`, unzip it and double-click **Instaliraj InkLite.cmd** (install InkLite). It adds **InkLite** to the desktop and the Start menu, together with **Ugasi InkLite** (stop InkLite). The package is made on Linux with `./scripts/package-windows.sh` after `./scripts/install.sh`, from the jar that install built.
-
-**To develop on Windows**, clone the repository and double-click `scripts\windows\install.cmd` instead. It needs the full requirements above, builds the app and installs it the same way.
+**Making the packages:** after `./scripts/install.sh`, run `./scripts/package.sh`. It puts both packages in `dist/`, made from the jar that install built, ready to attach to a GitHub release.
 
 ## Using InkLite
 
