@@ -1,5 +1,7 @@
 package com.inklite.search;
 
+import com.inklite.chronicle.ChronicleEvent;
+import com.inklite.chronicle.ChronicleEventRepository;
 import com.inklite.project.Project;
 import com.inklite.project.ProjectRepository;
 import com.inklite.shared.exception.NotFoundException;
@@ -15,7 +17,8 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Searches one book: names, short lines under names, facts, long texts and the book's introduction.
+ * Searches one book: names, short lines under names, facts, long texts, the book's introduction
+ * and the events of the chronicle.
  * A book holds hundreds of entries at most, so looking through them in memory is quick and lets us
  * ignore diacritics properly.
  */
@@ -28,10 +31,14 @@ public class SearchService {
 
     private final ProjectRepository projectRepository;
     private final WorldEntityRepository entityRepository;
+    private final ChronicleEventRepository eventRepository;
 
-    public SearchService(ProjectRepository projectRepository, WorldEntityRepository entityRepository) {
+    public SearchService(ProjectRepository projectRepository,
+                         WorldEntityRepository entityRepository,
+                         ChronicleEventRepository eventRepository) {
         this.projectRepository = projectRepository;
         this.entityRepository = entityRepository;
+        this.eventRepository = eventRepository;
     }
 
     public List<SearchResult> search(UUID projectId, String query) {
@@ -47,6 +54,13 @@ public class SearchService {
             Scored best = bestHit(entity, matcher);
             if (best != null) {
                 hits.add(best);
+            }
+        }
+
+        for (ChronicleEvent event : eventRepository.findByProjectId(projectId)) {
+            Scored hit = eventHit(event, matcher);
+            if (hit != null) {
+                hits.add(hit);
             }
         }
 
@@ -89,6 +103,20 @@ public class SearchService {
         at = matcher.find(entity.getContent());
         if (at != null) {
             return new Scored(1, snippet(kind, entity.getId(), entity.getName(), "tekst", entity.getContent(), at));
+        }
+        return null;
+    }
+
+    /** an event's title counts like a fact, its description like a long text */
+    private Scored eventHit(ChronicleEvent event, TextMatcher matcher) {
+        String name = event.getYear() == null ? event.getTitle() : event.getYear() + ". " + event.getTitle();
+        int[] at = matcher.find(event.getTitle());
+        if (at != null) {
+            return new Scored(1.6, snippet("EVENT", event.getId(), name, "hronika", event.getTitle(), at));
+        }
+        at = matcher.find(event.getDescription());
+        if (at != null) {
+            return new Scored(0.9, snippet("EVENT", event.getId(), name, "hronika", event.getDescription(), at));
         }
         return null;
     }

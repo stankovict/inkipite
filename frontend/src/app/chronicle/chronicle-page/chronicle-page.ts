@@ -60,6 +60,12 @@ export class ChroniclePage {
     });
   }
 
+  /** also when a search result points to another event while this page is open */
+  private readonly followWanted = effect(() => {
+    this.wanted();
+    untracked(() => this.showWanted());
+  });
+
   reload(): void {
     const id = this.bookId();
     this.chronicle.eras(id).subscribe({
@@ -92,7 +98,7 @@ export class ChroniclePage {
   private showWanted(): void {
     const id = this.wanted();
     const event = id ? this.events().find((e) => e.id === id) : undefined;
-    if (!event || this.selected()) {
+    if (!event || this.selected()?.id === event.id) {
       return;
     }
     this.selected.set(event);

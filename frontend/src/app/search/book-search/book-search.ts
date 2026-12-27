@@ -99,6 +99,8 @@ export class BookSearch {
     this.hide();
     if (result.kind === 'BOOK') {
       this.router.navigate(['/knjiga', result.id]);
+    } else if (result.kind === 'EVENT') {
+      this.router.navigate(['/knjiga', this.bookId(), 'hronika'], { queryParams: { dogadjaj: result.id } });
     } else {
       this.router.navigate(['/unos', result.id]);
     }
@@ -111,7 +113,7 @@ export class BookSearch {
       before: s.slice(0, r.matchStart),
       match: s.slice(r.matchStart, r.matchStart + r.matchLength),
       after: s.slice(r.matchStart + r.matchLength),
-      typeLabel: r.kind === 'BOOK' ? 'knjiga' : (TYPES[r.kind as EntityType]?.label ?? ''),
+      typeLabel: r.kind === 'BOOK' ? 'knjiga' : r.kind === 'EVENT' ? 'događaj' : (TYPES[r.kind as EntityType]?.label ?? ''),
     };
   }
 }

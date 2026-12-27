@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 export interface SearchResult {
-  /** an entity type (CHARACTER...) or BOOK for the book's introduction */
+  /** an entity type (CHARACTER...), BOOK for the book's introduction, or EVENT for the chronicle */
   kind: string;
   id: string;
   name: string;
