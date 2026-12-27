@@ -3,7 +3,7 @@
   @if (ready()) {
     <span class="count">{{ '{n} strana' | t: { n: sheets().length } }}</span>
     <button type="button" class="seal" (click)="print()">{{ 'sačuvaj kao PDF' | t }}</button>
-    <span class="hint">{{ 'u prozoru za štampu izaberi „Sačuvaj u PDF”' | t }}</span>
+    <span class="hint">{{ 'u prozoru za štampu: „Sačuvaj u PDF”, papir A4, margine „Nijedna”, uključi pozadinu' | t }}</span>
   } @else if (error(); as message) {
     <span class="hint">{{ message }}</span>
   } @else {

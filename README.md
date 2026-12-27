@@ -75,8 +75,8 @@ Everything is kept in an `inklite` folder in your home directory (`~/inklite` on
 |---|---|
 | `data/` | the database (H2, one file) |
 | `media/` | covers, portraits, gallery images and maps |
-| `backups/` | backup zips (the 10 most recent are kept) |
-| `logs/` | server log |
+| `backups/` | backup zips: the 10 newest, plus the newest of each of the last 8 weeks |
+| `logs/` | server log (set aside and zipped at 5 MB, old pieces removed after 7 days) |
 | `app/` | the installed application |
 
 Each computer has its own library. To move your books to another computer, make a backup on one and restore it on the other.

@@ -56,6 +56,8 @@
       <p class="note">{{ 'Kopija se pravi i sama, jednom dnevno, kad pokreneš aplikaciju.' | t }}</p>
     }
 
+    <button type="button" class="menu-link quiet" (click)="stop()">{{ 'ugasi InkLite' | t }}</button>
+
     @if (message(); as m) {
       <p class="note">{{ m }}</p>
     }
@@ -75,4 +77,11 @@
   </section>
 
   <input #coverInput type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" (change)="uploadCover($event)" />
+
+  @if (stopped()) {
+    <div class="stopped" role="status">
+      <strong>{{ 'InkLite je ugašen.' | t }}</strong>
+      <span>{{ 'Sve je sačuvano. Možeš da zatvoriš ovaj prozor.' | t }}</span>
+    </div>
+  }
 </div>

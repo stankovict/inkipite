@@ -7,7 +7,12 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-JAR="$(ls "$ROOT"/backend/target/*.jar 2>/dev/null | grep -v -- '-plain' | head -n 1 || true)"
+JARS="$(ls "$ROOT"/backend/target/*.jar 2>/dev/null | grep -v -- '-plain' || true)"
+if [ "$(printf '%s' "$JARS" | grep -c .)" -gt 1 ]; then
+  echo "U backend/target ima više jarova. Pokreni ./scripts/install.sh ponovo (on ih počisti)."
+  exit 1
+fi
+JAR="$JARS"
 BUILT="$ROOT/backend/src/main/resources/static/index.html"
 if [ -z "$JAR" ] || [ ! -f "$BUILT" ]; then
   echo "Nema gotovog jara. Prvo pokreni ./scripts/install.sh"
@@ -23,6 +28,8 @@ fi
 VERSION="$(git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || date +%Y-%m-%d)"
 OUT="$ROOT/dist"
 mkdir -p "$OUT"
+# only the packages of this run stay, so the right two are easy to find
+rm -f "$OUT"/InkLite-windows-*.zip "$OUT"/InkLite-linux-*.tar.gz
 
 # Windows
 WIN="InkLite-windows-$VERSION"

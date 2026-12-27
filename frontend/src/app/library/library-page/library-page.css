@@ -140,3 +140,7 @@
 @media (prefers-reduced-motion: reduce) {
   .desk.opening { animation: none; }
 }
+
+/* after "ugasi InkLite": the desk dims and only says that it is safe to close the window */
+.stopped { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; gap: 0.6rem; text-align: center; background: rgba(12, 8, 5, 0.84); color: #e3c98c; font-style: italic; font-size: 18px; }
+.stopped strong { font-family: 'Alegreya SC', serif; font-style: normal; font-size: 26px; letter-spacing: 0.12em; }

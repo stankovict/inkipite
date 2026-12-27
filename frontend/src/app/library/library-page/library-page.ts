@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { ProjectService } from '../../projects/project.service';
 import { WorldStore } from '../../world/world-store';
 import { BackupInfo, BackupService } from '../../backup/backup.service';
+import { SystemService } from '../../system/system.service';
 import { BookCover } from '../../codex/book-cover/book-cover';
 import { CandleLight } from '../../codex/candle-light/candle-light';
 import { LangSwitch } from '../../i18n/lang-switch';
@@ -23,6 +24,7 @@ export class LibraryPage {
   private readonly projectService = inject(ProjectService);
   private readonly i18n = inject(I18n);
   private readonly backupService = inject(BackupService);
+  private readonly system = inject(SystemService);
   private readonly router = inject(Router);
   readonly store = inject(WorldStore);
 
@@ -34,6 +36,8 @@ export class LibraryPage {
   readonly message = signal<string | null>(null);
   readonly error = signal<string | null>(null);
   readonly lastBackup = signal<BackupInfo | null>(null);
+  /** set once the server has been asked to stop; the desk then only says so */
+  readonly stopped = signal(false);
 
   // a form needs a FormGroup, otherwise (ngSubmit) never fires and the browser reloads the page instead
   readonly newBook = new FormGroup({
@@ -153,6 +157,17 @@ export class LibraryPage {
         this.done(null);
       },
       error: () => this.fail(this.i18n.t('Kopija nije napravljena.')),
+    });
+  }
+
+  /** stops InkLite from inside the app, so nobody has to look for the stop shortcut */
+  stop(): void {
+    if (!confirm(this.i18n.t('Ugasiti InkLite? Sve je već sačuvano.'))) {
+      return;
+    }
+    this.system.shutdown().subscribe({
+      next: () => this.stopped.set(true),
+      error: () => this.error.set(this.i18n.t('InkLite nije uspeo da se ugasi.')),
     });
   }
 

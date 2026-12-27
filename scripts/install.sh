@@ -32,7 +32,8 @@ mkdir -p "$STATIC"
 cp -r "$ROOT/frontend/dist/frontend/browser/." "$STATIC/"
 
 echo "3/4  Pravim jar..."
-(cd "$ROOT/backend" && ./mvnw -q -DskipTests package)
+# clean: a jar from an older version must not stay next to the new one
+(cd "$ROOT/backend" && ./mvnw -q -DskipTests clean package)
 JAR="$(ls "$ROOT"/backend/target/*.jar | grep -v -- '-plain' | head -n 1)"
 
 echo "4/4  Instaliram..."

@@ -55,7 +55,8 @@ Copy-Item (Join-Path $Front 'dist\frontend\browser\*') $Static -Recurse
 Write-Host '3/4  Pravim jar...'
 Push-Location $Back
 try {
-    & .\mvnw.cmd -q -DskipTests package
+    # clean: a jar from an older version must not stay next to the new one
+    & .\mvnw.cmd -q -DskipTests clean package
     if ($LASTEXITCODE -ne 0) { throw 'Maven nije uspeo' }
 } finally { Pop-Location }
 $Jar = Get-ChildItem (Join-Path $Back 'target\*.jar') | Where-Object { $_.Name -notlike '*-plain*' } | Select-Object -First 1
