@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=InkLite
+GenericName=Biblioteka svetova
+Comment=Tvoja biblioteka svetova i priča
+Exec=@APP_DIR@/inklite.sh
+Icon=@APP_DIR@/inklite.png
+Terminal=false
+Categories=Office;
+StartupNotify=false
+Actions=stop;
+
+[Desktop Action stop]
+Name=Ugasi InkLite
+Exec=@APP_DIR@/inklite-stop.sh

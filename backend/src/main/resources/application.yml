@@ -1,3 +1,9 @@
+server:
+  # only this computer can reach InkLite, never the network around it
+  address: 127.0.0.1
+  # 8765 so InkLite never collides with other projects on the usual 8080
+  port: 8765
+
 spring:
   application:
     name: inklite

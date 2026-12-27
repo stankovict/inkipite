@@ -21,3 +21,4 @@ Thumbs.db
 *.mv.db
 *.trace.db
 .env
+backend/src/main/resources/static/
