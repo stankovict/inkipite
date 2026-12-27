@@ -31,6 +31,12 @@ public class WorldEntityController {
         return service.findAll(projectId, types);
     }
 
+    /** every entry of a book in full (facts, pictures), for the printed book */
+    @GetMapping("/projects/{projectId}/entities/full")
+    public List<WorldEntityResponse> findAllFull(@PathVariable UUID projectId) {
+        return service.findAllFull(projectId);
+    }
+
     @GetMapping("/projects/{projectId}/entities/counts")
     public Map<EntityType, Long> counts(@PathVariable UUID projectId) {
         return service.countByType(projectId);

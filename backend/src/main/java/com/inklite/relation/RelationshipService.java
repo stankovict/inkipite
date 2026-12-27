@@ -1,5 +1,6 @@
 package com.inklite.relation;
 
+import com.inklite.project.ProjectRepository;
 import com.inklite.shared.exception.BadRequestException;
 import com.inklite.shared.exception.NotFoundException;
 import com.inklite.world.WorldEntity;
@@ -22,10 +23,14 @@ public class RelationshipService {
 
     private final RelationshipRepository repository;
     private final WorldEntityRepository entityRepository;
+    private final ProjectRepository projectRepository;
 
-    public RelationshipService(RelationshipRepository repository, WorldEntityRepository entityRepository) {
+    public RelationshipService(RelationshipRepository repository,
+                               WorldEntityRepository entityRepository,
+                               ProjectRepository projectRepository) {
         this.repository = repository;
         this.entityRepository = entityRepository;
+        this.projectRepository = projectRepository;
     }
 
     /** every link of one entry, whichever side it was written from */
@@ -55,6 +60,9 @@ public class RelationshipService {
 
     /** every link in a book, sorted by the name of the entry it starts from */
     public List<BookRelation> forProject(UUID projectId) {
+        if (!projectRepository.existsById(projectId)) {
+            throw new NotFoundException("Project not found: " + projectId);
+        }
         List<Relationship> links = repository.findByProjectIdOrderByCreatedAtAsc(projectId);
         Map<UUID, WorldEntity> entities = load(links);
         return links.stream()

@@ -55,6 +55,7 @@ public class ChronicleService {
 
     @Transactional
     public List<EraDto> reorderEras(UUID projectId, List<UUID> ids) {
+        requireProject(projectId);
         List<Era> eras = eraRepository.findByProjectIdOrderByPositionAsc(projectId);
         Set<UUID> known = eras.stream().map(Era::getId).collect(Collectors.toSet());
         if (ids.size() != eras.size() || !known.equals(new HashSet<>(ids))) {
@@ -89,6 +90,7 @@ public class ChronicleService {
     }
 
     public long countEvents(UUID projectId) {
+        requireProject(projectId);
         return eventRepository.countByProjectId(projectId);
     }
 

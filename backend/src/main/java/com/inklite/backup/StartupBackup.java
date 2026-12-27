@@ -2,12 +2,17 @@ package com.inklite.backup;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-/** Makes a copy when the app starts, if the last one is more than a day old. */
+/**
+ * Makes a copy when the app starts, if the last one is more than a day old.
+ * Tests turn it off (inklite.startup-backup: false), so they never write into a backup folder.
+ */
 @Component
+@ConditionalOnProperty(prefix = "inklite", name = "startup-backup", havingValue = "true", matchIfMissing = true)
 public class StartupBackup {
 
     private static final Logger log = LoggerFactory.getLogger(StartupBackup.class);

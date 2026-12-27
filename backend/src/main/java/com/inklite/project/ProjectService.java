@@ -52,10 +52,10 @@ public class ProjectService {
     public void delete(UUID id) {
         Project project = getProject(id);
         if (project.getCoverImagePath() != null) {
-            mediaStorage.delete(project.getCoverImagePath());
+            mediaStorage.deleteAfterCommit(project.getCoverImagePath());
         }
         if (project.getMapImagePath() != null) {
-            mediaStorage.delete(project.getMapImagePath());
+            mediaStorage.deleteAfterCommit(project.getMapImagePath());
         }
         // entries are removed by the database (ON DELETE CASCADE), their picture files by us
         worldEntityService.deleteMediaOfProject(id);
@@ -68,7 +68,7 @@ public class ProjectService {
         String oldPath = project.getCoverImagePath();
         String newPath = mediaStorage.saveImage(file, "covers", id.toString());
         if (oldPath != null && !oldPath.equals(newPath)) {
-            mediaStorage.delete(oldPath);
+            mediaStorage.deleteAfterCommit(oldPath);
         }
         project.changeCover(newPath);
         return ProjectResponse.from(repository.saveAndFlush(project));
@@ -86,7 +86,7 @@ public class ProjectService {
     public ProjectResponse deleteCover(UUID id) {
         Project project = getProject(id);
         if (project.getCoverImagePath() != null) {
-            mediaStorage.delete(project.getCoverImagePath());
+            mediaStorage.deleteAfterCommit(project.getCoverImagePath());
             project.changeCover(null);
         }
         return ProjectResponse.from(repository.saveAndFlush(project));
@@ -98,7 +98,7 @@ public class ProjectService {
         String oldPath = project.getMapImagePath();
         String newPath = mediaStorage.saveImage(file, "maps", id.toString());
         if (oldPath != null && !oldPath.equals(newPath)) {
-            mediaStorage.delete(oldPath);
+            mediaStorage.deleteAfterCommit(oldPath);
         }
         project.changeMap(newPath);
         return ProjectResponse.from(repository.saveAndFlush(project));
@@ -117,7 +117,7 @@ public class ProjectService {
     public ProjectResponse deleteMap(UUID id) {
         Project project = getProject(id);
         if (project.getMapImagePath() != null) {
-            mediaStorage.delete(project.getMapImagePath());
+            mediaStorage.deleteAfterCommit(project.getMapImagePath());
             project.changeMap(null);
         }
         return ProjectResponse.from(repository.saveAndFlush(project));

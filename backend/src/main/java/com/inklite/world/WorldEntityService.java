@@ -2,6 +2,7 @@ package com.inklite.world;
 
 import com.inklite.project.ProjectRepository;
 import com.inklite.project.StoredImage;
+import com.inklite.shared.exception.BadRequestException;
 import com.inklite.shared.exception.NotFoundException;
 import com.inklite.shared.media.MediaStorage;
 import org.springframework.stereotype.Service;
@@ -12,10 +13,14 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
 public class WorldEntityService {
+
+    /** the same limit as CaptionRequest and the caption column */
+    private static final int MAX_CAPTION = 300;
 
     private final WorldEntityRepository repository;
     private final EntityImageRepository imageRepository;
@@ -54,6 +59,25 @@ public class WorldEntityService {
         return counts;
     }
 
+    /**
+     * Every entry of a book with its facts and pictures, in one answer. The printed book needs them
+     * all; asking for each entry separately meant hundreds of requests for a big book.
+     */
+    public List<WorldEntityResponse> findAllFull(UUID projectId) {
+        requireProject(projectId);
+        List<WorldEntity> entities = repository.findByProjectIdOrderByNameAsc(projectId);
+        if (entities.isEmpty()) {
+            return List.of();
+        }
+        Map<UUID, List<EntityImage>> imagesByEntity = imageRepository
+                .findByEntityIdInOrderBySortOrderAsc(entities.stream().map(WorldEntity::getId).toList())
+                .stream()
+                .collect(Collectors.groupingBy(EntityImage::getEntityId));
+        return entities.stream()
+                .map(entity -> WorldEntityResponse.from(entity, imagesByEntity.getOrDefault(entity.getId(), List.of())))
+                .toList();
+    }
+
     public WorldEntityResponse findById(UUID id) {
         return respond(getEntity(id));
     }
@@ -77,11 +101,12 @@ public class WorldEntityService {
     public void delete(UUID id) {
         WorldEntity entity = getEntity(id);
         if (entity.getImagePath() != null) {
-            mediaStorage.delete(entity.getImagePath());
+            mediaStorage.deleteAfterCommit(entity.getImagePath());
         }
         for (EntityImage image : imageRepository.findByEntityIdOrderBySortOrderAsc(id)) {
-            mediaStorage.delete(image.getImagePath());
+            mediaStorage.deleteAfterCommit(image.getImagePath());
         }
+        mediaStorage.deleteFolderAfterCommit(folderOf(id));
         // the database removes the image rows together with the entity (ON DELETE CASCADE)
         repository.delete(entity);
     }
@@ -91,11 +116,12 @@ public class WorldEntityService {
     public void deleteMediaOfProject(UUID projectId) {
         for (WorldEntity entity : repository.findByProjectIdOrderByNameAsc(projectId)) {
             if (entity.getImagePath() != null) {
-                mediaStorage.delete(entity.getImagePath());
+                mediaStorage.deleteAfterCommit(entity.getImagePath());
             }
             for (EntityImage image : imageRepository.findByEntityIdOrderBySortOrderAsc(entity.getId())) {
-                mediaStorage.delete(image.getImagePath());
+                mediaStorage.deleteAfterCommit(image.getImagePath());
             }
+            mediaStorage.deleteFolderAfterCommit(folderOf(entity.getId()));
         }
     }
 
@@ -107,7 +133,7 @@ public class WorldEntityService {
         String oldPath = entity.getImagePath();
         String newPath = mediaStorage.saveImage(file, folderOf(id), "portrait");
         if (oldPath != null && !oldPath.equals(newPath)) {
-            mediaStorage.delete(oldPath);
+            mediaStorage.deleteAfterCommit(oldPath);
         }
         entity.changeImage(newPath);
         return respond(repository.saveAndFlush(entity));
@@ -125,7 +151,7 @@ public class WorldEntityService {
     public WorldEntityResponse deletePortrait(UUID id) {
         WorldEntity entity = getEntity(id);
         if (entity.getImagePath() != null) {
-            mediaStorage.delete(entity.getImagePath());
+            mediaStorage.deleteAfterCommit(entity.getImagePath());
             entity.changeImage(null);
         }
         return respond(repository.saveAndFlush(entity));
@@ -136,9 +162,14 @@ public class WorldEntityService {
     @Transactional
     public WorldEntityResponse addImage(UUID entityId, MultipartFile file, String caption) {
         WorldEntity entity = getEntity(entityId);
+        String cleanCaption = blankToNull(caption);
+        // checked before the file is saved, so a refused upload leaves nothing behind
+        if (cleanCaption != null && cleanCaption.length() > MAX_CAPTION) {
+            throw new BadRequestException("A caption can have at most " + MAX_CAPTION + " characters");
+        }
         String path = mediaStorage.saveImage(file, folderOf(entityId), UUID.randomUUID().toString());
         int order = imageRepository.findMaxSortOrder(entityId) + 1;
-        imageRepository.save(new EntityImage(entityId, path, blankToNull(caption), order));
+        imageRepository.save(new EntityImage(entityId, path, cleanCaption, order));
         return respond(entity);
     }
 
@@ -158,7 +189,7 @@ public class WorldEntityService {
     @Transactional
     public WorldEntityResponse deleteImage(UUID imageId) {
         EntityImage image = getImageRow(imageId);
-        mediaStorage.delete(image.getImagePath());
+        mediaStorage.deleteAfterCommit(image.getImagePath());
         imageRepository.delete(image);
         imageRepository.flush();
         return respond(getEntity(image.getEntityId()));

@@ -15,13 +15,33 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      # facts and chronicle participants of many entries are loaded 50 at a time, not one query each
+      hibernate.default_batch_fetch_size: 50
   servlet:
     multipart:
       max-file-size: 20MB
       max-request-size: 20MB
 
+logging:
+  file:
+    # the server's own log; at 5 MB it is zipped and set aside, and old pieces are removed
+    # after 7 days or once they pass 50 MB together
+    name: ${user.home}/inklite/logs/inklite.log
+  logback:
+    rollingpolicy:
+      max-file-size: 5MB
+      max-history: 7
+      total-size-cap: 50MB
+
 inklite:
+  # the only addresses InkLite answers to (see LocalOnlyFilter); 4200 is the Angular dev server (ng serve)
+  allowed-hosts: localhost:${server.port},127.0.0.1:${server.port},localhost:4200,127.0.0.1:4200
   media-dir: ${user.home}/inklite/media
   backup-dir: ${user.home}/inklite/backups
   # how many copies to keep; older ones are removed
   backups-to-keep: 10
+  # besides those, the newest copy of each of the last 8 weeks
+  weekly-backups-to-keep: 8
+  # a copy at start-up when the last one is older than a day
+  startup-backup: true

@@ -55,12 +55,16 @@ public class Project {
         this.description = description;
     }
 
+    // a new picture of the same type keeps the same path, so nothing else would change;
+    // the new updatedAt changes the picture's address (?v=...) and the browser shows the new one
     public void changeCover(String coverImagePath) {
         this.coverImagePath = coverImagePath;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public void changeMap(String mapImagePath) {
         this.mapImagePath = mapImagePath;
+        this.updatedAt = LocalDateTime.now();
     }
 
     public UUID getId() { return id; }

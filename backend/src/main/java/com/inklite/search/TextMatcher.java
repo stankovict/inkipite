@@ -1,6 +1,7 @@
 package com.inklite.search;
 
 import java.text.Normalizer;
+import java.util.Arrays;
 
 /**
  * Finds a query in text ignoring case and Serbian diacritics: "djordje" and "dorde" find "Đorđe",
@@ -44,6 +45,8 @@ final class TextMatcher {
     /** lower case, no diacritics, and đ / dj both become d (people write Đorđe as djordje or dorde) */
     private static Normalized normalize(String text) {
         StringBuilder out = new StringBuilder(text.length());
+        // usually one letter stays one letter, but some (Korean syllables, for one) become two or three,
+        // so the arrays grow when needed
         int[] origin = new int[text.length() + 1];
         int[] originEnd = new int[text.length() + 1];
         int i = 0;
@@ -59,6 +62,11 @@ final class TextMatcher {
             } else {
                 replacement = Normalizer.normalize(String.valueOf(c), Normalizer.Form.NFD)
                         .replaceAll("\\p{M}", "");
+            }
+            if (out.length() + replacement.length() >= origin.length) {
+                int size = Math.max(origin.length * 2, out.length() + replacement.length() + 1);
+                origin = Arrays.copyOf(origin, size);
+                originEnd = Arrays.copyOf(originEnd, size);
             }
             for (int k = 0; k < replacement.length(); k++) {
                 origin[out.length()] = i;

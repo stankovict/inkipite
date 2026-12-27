@@ -2,6 +2,7 @@ package com.inklite.backup;
 
 import com.inklite.shared.exception.BadRequestException;
 import com.inklite.shared.exception.NotFoundException;
+import com.inklite.shared.media.SafeFiles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,15 +19,21 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.IsoFields;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
  * Makes a single zip with everything: a consistent copy of the database
- * (H2's own BACKUP command, safe while the app is running) and all pictures.
+ * (H2's own BACKUP command, safe while the app is running), the same database as plain SQL,
+ * and all pictures.
+ * database.zip is the quick way back, but only the same H2 version can open it;
+ * database.sql can be read by any H2 version, so a backup still works after an upgrade.
  */
 @Service
 public class BackupService {
@@ -39,15 +46,18 @@ public class BackupService {
     private final Path backupDir;
     private final Path mediaDir;
     private final int toKeep;
+    private final int weeklyToKeep;
 
     public BackupService(JdbcTemplate jdbc,
                          @Value("${inklite.backup-dir}") String backupDir,
                          @Value("${inklite.media-dir}") String mediaDir,
-                         @Value("${inklite.backups-to-keep:10}") int toKeep) {
+                         @Value("${inklite.backups-to-keep:10}") int toKeep,
+                         @Value("${inklite.weekly-backups-to-keep:8}") int weeklyToKeep) {
         this.jdbc = jdbc;
         this.backupDir = Path.of(backupDir).toAbsolutePath().normalize();
         this.mediaDir = Path.of(mediaDir).toAbsolutePath().normalize();
         this.toKeep = Math.max(1, toKeep);
+        this.weeklyToKeep = Math.max(0, weeklyToKeep);
     }
 
     public synchronized BackupInfo create() {
@@ -55,22 +65,35 @@ public class BackupService {
             Files.createDirectories(backupDir);
             String stamp = LocalDateTime.now().format(STAMP);
             Path databaseCopy = backupDir.resolve("database-" + stamp + ".tmp.zip");
+            Path sqlCopy = backupDir.resolve("database-" + stamp + ".tmp.sql");
             Path target = backupDir.resolve(PREFIX + stamp + ".zip");
+            // the zip gets its real name only when it is complete; a half-written one must never
+            // look like a backup (it would also count as "fresh" and stop the daily copy)
+            Path partial = backupDir.resolve(PREFIX + stamp + ".zip.part");
+            removeLeftovers();
 
-            // H2 writes a consistent copy of the open database into its own zip
-            jdbc.execute("BACKUP TO '" + databaseCopy.toString().replace("'", "''") + "'");
+            try {
+                // H2 writes a consistent copy of the open database into its own zip
+                jdbc.execute("BACKUP TO " + sqlString(databaseCopy));
+                // and the same data as SQL statements, readable by any H2 version
+                jdbc.execute("SCRIPT TO " + sqlString(sqlCopy) + " CHARSET 'UTF-8'");
 
-            try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(target))) {
-                addFile(zip, databaseCopy, "database.zip");
-                if (Files.isDirectory(mediaDir)) {
-                    try (Stream<Path> files = Files.walk(mediaDir)) {
-                        for (Path file : files.filter(Files::isRegularFile).toList()) {
-                            addFile(zip, file, "media/" + mediaDir.relativize(file).toString().replace('\\', '/'));
+                try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(partial))) {
+                    addFile(zip, databaseCopy, "database.zip");
+                    addFile(zip, sqlCopy, "database.sql");
+                    if (Files.isDirectory(mediaDir)) {
+                        try (Stream<Path> files = Files.walk(mediaDir)) {
+                            for (Path file : files.filter(Files::isRegularFile).toList()) {
+                                addFile(zip, file, "media/" + mediaDir.relativize(file).toString().replace('\\', '/'));
+                            }
                         }
                     }
                 }
+                SafeFiles.replace(partial, target);
             } finally {
-                Files.deleteIfExists(databaseCopy);
+                SafeFiles.deleteQuietly(databaseCopy);
+                SafeFiles.deleteQuietly(sqlCopy);
+                SafeFiles.deleteQuietly(partial);
             }
 
             removeOld();
@@ -114,8 +137,48 @@ public class BackupService {
 
     private void removeOld() throws IOException {
         List<BackupInfo> backups = list();
-        for (BackupInfo old : backups.subList(Math.min(toKeep, backups.size()), backups.size())) {
-            Files.deleteIfExists(backupDir.resolve(old.fileName()));
+        Set<String> keep = toKeep(backups, toKeep, weeklyToKeep);
+        for (BackupInfo backup : backups) {
+            if (!keep.contains(backup.fileName())) {
+                Files.deleteIfExists(backupDir.resolve(backup.fileName()));
+            }
+        }
+    }
+
+    /**
+     * Which copies stay: the newest ones, and also the newest copy of each of the last few weeks
+     * that have one. Ten restarts in one day would otherwise push out every older copy, and a
+     * mistake noticed two weeks later could no longer be undone.
+     *
+     * @param newestFirst every backup, newest first (as list() gives them)
+     */
+    static Set<String> toKeep(List<BackupInfo> newestFirst, int recent, int weekly) {
+        Set<String> keep = new HashSet<>();
+        newestFirst.stream().limit(recent).forEach(backup -> keep.add(backup.fileName()));
+        Set<String> weeksKept = new HashSet<>();
+        for (BackupInfo backup : newestFirst) {
+            if (weeksKept.size() >= weekly) {
+                break;
+            }
+            LocalDateTime made = backup.createdAt();
+            String week = made.get(IsoFields.WEEK_BASED_YEAR) + "-" + made.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
+            // the first copy met for a week is its newest one
+            if (weeksKept.add(week)) {
+                keep.add(backup.fileName());
+            }
+        }
+        return keep;
+    }
+
+    /** temporary files of a backup that was cut short (the app was stopped, the disk was full) */
+    private void removeLeftovers() throws IOException {
+        try (Stream<Path> files = Files.list(backupDir)) {
+            for (Path file : files.toList()) {
+                String name = file.getFileName().toString();
+                if (name.endsWith(".zip.part") || (name.startsWith("database-") && name.contains(".tmp."))) {
+                    SafeFiles.deleteQuietly(file);
+                }
+            }
         }
     }
 
@@ -131,6 +194,11 @@ public class BackupService {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** a file path as an SQL string literal ('' stands for a quote inside it) */
+    private static String sqlString(Path path) {
+        return "'" + path.toString().replace("'", "''") + "'";
     }
 
     private static void addFile(ZipOutputStream zip, Path file, String name) throws IOException {
