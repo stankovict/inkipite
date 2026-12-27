@@ -50,7 +50,9 @@ The launcher opens Firefox when it is installed and the default browser otherwis
 
 ### Windows
 
-Clone the repository, then double-click `scripts\windows\install.cmd` (or run `scripts\windows\install.ps1` in PowerShell). It installs the frontend dependencies, builds the app and adds **InkLite** to the desktop and the Start menu, together with **Ugasi InkLite** (stop InkLite).
+**To use InkLite** you need only Java 21 or newer ([Eclipse Temurin](https://adoptium.net)). Take the ready-made package `InkLite-windows-<version>.zip`, unzip it and double-click **Instaliraj InkLite.cmd** (install InkLite). It adds **InkLite** to the desktop and the Start menu, together with **Ugasi InkLite** (stop InkLite). The package is made on Linux with `./scripts/package-windows.sh` after `./scripts/install.sh`, from the jar that install built.
+
+**To develop on Windows**, clone the repository and double-click `scripts\windows\install.cmd` instead. It needs the full requirements above, builds the app and installs it the same way.
 
 ## Using InkLite
 

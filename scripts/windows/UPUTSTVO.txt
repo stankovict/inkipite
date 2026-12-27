@@ -1,0 +1,26 @@
+InkLite za Windows / InkLite for Windows
+========================================
+
+SRPSKI
+
+1. Instaliraj Javu 21 ili noviju: adoptium.net, "Temurin 21 (LTS)", Windows x64, .msi.
+   U instalaciji ostavi uključeno "Add to PATH".
+2. Dva puta klikni na "Instaliraj InkLite.cmd".
+   Ako Windows kaže "Windows protected your PC": More info, pa Run anyway.
+3. InkLite je sada na radnoj površini i u Start meniju.
+   U Start meniju je i "Ugasi InkLite".
+
+Tvoje knjige se čuvaju u C:\Users\<tvoje-ime>\inklite.
+Nova verzija: raspakuj novi zip i ponovo pokreni "Instaliraj InkLite.cmd". Knjige ostaju.
+
+ENGLISH
+
+1. Install Java 21 or newer: adoptium.net, "Temurin 21 (LTS)", Windows x64, .msi.
+   Keep "Add to PATH" switched on during the installation.
+2. Double-click "Instaliraj InkLite.cmd" (install InkLite).
+   If Windows says "Windows protected your PC": More info, then Run anyway.
+3. InkLite is now on the desktop and in the Start menu,
+   together with "Ugasi InkLite" (stop InkLite).
+
+Your books are kept in C:\Users\<your-name>\inklite.
+New version: unzip the new zip and run "Instaliraj InkLite.cmd" again. Your books stay.
