@@ -1,9 +1,12 @@
 package com.inklite.world;
 
 import com.inklite.project.ProjectRepository;
+import com.inklite.project.StoredImage;
 import com.inklite.shared.exception.NotFoundException;
+import com.inklite.shared.media.MediaStorage;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -15,12 +18,21 @@ import java.util.UUID;
 public class WorldEntityService {
 
     private final WorldEntityRepository repository;
+    private final EntityImageRepository imageRepository;
     private final ProjectRepository projectRepository;
+    private final MediaStorage mediaStorage;
 
-    public WorldEntityService(WorldEntityRepository repository, ProjectRepository projectRepository) {
+    public WorldEntityService(WorldEntityRepository repository,
+                              EntityImageRepository imageRepository,
+                              ProjectRepository projectRepository,
+                              MediaStorage mediaStorage) {
         this.repository = repository;
+        this.imageRepository = imageRepository;
         this.projectRepository = projectRepository;
+        this.mediaStorage = mediaStorage;
     }
+
+    // ---------- entities ----------
 
     public List<WorldEntitySummary> findAll(UUID projectId, List<EntityType> types) {
         requireProject(projectId);
@@ -43,7 +55,7 @@ public class WorldEntityService {
     }
 
     public WorldEntityResponse findById(UUID id) {
-        return WorldEntityResponse.from(getEntity(id));
+        return respond(getEntity(id));
     }
 
     @Transactional
@@ -51,19 +63,111 @@ public class WorldEntityService {
         requireProject(projectId);
         WorldEntity entity = new WorldEntity(projectId, request.type());
         apply(entity, request);
-        return WorldEntityResponse.from(repository.save(entity));
+        return respond(repository.save(entity));
     }
 
     @Transactional
     public WorldEntityResponse update(UUID id, WorldEntityRequest request) {
         WorldEntity entity = getEntity(id);
         apply(entity, request);
-        return WorldEntityResponse.from(repository.saveAndFlush(entity));
+        return respond(repository.saveAndFlush(entity));
     }
 
     @Transactional
     public void delete(UUID id) {
-        repository.delete(getEntity(id));
+        WorldEntity entity = getEntity(id);
+        if (entity.getImagePath() != null) {
+            mediaStorage.delete(entity.getImagePath());
+        }
+        for (EntityImage image : imageRepository.findByEntityIdOrderBySortOrderAsc(id)) {
+            mediaStorage.delete(image.getImagePath());
+        }
+        // the database removes the image rows together with the entity (ON DELETE CASCADE)
+        repository.delete(entity);
+    }
+
+    /** removes the picture files of every entry in a book (used when the whole book is deleted) */
+    @Transactional
+    public void deleteMediaOfProject(UUID projectId) {
+        for (WorldEntity entity : repository.findByProjectIdOrderByNameAsc(projectId)) {
+            if (entity.getImagePath() != null) {
+                mediaStorage.delete(entity.getImagePath());
+            }
+            for (EntityImage image : imageRepository.findByEntityIdOrderBySortOrderAsc(entity.getId())) {
+                mediaStorage.delete(image.getImagePath());
+            }
+        }
+    }
+
+    // ---------- portrait (the main picture, shown in the arch for characters) ----------
+
+    @Transactional
+    public WorldEntityResponse uploadPortrait(UUID id, MultipartFile file) {
+        WorldEntity entity = getEntity(id);
+        String oldPath = entity.getImagePath();
+        String newPath = mediaStorage.saveImage(file, folderOf(id), "portrait");
+        if (oldPath != null && !oldPath.equals(newPath)) {
+            mediaStorage.delete(oldPath);
+        }
+        entity.changeImage(newPath);
+        return respond(repository.saveAndFlush(entity));
+    }
+
+    public StoredImage getPortrait(UUID id) {
+        String path = getEntity(id).getImagePath();
+        if (path == null) {
+            throw new NotFoundException("Entity has no portrait: " + id);
+        }
+        return new StoredImage(mediaStorage.load(path), mediaStorage.contentType(path));
+    }
+
+    @Transactional
+    public WorldEntityResponse deletePortrait(UUID id) {
+        WorldEntity entity = getEntity(id);
+        if (entity.getImagePath() != null) {
+            mediaStorage.delete(entity.getImagePath());
+            entity.changeImage(null);
+        }
+        return respond(repository.saveAndFlush(entity));
+    }
+
+    // ---------- other pictures (maps, sketches...) ----------
+
+    @Transactional
+    public WorldEntityResponse addImage(UUID entityId, MultipartFile file, String caption) {
+        WorldEntity entity = getEntity(entityId);
+        String path = mediaStorage.saveImage(file, folderOf(entityId), UUID.randomUUID().toString());
+        int order = imageRepository.findMaxSortOrder(entityId) + 1;
+        imageRepository.save(new EntityImage(entityId, path, blankToNull(caption), order));
+        return respond(entity);
+    }
+
+    public StoredImage getImage(UUID imageId) {
+        EntityImage image = getImageRow(imageId);
+        return new StoredImage(mediaStorage.load(image.getImagePath()), mediaStorage.contentType(image.getImagePath()));
+    }
+
+    @Transactional
+    public WorldEntityResponse changeCaption(UUID imageId, String caption) {
+        EntityImage image = getImageRow(imageId);
+        image.changeCaption(blankToNull(caption));
+        imageRepository.saveAndFlush(image);
+        return respond(getEntity(image.getEntityId()));
+    }
+
+    @Transactional
+    public WorldEntityResponse deleteImage(UUID imageId) {
+        EntityImage image = getImageRow(imageId);
+        mediaStorage.delete(image.getImagePath());
+        imageRepository.delete(image);
+        imageRepository.flush();
+        return respond(getEntity(image.getEntityId()));
+    }
+
+    // ---------- helpers ----------
+
+    private WorldEntityResponse respond(WorldEntity entity) {
+        return WorldEntityResponse.from(entity, imageRepository.findByEntityIdOrderBySortOrderAsc(entity.getId()));
     }
 
     private void apply(WorldEntity entity, WorldEntityRequest request) {
@@ -76,6 +180,10 @@ public class WorldEntityService {
                 blankToNull(request.content()),
                 attributes
         );
+    }
+
+    private static String folderOf(UUID entityId) {
+        return "entities/" + entityId;
     }
 
     private static String blankToNull(String text) {
@@ -91,5 +199,10 @@ public class WorldEntityService {
     private WorldEntity getEntity(UUID id) {
         return repository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Entity not found: " + id));
+    }
+
+    private EntityImage getImageRow(UUID imageId) {
+        return imageRepository.findById(imageId)
+                .orElseThrow(() -> new NotFoundException("Image not found: " + imageId));
     }
 }

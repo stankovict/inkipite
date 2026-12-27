@@ -1,0 +1,45 @@
+<h2 class="heading inked">{{ title() }}</h2>
+
+<div class="plates">
+  @for (image of entity().images; track image.id) {
+    <figure class="plate">
+      <button type="button" class="picture" (click)="viewing.set(image)" aria-label="Pogledaj sliku">
+        <img [src]="url(image)" [alt]="image.caption ?? ''" loading="lazy" />
+      </button>
+      <figcaption>
+        @if (editingCaption() === image.id) {
+          <input #cap [value]="image.caption ?? ''" placeholder="potpis"
+                 (keydown.enter)="saveCaption(image, cap.value)"
+                 (blur)="saveCaption(image, cap.value)" />
+        } @else {
+          <button type="button" class="caption" [class.blank]="!image.caption" (click)="editCaption(image)">
+            {{ image.caption || 'dodaj potpis' }}
+          </button>
+        }
+      </figcaption>
+    </figure>
+  }
+</div>
+
+<button type="button" class="add" (click)="files.click()" [disabled]="busy()">
+  {{ busy() ? 'čuvam...' : 'dodaj sliku' }}
+</button>
+@if (failed()) {
+  <p class="failed">Nešto nije sačuvano (JPG, PNG, WEBP ili GIF, do 20 MB).</p>
+}
+<input #files type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif" (change)="onFiles($event)" />
+
+@if (viewing(); as image) {
+  <div class="viewer" (click)="viewing.set(null)">
+    <figure (click)="$event.stopPropagation()">
+      <img [src]="url(image)" [alt]="image.caption ?? ''" />
+      @if (image.caption) {
+        <figcaption>{{ image.caption }}</figcaption>
+      }
+      <div class="viewer-links">
+        <button type="button" (click)="viewing.set(null)">zatvori</button>
+        <button type="button" (click)="remove(image)">ukloni sliku</button>
+      </div>
+    </figure>
+  </div>
+}

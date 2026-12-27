@@ -3,44 +3,72 @@ import { ProjectService } from '../projects/project.service';
 import { Project } from '../projects/project.model';
 
 /**
- * The one world InkLite holds (the first project), shared by every page,
- * plus whether the book has been opened in this session.
+ * All the books (each one a world, stored as a project) and the one you are in now,
+ * shared by every page.
  */
 @Injectable({ providedIn: 'root' })
 export class WorldStore {
   private readonly projectService = inject(ProjectService);
-  private loading = false;
 
+  readonly books = signal<Project[]>([]);
+  readonly booksLoaded = signal(false);
+  /** the book that is open, or chosen on the desk */
   readonly world = signal<Project | null>(null);
   readonly error = signal<string | null>(null);
-  readonly bookOpen = signal(false);
+  /** set right before opening a book, so its first page can fade in */
+  readonly justOpened = signal(false);
 
-  load(): void {
-    if (this.world() || this.loading) {
-      return;
-    }
-    this.loading = true;
+  loadBooks(): void {
     this.projectService.getAll().subscribe({
-      next: (projects) => {
-        if (projects.length > 0) {
-          this.world.set(projects[0]);
-          this.loading = false;
-        } else {
-          this.projectService.create({ name: 'Moj svet', description: '' }).subscribe({
-            next: (created) => {
-              this.world.set(created);
-              this.loading = false;
-            },
-            error: () => this.fail('Ne mogu da napravim novu knjigu.'),
-          });
+      next: (books) => {
+        this.books.set(books);
+        this.booksLoaded.set(true);
+        this.error.set(null);
+        const current = this.world();
+        if (!current || !books.some((b) => b.id === current.id)) {
+          this.world.set(books[0] ?? null);
         }
       },
-      error: () => this.fail('Knjiga ne može da se otvori. Da li backend radi?'),
+      error: () => this.error.set('Biblioteka ne može da se otvori. Da li backend radi?'),
     });
   }
 
-  private fail(message: string): void {
-    this.error.set(message);
-    this.loading = false;
+  select(id: string): void {
+    const known = this.books().find((b) => b.id === id);
+    if (known) {
+      this.world.set(known);
+      return;
+    }
+    this.projectService.get(id).subscribe({
+      next: (book) => this.world.set(book),
+      error: () => this.error.set('Ova knjiga ne postoji.'),
+    });
+  }
+
+  /** make sure the given book is the current one (pages opened directly by address) */
+  ensure(id: string): void {
+    if (this.world()?.id !== id) {
+      this.select(id);
+    }
+  }
+
+  add(book: Project): void {
+    this.books.update((list) => [...list, book]);
+    this.world.set(book);
+  }
+
+  replace(book: Project): void {
+    this.books.update((list) => list.map((b) => (b.id === book.id ? book : b)));
+    if (this.world()?.id === book.id) {
+      this.world.set(book);
+    }
+  }
+
+  remove(id: string): void {
+    const rest = this.books().filter((b) => b.id !== id);
+    this.books.set(rest);
+    if (this.world()?.id === id) {
+      this.world.set(rest[0] ?? null);
+    }
   }
 }

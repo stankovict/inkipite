@@ -35,9 +35,11 @@ export class SectionPage {
   });
 
   constructor() {
-    this.store.load();
-
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const bookId = params.get('bookId');
+      if (bookId) {
+        this.store.ensure(bookId);
+      }
       const section = SECTIONS.find((s) => s.slug === params.get('slug')) ?? null;
       this.section.set(section);
       if (section) {
@@ -50,7 +52,7 @@ export class SectionPage {
     effect(() => {
       const worldId = this.store.world()?.id;
       const section = this.section();
-      if (worldId && section) {
+      if (worldId && section && worldId === this.route.snapshot.paramMap.get('bookId')) {
         untracked(() => this.load(worldId, section));
       }
     });

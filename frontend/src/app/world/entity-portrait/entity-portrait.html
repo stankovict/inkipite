@@ -1,0 +1,19 @@
+<div class="arch" [class.empty]="!url()">
+  @if (url(); as src) {
+    <img [src]="src" alt="Portret" />
+  } @else {
+    <button type="button" class="add" (click)="file.click()" [disabled]="busy()">
+      {{ busy() ? 'čuvam...' : 'dodaj portret' }}
+    </button>
+  }
+</div>
+@if (url()) {
+  <div class="links">
+    <button type="button" (click)="file.click()" [disabled]="busy()">promeni</button>
+    <button type="button" (click)="remove()">ukloni</button>
+  </div>
+}
+@if (failed()) {
+  <p class="failed">Slika nije sačuvana (JPG, PNG, WEBP ili GIF, do 20 MB).</p>
+}
+<input #file type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" (change)="onFile($event)" />

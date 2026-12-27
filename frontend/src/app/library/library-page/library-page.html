@@ -1,0 +1,76 @@
+<div class="desk" [class.opening]="opening()">
+  <app-candle-light />
+
+  <aside class="menu">
+    <h1 class="brand">InkLite</h1>
+    <p class="tagline">biblioteka tvojih svetova</p>
+
+    <h2 class="menu-head">Knjige</h2>
+    @if (store.books().length) {
+      <ul class="books" [class.long]="store.books().length > 6">
+        @for (b of store.books(); track b.id) {
+          <li>
+            <button type="button" class="book-name" [class.current]="b.id === store.world()?.id"
+                    (click)="store.select(b.id)">{{ b.name }}</button>
+          </li>
+        }
+      </ul>
+    } @else if (store.booksLoaded()) {
+      <p class="note">Na stolu još nema nijedne knjige.</p>
+    }
+
+    @if (adding()) {
+      <form class="new-book" [formGroup]="newBook" (ngSubmit)="createBook()">
+        <input formControlName="title" placeholder="naslov nove knjige" />
+        <div class="row">
+          <button type="submit" class="seal" [disabled]="busy()">napravi</button>
+          <button type="button" (click)="adding.set(false)">odustani</button>
+        </div>
+      </form>
+    } @else {
+      <button type="button" class="menu-link" (click)="adding.set(true)">+ nova knjiga</button>
+    }
+
+    @if (store.world(); as book) {
+      <div class="sep" aria-hidden="true">· · ❧ · ·</div>
+      <button type="button" class="menu-link" (click)="openBook()">otvori knjigu</button>
+      <button type="button" class="menu-link" (click)="coverInput.click()" [disabled]="busy()">
+        {{ coverUrl() ? 'promeni korice' : 'dodaj sliku na korice' }}
+      </button>
+      @if (coverUrl()) {
+        <button type="button" class="menu-link" (click)="removeCover()">skini sliku sa korica</button>
+      }
+      <button type="button" class="menu-link quiet" (click)="deleteBook()">izbriši ovu knjigu</button>
+    }
+
+    <div class="sep" aria-hidden="true">· · ❧ · ·</div>
+    <button type="button" class="menu-link" (click)="backup()" [disabled]="busy()">
+      {{ busy() ? 'radim...' : 'napravi kopiju svega' }}
+    </button>
+    @if (lastBackup(); as info) {
+      <p class="note">
+        Sačuvano u {{ info.folder }}/{{ info.fileName }}
+        · <a [href]="downloadUrl(info)" download>preuzmi</a>
+      </p>
+    } @else {
+      <p class="note">Kopija se pravi i sama, jednom dnevno, kad pokreneš aplikaciju.</p>
+    }
+
+    @if (message(); as m) {
+      <p class="note">{{ m }}</p>
+    }
+    @if (error() ?? store.error(); as e) {
+      <p class="error-note">{{ e }}</p>
+    }
+  </aside>
+
+  <section class="stage">
+    @if (store.world(); as book) {
+      <app-book-cover [title]="book.name" [coverUrl]="coverUrl()"
+                      (openingStarted)="onOpeningStarted()" (opened)="onOpened()" />
+      <p class="hint">klikni na knjigu da je otvoriš</p>
+    }
+  </section>
+
+  <input #coverInput type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" (change)="uploadCover($event)" />
+</div>

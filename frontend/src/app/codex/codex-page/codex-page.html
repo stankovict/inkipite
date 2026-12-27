@@ -1,86 +1,72 @@
-@if (showSpread()) {
-  <div class="spread" [class.fade-in]="showCover()">
-    <aside class="margin inked" aria-hidden="true"></aside>
+<div class="spread" [class.fade-in]="fadeIn">
+  <aside class="margin inked" aria-hidden="true"></aside>
 
-    <section class="page left">
-      <div class="rubric inked">Liber mundi · knjiga sveta</div>
+  <section class="page left">
+    <div class="rubric inked">Liber mundi · knjiga sveta</div>
 
-      @if (shownError(); as message) {
-        <p class="error inked">{{ message }}</p>
-      }
+    @if (shownError(); as message) {
+      <p class="error inked">{{ message }}</p>
+    }
 
-      @if (world(); as w) {
-        @if (!editing()) {
-          <h1 class="title inked">{{ w.name }}</h1>
-          <button type="button" class="edit" (click)="startEditing()">uredi</button>
+    @if (world(); as w) {
+      @if (!editing()) {
+        <h1 class="title inked">{{ w.name }}</h1>
+        <button type="button" class="edit" (click)="startEditing()">uredi</button>
 
-          <div class="intro inked">
-            @if (firstLetter()) {
-              <app-illuminated-initial [letter]="firstLetter()" />
-              <p>{{ firstRest() }}</p>
-              @for (p of otherParagraphs(); track $index) {
-                <p>{{ p }}</p>
-              }
-            } @else {
-              <p class="empty">Ovde ide uvod u tvoj svet. Klikni „uredi” i napiši ga.</p>
+        <div class="intro inked">
+          @if (firstLetter()) {
+            <app-illuminated-initial [letter]="firstLetter()" />
+            <p>{{ firstRest() }}</p>
+            @for (p of otherParagraphs(); track $index) {
+              <p>{{ p }}</p>
             }
-          </div>
-        } @else {
-          <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
-            <label>
-              <span class="label">Naslov</span>
-              <input formControlName="name" />
-            </label>
-            @if (form.controls.name.touched && form.controls.name.invalid) {
-              <span class="field-error">Naslov je obavezan.</span>
-            }
-            <label>
-              <span class="label">Uvod</span>
-              <textarea formControlName="description" rows="9"
-                        placeholder="Prazan red između pasusa pravi novi pasus."></textarea>
-            </label>
-            <div class="actions">
-              <button type="submit" class="seal" [disabled]="saving()">sačuvaj</button>
-              <button type="button" (click)="cancel()">odustani</button>
-            </div>
-          </form>
-        }
-
-        <nav class="toc inked" aria-label="Sadržaj">
-          <h2>Sadržaj</h2>
-          @for (s of sections(); track s.slug) {
-            <a class="toc-row" [routerLink]="['/odeljak', s.slug]">
-              <span class="pil">¶</span>{{ s.title }}<span class="dots"></span><span class="num">{{ s.count }}</span>
-            </a>
+          } @else {
+            <p class="empty">Ovde ide uvod u tvoj svet. Klikni „uredi” i napiši ga.</p>
           }
-          <span class="toc-row muted" title="Uskoro">
-            <span class="pil">¶</span>Veze među njima<span class="dots"></span><span class="num">—</span>
-          </span>
-        </nav>
+        </div>
+      } @else {
+        <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
+          <label>
+            <span class="label">Naslov</span>
+            <input formControlName="name" />
+          </label>
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field-error">Naslov je obavezan.</span>
+          }
+          <label>
+            <span class="label">Uvod</span>
+            <textarea formControlName="description" rows="9"
+                      placeholder="Prazan red između pasusa pravi novi pasus."></textarea>
+          </label>
+          <div class="actions">
+            <button type="submit" class="seal" [disabled]="saving()">sačuvaj</button>
+            <button type="button" (click)="cancel()">odustani</button>
+          </div>
+        </form>
       }
-    </section>
 
-    <section class="page right">
-      <div class="rubric inked">Mappa mundi</div>
-      <div class="map-slot">
-        <p class="map-hint inked">Ovde živi tvoja mapa.</p>
-        <p class="map-sub inked">Uskoro ćeš ovde moći da dodaš svoju mapu i označiš mesta na njoj.</p>
-      </div>
-    </section>
+      <nav class="toc inked" aria-label="Sadržaj">
+        <h2>Sadržaj</h2>
+        @for (s of sections(); track s.slug) {
+          <a class="toc-row" [routerLink]="['/knjiga', w.id, 'odeljak', s.slug]">
+            <span class="pil">¶</span>{{ s.title }}<span class="dots"></span><span class="num">{{ s.count }}</span>
+          </a>
+        }
+        <span class="toc-row muted" title="Uskoro">
+          <span class="pil">¶</span>Veze među njima<span class="dots"></span><span class="num">—</span>
+        </span>
+      </nav>
+    }
+  </section>
 
-    <button type="button" class="close-book" (click)="close()">zatvori knjigu</button>
-    <div class="folio inked">fol. i</div>
-  </div>
-}
+  <section class="page right">
+    <div class="rubric inked">Mappa mundi</div>
+    <div class="map-slot">
+      <p class="map-hint inked">Ovde živi tvoja mapa.</p>
+      <p class="map-sub inked">Uskoro ćeš ovde moći da dodaš svoju mapu i označiš mesta na njoj.</p>
+    </div>
+  </section>
 
-@if (showCover()) {
-  <app-book-cover
-    [title]="world()?.name ?? ''"
-    [coverUrl]="coverUrl()"
-    [uploading]="uploading()"
-    [error]="shownError()"
-    (openingStarted)="onOpeningStarted()"
-    (opened)="onOpened()"
-    (fileSelected)="uploadCover($event)"
-    (removeRequested)="removeCover()" />
-}
+  <a class="close-book" routerLink="/">zatvori knjigu</a>
+  <div class="folio inked">fol. i</div>
+</div>

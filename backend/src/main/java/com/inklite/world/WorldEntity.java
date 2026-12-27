@@ -78,6 +78,11 @@ public class WorldEntity {
         this.updatedAt = LocalDateTime.now();
     }
 
+    public void changeImage(String imagePath) {
+        this.imagePath = imagePath;
+        this.updatedAt = LocalDateTime.now();
+    }
+
     public UUID getId() { return id; }
     public UUID getProjectId() { return projectId; }
     public EntityType getType() { return type; }

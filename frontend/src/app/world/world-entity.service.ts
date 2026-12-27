@@ -34,4 +34,43 @@ export class WorldEntityService {
   delete(id: string): Observable<void> {
     return this.http.delete<void>(`/api/v1/entities/${id}`);
   }
+
+  uploadPortrait(id: string, file: File): Observable<WorldEntity> {
+    return this.http.post<WorldEntity>(`/api/v1/entities/${id}/portrait`, this.fileForm(file));
+  }
+
+  deletePortrait(id: string): Observable<WorldEntity> {
+    return this.http.delete<WorldEntity>(`/api/v1/entities/${id}/portrait`);
+  }
+
+  /** updatedAt in the query makes the browser fetch a new picture after a change */
+  portraitUrl(entity: WorldEntity): string | null {
+    return entity.imagePath
+      ? `/api/v1/entities/${entity.id}/portrait?v=${encodeURIComponent(entity.updatedAt)}`
+      : null;
+  }
+
+  addImage(id: string, file: File, caption = ''): Observable<WorldEntity> {
+    const form = this.fileForm(file);
+    form.append('caption', caption);
+    return this.http.post<WorldEntity>(`/api/v1/entities/${id}/images`, form);
+  }
+
+  changeCaption(imageId: string, caption: string): Observable<WorldEntity> {
+    return this.http.put<WorldEntity>(`/api/v1/images/${imageId}`, { caption });
+  }
+
+  deleteImage(imageId: string): Observable<WorldEntity> {
+    return this.http.delete<WorldEntity>(`/api/v1/images/${imageId}`);
+  }
+
+  imageUrl(imageId: string): string {
+    return `/api/v1/images/${imageId}`;
+  }
+
+  private fileForm(file: File): FormData {
+    const form = new FormData();
+    form.append('file', file);
+    return form;
+  }
 }

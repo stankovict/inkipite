@@ -4,11 +4,14 @@
   @if (entity(); as e) {
     <section class="page left">
       <div class="rubric inked">
-        <a routerLink="/">{{ store.world()?.name ?? 'Knjiga' }}</a>
-        @if (section(); as s) { · <a [routerLink]="['/odeljak', s.slug]">{{ s.title }}</a> }
+        <a [routerLink]="['/knjiga', e.projectId]">{{ store.world()?.name ?? 'Knjiga' }}</a>
+        @if (section(); as s) { · <a [routerLink]="['/knjiga', e.projectId, 'odeljak', s.slug]">{{ s.title }}</a> }
       </div>
 
       @if (!editing()) {
+        @if (typeInfo()?.hasPortrait) {
+          <app-entity-portrait [entity]="e" (changed)="entity.set($event)" />
+        }
         <h1 class="title inked">{{ e.name }}</h1>
         @if (e.epithet) {
           <p class="subtitle inked">{{ e.epithet }}</p>
@@ -18,9 +21,6 @@
           <button type="button" (click)="remove()">izbriši</button>
         </div>
 
-        @if (typeInfo()?.hasPortrait) {
-          <div class="portrait inked" aria-hidden="true">portret</div>
-        }
 
         @if (facts().length) {
           <ul class="facts inked">
@@ -87,12 +87,15 @@
       @if (error(); as message) {
         <p class="error inked">{{ message }}</p>
       }
+      @if (!editing()) {
+        <app-entity-gallery [entity]="e" [title]="typeInfo()?.imagesTitle ?? 'Slike'" (changed)="entity.set($event)" />
+      }
     </section>
   } @else {
     <section class="page left">
       @if (error(); as message) {
         <p class="error inked">{{ message }}</p>
-        <a routerLink="/">Nazad na početak</a>
+        <a routerLink="/">Nazad na sto</a>
       } @else {
         <p class="empty inked">Okrećem stranice...</p>
       }

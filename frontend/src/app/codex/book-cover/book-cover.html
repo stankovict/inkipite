@@ -1,41 +1,17 @@
-<div class="desk" [class.opening]="opening()">
-  <app-candle-light />
-
-  <div class="book-wrap">
-    <div #book class="book" role="button" tabindex="0" aria-label="Otvori knjigu"
-         [style.--open-scale]="openScale()"
-         (click)="open(book)" (keydown.enter)="open(book)">
-      <div class="first-page" aria-hidden="true"></div>
-      <div class="pages-edge" aria-hidden="true"></div>
-      <div class="cover-wrap">
-        <div class="cover" [class.has-image]="coverUrl()">
-          @if (coverUrl(); as url) {
-            <img class="cover-image" [src]="url" alt="" />
-            <div class="tooling" aria-hidden="true"></div>
-          } @else {
-            <app-leather-binding [title]="title()" />
-          }
-        </div>
-        <div class="cover-inside" aria-hidden="true"></div>
-      </div>
+<div #book class="book" [class.opening]="opening()" role="button" tabindex="0" aria-label="Otvori knjigu"
+     [style.--open-move]="openMove()" [style.--open-scale]="openScale()"
+     (click)="open()" (keydown.enter)="open()">
+  <div class="first-page" aria-hidden="true"></div>
+  <div class="pages-edge" aria-hidden="true"></div>
+  <div class="cover-wrap">
+    <div class="cover" [class.has-image]="coverUrl()">
+      @if (coverUrl(); as url) {
+        <img class="cover-image" [src]="url" alt="" />
+        <div class="tooling" aria-hidden="true"></div>
+      } @else {
+        <app-leather-binding [title]="title()" />
+      }
     </div>
+    <div class="cover-inside" aria-hidden="true"></div>
   </div>
-
-  <div class="cover-actions">
-    <button type="button" (click)="fileInput.click()" [disabled]="uploading()">
-      {{ uploading() ? 'čuvam...' : (coverUrl() ? 'promeni korice' : 'dodaj korice') }}
-    </button>
-    @if (coverUrl()) {
-      <button type="button" (click)="removeRequested.emit()">ukloni sliku</button>
-    }
-    <input #fileInput type="file" hidden
-           accept="image/png,image/jpeg,image/webp,image/gif"
-           (change)="onFileChosen($event)" />
-  </div>
-
-  @if (error(); as message) {
-    <p class="desk-error">{{ message }}</p>
-  } @else {
-    <p class="desk-hint">klikni na knjigu da je otvoriš</p>
-  }
 </div>

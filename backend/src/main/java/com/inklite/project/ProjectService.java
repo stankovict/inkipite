@@ -2,6 +2,7 @@ package com.inklite.project;
 
 import com.inklite.shared.exception.NotFoundException;
 import com.inklite.shared.media.MediaStorage;
+import com.inklite.world.WorldEntityService;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,10 +17,12 @@ public class ProjectService {
 
     private final ProjectRepository repository;
     private final MediaStorage mediaStorage;
+    private final WorldEntityService worldEntityService;
 
-    public ProjectService(ProjectRepository repository, MediaStorage mediaStorage) {
+    public ProjectService(ProjectRepository repository, MediaStorage mediaStorage, WorldEntityService worldEntityService) {
         this.repository = repository;
         this.mediaStorage = mediaStorage;
+        this.worldEntityService = worldEntityService;
     }
 
     public List<ProjectResponse> findAll() {
@@ -51,6 +54,8 @@ public class ProjectService {
         if (project.getCoverImagePath() != null) {
             mediaStorage.delete(project.getCoverImagePath());
         }
+        // entries are removed by the database (ON DELETE CASCADE), their picture files by us
+        worldEntityService.deleteMediaOfProject(id);
         repository.delete(project);
     }
 

@@ -3,7 +3,7 @@
 
   <section class="page left">
     <div class="rubric inked">
-      <a routerLink="/">{{ store.world()?.name ?? 'Knjiga' }}</a>
+      <a [routerLink]="['/knjiga', store.world()?.id]">{{ store.world()?.name ?? 'Knjiga' }}</a>
       @if (section(); as s) { · {{ s.title }} }
     </div>
 
@@ -31,7 +31,7 @@
         }
       </nav>
     } @else if (notFound()) {
-      <p class="empty inked">Ovo poglavlje ne postoji. <a routerLink="/">Nazad na početak.</a></p>
+      <p class="empty inked">Ovo poglavlje ne postoji. <a routerLink="/">Nazad na sto.</a></p>
     }
   </section>
 

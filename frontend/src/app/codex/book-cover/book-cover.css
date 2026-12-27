@@ -1,23 +1,4 @@
-/* ---------- the closed book ---------- */
-
-.desk {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.4rem;
-  background:
-    radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(0, 0, 0, 0.7) 100%),
-    var(--desk-grain),
-    var(--desk-mottle) center / cover no-repeat,
-    radial-gradient(ellipse 55% 50% at 32% 30%, #5a3e28, #2c1e14 70%, #160e09);
-}
-
-.book-wrap { position: relative; }
+:host { display: block; }
 
 .book {
   position: relative;
@@ -25,6 +6,7 @@
   aspect-ratio: 5 / 7;
   cursor: pointer;
   outline: none;
+  transform-origin: 0 50%;
 }
 
 .book:focus-visible { filter: drop-shadow(0 0 10px rgba(255, 210, 150, 0.5)); }
@@ -137,28 +119,13 @@
   filter: url(#ink);
 }
 
-.cover-actions { display: flex; gap: 1.4rem; }
-
-.cover-actions button { color: #e3c98c; background-image: linear-gradient(rgba(227, 201, 140, 0.45), rgba(227, 201, 140, 0.45)); }
-
-.cover-actions button:hover { color: #fff1cf; }
-
-.desk-hint {
-  margin: 0;
-  font-style: italic;
-  font-size: 15px;
-  color: rgba(234, 217, 180, 0.6);
-}
-
-.desk-error { margin: 0; font-style: italic; color: #f0a28c; }
-
 /* opening: the cover swings away, the book comes closer, the desk fades */
-.desk.opening .cover-wrap { transform: perspective(2200px) rotateY(-180deg); transition: transform 0.9s cubic-bezier(0.45, 0, 0.25, 1); }
+.book.opening .cover-wrap { transform: perspective(2200px) rotateY(-180deg); transition: transform 0.9s cubic-bezier(0.45, 0, 0.25, 1); }
 
 /* swap faces exactly when the cover stands upright (39% of the swing with this easing);
    not every browser hides the back of the decorated front reliably on its own */
-.desk.opening .cover { animation: face-away 0.9s linear forwards; }
-.desk.opening .cover-inside { animation: face-in 0.9s linear forwards; }
+.book.opening .cover { animation: face-away 0.9s linear forwards; }
+.book.opening .cover-inside { animation: face-in 0.9s linear forwards; }
 
 @keyframes face-away {
   0%, 38% { visibility: visible; }
@@ -169,26 +136,16 @@
   0%, 38% { visibility: hidden; }
   39%, 100% { visibility: visible; }
 }
-.desk.opening .book { transform-origin: 0 50%; animation: book-open 1.6s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
-.desk.opening .cover-actions,
-.desk.opening .desk-hint,
-.desk.opening app-candle-light { opacity: 0; transition: opacity 0.3s ease; }
-.desk.opening { animation: desk-fade 1.6s ease-in forwards; }
-
-@keyframes desk-fade {
-  0%, 70% { opacity: 1; }
-  100% { opacity: 0; }
-}
+.book.opening { animation: book-open 1.6s cubic-bezier(0.45, 0, 0.25, 1) forwards; }
 
 /* first the spine moves to the middle as the cover swings, then the open book grows to fill the screen */
 @keyframes book-open {
   0% { transform: none; }
-  56% { transform: translateX(50%); }
-  100% { transform: translateX(50%) scale(var(--open-scale, 2.5)); }
+  56% { transform: translateX(var(--open-move, 50%)); }
+  100% { transform: translateX(var(--open-move, 50%)) scale(var(--open-scale, 2.5)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cover-wrap, .desk.opening .cover-wrap { transition: none; }
-  .desk.opening .book, .desk.opening .cover, .desk.opening .cover-inside { animation: none; }
-  .desk.opening { animation: none; }
+  .cover-wrap, .book.opening .cover-wrap { transition: none; }
+  .book.opening, .book.opening .cover, .book.opening .cover-inside { animation: none; }
 }

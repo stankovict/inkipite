@@ -4,6 +4,8 @@ import { FormArray, FormBuilder, FormGroup, FormControl, ReactiveFormsModule, Va
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 import { IlluminatedInitial } from '../../shared/illuminated-initial/illuminated-initial';
+import { EntityPortrait } from '../entity-portrait/entity-portrait';
+import { EntityGallery } from '../entity-gallery/entity-gallery';
 import { paragraphsOf } from '../../shared/paragraphs';
 import { WorldStore } from '../world-store';
 import { WorldEntityService } from '../world-entity.service';
@@ -14,7 +16,7 @@ type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<
 /** One entry of the book, laid out like a page about a character in a manuscript. */
 @Component({
   selector: 'app-entity-page',
-  imports: [ReactiveFormsModule, RouterLink, IlluminatedInitial],
+  imports: [ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery],
   templateUrl: './entity-page.html',
   styleUrl: './entity-page.css',
 })
@@ -56,7 +58,6 @@ export class EntityPage {
   }
 
   constructor() {
-    this.store.load();
     this.route.paramMap
       .pipe(
         switchMap((params) => this.entityService.get(params.get('id') ?? '')),
@@ -64,6 +65,7 @@ export class EntityPage {
       )
       .subscribe({
         next: (entity) => {
+          this.store.ensure(entity.projectId);
           this.entity.set(entity);
           this.editing.set(false);
           this.error.set(null);
@@ -150,7 +152,7 @@ export class EntityPage {
       return;
     }
     this.entityService.delete(entity.id).subscribe({
-      next: () => this.router.navigate(['/odeljak', this.section()?.slug ?? '']),
+      next: () => this.router.navigate(['/knjiga', entity.projectId, 'odeljak', this.section()?.slug ?? '']),
       error: () => this.error.set('Brisanje nije uspelo.'),
     });
   }

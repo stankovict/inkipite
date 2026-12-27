@@ -1,23 +1,6 @@
 .tools { display: flex; gap: 1.1rem; margin: 0 0 18px; }
 .tools button { font-size: 13px; }
 
-.portrait {
-  float: right;
-  width: 170px;
-  height: 220px;
-  margin: 0 0 12px 20px;
-  border-radius: 85px 85px 10px 10px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 14px;
-  font-style: italic;
-  font-size: 14px;
-  color: var(--faded);
-  background: radial-gradient(ellipse at 50% 40%, rgba(120, 80, 35, 0.10), rgba(120, 80, 35, 0.24));
-  box-shadow: inset 0 0 26px rgba(90, 55, 20, 0.35);
-}
-
 .facts { margin: 0; padding: 0; list-style: none; }
 .facts li { padding: 3px 0 5px; }
 

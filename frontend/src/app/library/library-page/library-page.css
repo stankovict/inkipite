@@ -1,0 +1,142 @@
+.desk {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3rem, 7vw, 9rem);
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(0, 0, 0, 0.7) 100%),
+    var(--desk-grain),
+    var(--desk-mottle) center / cover no-repeat,
+    radial-gradient(ellipse 55% 50% at 32% 30%, #5a3e28, #2c1e14 70%, #160e09);
+}
+
+.menu {
+  position: relative;
+  z-index: 1;
+  width: min(460px, 38vw);
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: 2rem 0;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: #e9d9b6;
+}
+
+.brand {
+  margin: 0;
+  font-family: var(--font-blackletter);
+  font-weight: 400;
+  font-size: 5.6rem;
+  line-height: 1;
+  color: #e3c47c;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  filter: url(#ink);
+}
+
+.tagline { margin: 0 0 1.8rem; font-size: 22px; font-style: italic; color: rgba(234, 217, 180, 0.75); }
+
+.menu-head {
+  margin: 0 0 0.3rem;
+  font-family: var(--font-caps);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.16em;
+  color: #d39a5f;
+}
+
+.books {
+  position: relative;
+  list-style: none;
+  margin: 0 0 0.4rem;
+  padding: 0 0.6rem 0 0;
+  width: 100%;
+  /* with many books the list scrolls instead of pushing the menu off the screen */
+  max-height: min(36vh, 300px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201, 146, 90, 0.5) transparent;
+}
+
+.books.long {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 82%, transparent);
+  padding-top: 1.4rem;
+  padding-bottom: 3.5rem;
+}
+
+.menu .book-name {
+  font-family: var(--font-text);
+  font-size: 27px;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0;
+  text-align: left;
+  color: rgba(234, 217, 180, 0.72);
+  background-image: none;
+  padding: 0.1rem 0;
+}
+
+.menu .book-name::before { content: '❧'; display: inline-block; width: 1.8rem; font-style: normal; color: transparent; }
+.menu .book-name:hover { color: #fff1cf; }
+.menu .book-name.current { color: #f1dca6; }
+.menu .book-name.current::before { color: #c9925a; }
+
+.menu-link, .menu button {
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0.12em;
+  color: #ebcf8f;
+  background-image: linear-gradient(rgba(227, 201, 140, 0.4), rgba(227, 201, 140, 0.4));
+}
+
+.menu-link:hover, .menu button:hover { color: #fff1cf; }
+.menu-link.quiet { color: rgba(227, 160, 130, 0.75); }
+
+.sep { margin: 1rem 0 0.5rem; font-size: 18px; color: rgba(211, 154, 95, 0.8); letter-spacing: 0.4em; }
+
+.note { margin: 0.2rem 0 0; font-size: 16px; font-style: italic; color: rgba(234, 217, 180, 0.6); max-width: 100%; overflow-wrap: anywhere; }
+.note a { color: #e3c98c; }
+.error-note { margin: 0.4rem 0 0; font-size: 16px; font-style: italic; color: #f0a28c; }
+
+.new-book { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; margin: 0.2rem 0; }
+.new-book input { font-size: 20px;  background: rgba(255, 240, 210, 0.12); color: #f3e6c4; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5); }
+.new-book .row { display: flex; gap: 1rem; align-items: center; }
+
+.stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.hint { margin: 0; font-style: italic; font-size: 17px; color: rgba(234, 217, 180, 0.6); }
+
+/* opening: everything but the book steps back, then the whole desk fades */
+.desk.opening .menu,
+.desk.opening .hint,
+.desk.opening app-candle-light { opacity: 0; transition: opacity 0.3s ease; }
+.desk.opening { animation: desk-fade 1.6s ease-in forwards; }
+
+@keyframes desk-fade {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (max-width: 860px) {
+  .desk { flex-direction: column; overflow-y: auto; }
+  .menu { width: auto; margin: 2rem 1.5rem 0; }
+  .stage { padding: 2rem 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk.opening { animation: none; }
+}

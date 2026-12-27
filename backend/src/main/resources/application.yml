@@ -16,3 +16,6 @@ spring:
 
 inklite:
   media-dir: ${user.home}/inklite/media
+  backup-dir: ${user.home}/inklite/backups
+  # how many copies to keep; older ones are removed
+  backups-to-keep: 10
