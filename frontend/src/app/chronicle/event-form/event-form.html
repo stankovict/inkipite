@@ -35,8 +35,9 @@
     }
     <div class="find">
       <input [value]="query()" [placeholder]="'ime lika, mesta…' | t"
-             (input)="query.set($any($event.target).value); active.set(0)" (keydown)="onWhoKey($event)" />
-      @if (matches().length) {
+             (input)="query.set($any($event.target).value); active.set(0); listOpen.set(true)" (keydown)="onWhoKey($event)"
+             (focus)="listOpen.set(true)" (blur)="listOpen.set(false)" />
+      @if (listOpen() && matches().length) {
         <ul class="suggestions">
           @for (m of matches(); track m.id; let i = $index) {
             <li>

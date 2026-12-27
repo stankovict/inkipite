@@ -82,7 +82,7 @@
   background-image: none;
 }
 
-.suggestions button:hover { background: rgba(168, 54, 28, 0.12); }
+.suggestions button:hover, .suggestions button.active { background: rgba(168, 54, 28, 0.12); }
 
 .optional { font-family: var(--font-text); font-style: italic; letter-spacing: 0; color: var(--faded); text-transform: none; }
 

@@ -39,6 +39,8 @@ export class EventForm {
   readonly who = signal<Participant[]>([]);
   readonly query = signal('');
   readonly active = signal(0);
+  /** the list is shown only while the name field has focus */
+  readonly listOpen = signal(false);
   readonly matches = computed(() => {
     const q = fold(this.query().trim());
     if (!q) {
@@ -80,6 +82,8 @@ export class EventForm {
       if (choice) {
         this.addWho(choice);
       }
+    } else if (event.key === 'Escape') {
+      this.listOpen.set(false);
     } else if (event.key === 'Backspace' && !this.query() && this.who().length) {
       this.who.update((list) => list.slice(0, -1));
     }

@@ -34,11 +34,14 @@ export class EntityRelations {
   private readonly candidates = signal<WorldEntitySummary[]>([]);
   protected readonly query = signal('');
   protected readonly chosen = signal<WorldEntitySummary | null>(null);
+  /** the list is shown only while the name field has focus */
+  protected readonly listOpen = signal(false);
+  protected readonly active = signal(0);
   protected readonly matches = computed(() => {
-    const q = this.query().trim().toLowerCase();
+    const q = fold(this.query().trim());
     const self = this.entity().id;
     return this.candidates()
-      .filter((c) => c.id !== self && (!q || c.name.toLowerCase().includes(q)))
+      .filter((c) => c.id !== self && (!q || fold(c.name).includes(q)))
       .slice(0, 8);
   });
 
@@ -70,6 +73,8 @@ export class EntityRelations {
 
   protected typed(value: string): void {
     this.query.set(value);
+    this.listOpen.set(true);
+    this.active.set(0);
     if (this.chosen() && this.chosen()!.name !== value) {
       this.chosen.set(null);
     }
@@ -78,6 +83,24 @@ export class EntityRelations {
   protected choose(candidate: WorldEntitySummary): void {
     this.chosen.set(candidate);
     this.query.set(candidate.name);
+    this.listOpen.set(false);
+  }
+
+  protected onSearchKey(event: KeyboardEvent): void {
+    const shown = this.listOpen() && !this.chosen() ? this.matches() : [];
+    if (event.key === 'Escape') {
+      this.listOpen.set(false);
+    } else if (event.key === 'ArrowDown' && shown.length) {
+      event.preventDefault();
+      this.active.set((this.active() + 1) % shown.length);
+    } else if (event.key === 'ArrowUp' && shown.length) {
+      event.preventDefault();
+      this.active.set((this.active() - 1 + shown.length) % shown.length);
+    } else if (event.key === 'Enter' && shown.length) {
+      // Enter picks the name here instead of sending the form
+      event.preventDefault();
+      this.choose(shown[this.active()] ?? shown[0]);
+    }
   }
 
   protected save(): void {
@@ -131,4 +154,8 @@ export class EntityRelations {
       error: () => this.relations.set([]),
     });
   }
+}
+
+function fold(text: string): string {
+  return text.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }

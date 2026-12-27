@@ -44,12 +44,14 @@
 
     <label class="target">
       <span class="label">{{ 'S kim ili čim' | t }}</span>
-      <input #search [value]="query()" (input)="typed(search.value)" [placeholder]="'počni da kucaš ime...' | t" autocomplete="off" />
-      @if (!chosen() && matches().length) {
+      <input #search [value]="query()" (input)="typed(search.value)" [placeholder]="'počni da kucaš ime...' | t" autocomplete="off"
+             (focus)="listOpen.set(true)" (blur)="listOpen.set(false)" (keydown)="onSearchKey($event)" />
+      @if (listOpen() && !chosen() && matches().length) {
         <ul class="suggestions">
-          @for (c of matches(); track c.id) {
+          @for (c of matches(); track c.id; let i = $index) {
             <li>
-              <button type="button" (click)="choose(c)">
+              <button type="button" [class.active]="i === active()" (mousedown)="$event.preventDefault()"
+                      (click)="choose(c)" (mouseenter)="active.set(i)">
                 {{ c.name }} <span class="type">{{ types[c.type].label | t }}</span>
               </button>
             </li>
