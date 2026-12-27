@@ -29,6 +29,17 @@
   --desk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.06 0 0 0 0 0.03 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --leather-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.01 0 0 0 0.6 -0.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
   --leather-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.01 0 0 0 0.35 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
+
+  /* the vellum of the open book: stains, specks and fibres (body, and every page over it) */
+  --vellum-paper:
+    radial-gradient(ellipse 38% 30% at 82% 78%, rgba(150, 105, 45, 0.20), transparent 70%),
+    radial-gradient(ellipse 20% 16% at 12% 88%, rgba(140, 95, 40, 0.16), transparent 70%),
+    radial-gradient(circle 3px at 63% 21%, rgba(120, 70, 30, 0.35), transparent),
+    radial-gradient(circle 2px at 66% 23%, rgba(120, 70, 30, 0.30), transparent),
+    radial-gradient(circle 4px at 9% 41%, rgba(120, 70, 30, 0.22), transparent),
+    radial-gradient(circle 2px at 91% 12%, rgba(120, 70, 30, 0.30), transparent),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.28 0 0 0 0 0.12 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.15 0 0 0 0.35 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
 }
 
 * { box-sizing: border-box; }
@@ -43,15 +54,7 @@ body {
   line-height: 1.6;
   color: var(--ink);
   background-color: var(--vellum);
-  background-image:
-    radial-gradient(ellipse 38% 30% at 82% 78%, rgba(150, 105, 45, 0.20), transparent 70%),
-    radial-gradient(ellipse 20% 16% at 12% 88%, rgba(140, 95, 40, 0.16), transparent 70%),
-    radial-gradient(circle 3px at 63% 21%, rgba(120, 70, 30, 0.35), transparent),
-    radial-gradient(circle 2px at 66% 23%, rgba(120, 70, 30, 0.30), transparent),
-    radial-gradient(circle 4px at 9% 41%, rgba(120, 70, 30, 0.22), transparent),
-    radial-gradient(circle 2px at 91% 12%, rgba(120, 70, 30, 0.30), transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.28 0 0 0 0 0.12 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.15 0 0 0 0.35 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  background-image: var(--vellum-paper);
   background-attachment: fixed;
 }
 
@@ -116,10 +119,11 @@ input:focus, textarea:focus {
 
 .spread {
   position: relative;
-  min-height: 100vh;
+  height: 100vh;
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr);
-  padding: 46px 40px 60px 0;
+  grid-template-rows: minmax(0, 1fr);
+  padding: 32px 40px 36px 0;
 }
 
 /* fold of the book, darkened page edges and paper fibres */
@@ -136,8 +140,26 @@ input:focus, textarea:focus {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.05' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.3 0 0 0 0 0.12 0 0 0 0.13 -0.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 
-.page.left { padding: 0 56px 0 22px; }
-.page.right { padding: 0 20px 0 56px; display: flex; flex-direction: column; }
+/*
+ * The book stays still; a page that holds more than fits scrolls inside itself,
+ * and its text fades in and out at the top and bottom edge instead of being cut.
+ */
+.page {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 80, 35, 0.3) transparent;
+  /* the mask makes the page its own layer, so the map's ink blending needs the vellum under it here;
+     fixed to the window, it lines up with the vellum around the page without a seam */
+  background-color: var(--vellum);
+  background-image: var(--vellum-paper);
+  background-attachment: fixed;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 60px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 60px), transparent 100%);
+}
+
+.page.left { padding: 14px 56px 64px 22px; }
+.page.right { padding: 14px 20px 64px 56px; display: flex; flex-direction: column; }
 
 /* the outer margin of the right page holds the notes (see app-margin-notes) */
 .page.right.with-margin { position: relative; padding-right: 220px; }
@@ -230,7 +252,8 @@ a.toc-row:hover { color: var(--vermilion); }
 }
 
 @media (max-width: 960px) {
-  .spread { grid-template-columns: 1fr; padding: 32px 24px 70px; }
+  .spread { height: auto; min-height: 100vh; grid-template-columns: 1fr; grid-template-rows: none; padding: 32px 24px 70px; }
+  .page { overflow: visible; -webkit-mask-image: none; mask-image: none; }
   .spread::before {
     background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(110, 70, 28, 0.28) 85%, rgba(70, 40, 12, 0.55) 100%);
   }
