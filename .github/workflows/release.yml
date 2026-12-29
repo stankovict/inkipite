@@ -1,0 +1,176 @@
+# Builds every InkLite package and puts them on the GitHub release of the tag.
+#   git tag v1.0.1 && git push origin v1.0.1   ->  a draft release with all packages, to check and publish
+#   Actions tab -> "Izdanje" -> Run workflow   ->  a test run: the packages stay under the run, nothing is published
+# jpackage makes a package only for the system it runs on, so each system gets its own machine here.
+name: Izdanje
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  jar:
+    name: jar i paketi nivoa 1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # all tags, so package.sh and build-installer.sh can read the version from them
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npx ng build
+          # only a warning, as in install.sh: a missing English text shows the Serbian one
+          node scripts/check-i18n.mjs || echo "::warning::Neki tekstovi nemaju engleski prevod."
+
+      - name: Jar
+        run: |
+          STATIC=backend/src/main/resources/static
+          rm -rf "$STATIC" && mkdir -p "$STATIC"
+          cp -r frontend/dist/frontend/browser/. "$STATIC/"
+          (cd backend && ./mvnw -B -q -DskipTests clean package)
+          mkdir -p out
+          cp "$(ls backend/target/*.jar | grep -v -- '-plain' | head -n 1)" out/inklite.jar
+
+      - name: Paketi nivoa 1 (zip i tar.gz)
+        run: ./scripts/package.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: jar
+          path: out/inklite.jar
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paketi-nivo-1
+          path: |
+            dist/InkLite-windows-*.zip
+            dist/InkLite-linux-*.tar.gz
+
+  rpm:
+    name: rpm (Fedora)
+    needs: jar
+    runs-on: ubuntu-latest
+    # built on Fedora itself, so the package asks for Fedora's own library names
+    container: fedora:latest
+    steps:
+      - name: Alati
+        run: dnf install -y --setopt=install_weak_deps=False git rpm-build curl findutils tar gzip
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Git veruje ovom folderu
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v8
+        with:
+          name: jar
+          path: out
+      - name: Instaler
+        run: INKLITE_JAR=out/inklite.jar ./packaging/build-installer.sh rpm "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rpm
+          path: dist/*.rpm
+
+  deb:
+    name: deb (Ubuntu, Debian)
+    needs: jar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v8
+        with:
+          name: jar
+          path: out
+      - name: Instaler
+        run: |
+          sudo apt-get install -y fakeroot
+          INKLITE_JAR=out/inklite.jar ./packaging/build-installer.sh deb "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deb
+          path: dist/*.deb
+
+  msi:
+    name: msi (Windows)
+    needs: jar
+    runs-on: windows-latest
+    defaults:
+      run:
+        # the same script as on Linux, in the Git Bash that every Windows runner has
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: WiX 3 (jpackage of Java 21 makes msi only with WiX 3)
+        run: |
+          choco install wixtoolset --no-progress -y
+          echo "C:/Program Files (x86)/WiX Toolset v3.14/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@v8
+        with:
+          name: jar
+          path: out
+      - name: Instaler
+        run: INKLITE_JAR=out/inklite.jar ./packaging/build-installer.sh msi "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: msi
+          path: dist/*.msi
+
+  release:
+    name: zakači uz release
+    # only for a tag; a test run from the Actions tab ends with the packages above
+    if: github.ref_type == 'tag'
+    needs: [jar, rpm, deb, msi]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: out
+          merge-multiple: true
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          rm -f out/inklite.jar
+          ls -la out
+          # a release you already made for this tag gets the files; otherwise a draft is made,
+          # which nobody sees until you press Publish
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+          else
+            gh release create "$TAG" out/* --draft --verify-tag --title "InkLite ${TAG#v}" --generate-notes
+          fi

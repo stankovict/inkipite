@@ -2,7 +2,7 @@
 
 **A private, offline worldbuilding codex styled like an illuminated manuscript.**
 
-InkLite keeps the worlds you write about (characters, places, peoples, lore, maps and history) in books that live on your own computer. There are no accounts, no cloud and no telemetry. It runs as a small local server and opens in your browser.
+InkLite keeps the worlds you write about (characters, places, peoples, lore, maps and history) in books that live on your own computer. There are no accounts, no cloud and no telemetry. It runs as a small local server and opens in a window of its own.
 
 > The interface is available in **Serbian** and **English** (switch at the bottom of the main menu). Only the app's own words are translated; what you write stays exactly as you wrote it.
 
@@ -33,11 +33,25 @@ InkLite keeps the worlds you write about (characters, places, peoples, lore, map
 - **JDK 21 or newer** (for example [Eclipse Temurin](https://adoptium.net)); the exact version is `java.version` in `backend/pom.xml`
 - **Node.js** (current LTS)
 - **Git**
-- Firefox is recommended, but any modern browser works
+- Chromium or Google Chrome to see InkLite in its own window while developing (Firefox works too, in a tab)
 
-### Ready-made packages (to use InkLite)
+### Installers (to use InkLite)
 
-You need only **Java 21 or newer** ([Eclipse Temurin](https://adoptium.net), or `openjdk` 21+ from your Linux package manager). Nothing is built on your computer.
+The easiest way. Java comes inside, so nothing else is needed. Take the file for your system from [Releases](https://github.com/stankovict/inklite/releases):
+
+- **Windows:** `InkLite-<version>.msi`. Double-click it; no administrator is needed. InkLite appears in the Start menu and on the desktop, with **Ugasi InkLite** (stop InkLite) in the Start menu.
+- **Fedora:** `inklite-<version>-1.x86_64.rpm`, installed with `sudo dnf install ./inklite-*.rpm`.
+- **Ubuntu 24.04+ / Debian 13+:** `inklite_<version>_amd64.deb`, installed with `sudo apt install ./inklite_*.deb`.
+
+InkLite opens in a window of its own, through Edge on Windows and Chromium or Chrome on Linux when one is installed (otherwise in an ordinary browser tab). Closing the window stops InkLite. On Linux, right-clicking the icon also offers **Ugasi InkLite**.
+
+To update, stop InkLite and install the newer file the same way. Your books stay where they are; removing InkLite does not remove them either.
+
+The installers are not signed, so Windows may say *Windows protected your PC*: choose *More info*, then *Run anyway*.
+
+### Ready-made packages without Java (zip and tar.gz)
+
+For computers that already have Java. You need **Java 21 or newer** ([Eclipse Temurin](https://adoptium.net), or `openjdk` 21+ from your Linux package manager). Nothing is built on your computer.
 
 - **Windows:** unzip `InkLite-windows-<version>.zip` and double-click **Instaliraj InkLite.cmd** (install InkLite). It adds **InkLite** to the desktop and the Start menu, together with **Ugasi InkLite** (stop InkLite).
 - **Linux:** unpack `InkLite-linux-<version>.tar.gz` and run `./install-app.sh` in that folder. It adds **InkLite** to your application menu; right-clicking the icon also offers **Ugasi InkLite**.
@@ -59,11 +73,15 @@ cd inklite
 
 The installer builds a single jar, copies it to `~/inklite/app` and adds **InkLite** to your application menu. Run `install.sh` again to update after pulling changes.
 
-The launcher opens Firefox when it is installed and the default browser otherwise. To pick another browser, set `INKLITE_BROWSER`, for example `INKLITE_BROWSER=chromium ~/inklite/app/inklite.sh`.
+The launcher opens InkLite in a window of its own (no tabs, no address bar) through Chromium or Google Chrome, with a separate browser profile in `~/inklite/window`, so it never mixes with your everyday browser. Closing that window stops InkLite too. Without either, it opens a Firefox tab, or the default browser. To pick another browser, set `INKLITE_BROWSER`, for example `INKLITE_BROWSER=firefox ~/inklite/app/inklite.sh`. On Windows the window opens through Edge.
 
 **Windows:** clone the repository and double-click `scripts\windows\install.cmd`. It builds the app and installs it the same way as the package.
 
-**Making the packages:** after `./scripts/install.sh`, run `./scripts/package.sh`. It puts both packages in `dist/`, made from the jar that install built, ready to attach to a GitHub release.
+**Making the packages:** after `./scripts/install.sh`, run `./scripts/package.sh`. It puts the zip and tar.gz packages in `dist/`, made from the jar that install built.
+
+**Making the installers:** `./packaging/build-installer.sh rpm` (or `deb`, or `app-image` for a folder to try without installing) makes one for the system it runs on, with a small Java made by `jlink` inside. On Fedora it needs `sudo dnf install java-21-openjdk-jmods rpm-build`. Before packing, it starts the app once with that Java on port 18765, in a temporary folder, so a missing Java module shows up there and not on someone's computer.
+
+**Releases:** pushing a tag (`git tag v1.0.1 && git push origin v1.0.1`) starts `.github/workflows/release.yml`. It builds the jar, the zip and tar.gz packages, the rpm (on Fedora), the deb and the msi (on Windows), and attaches them all to a draft release for that tag, to check and publish. The same workflow can be started by hand from the Actions tab to try everything without publishing; the files then stay under that run.
 
 ## Using InkLite
 
@@ -77,7 +95,8 @@ Everything is kept in an `inklite` folder in your home directory (`~/inklite` on
 | `media/` | covers, portraits, gallery images and maps |
 | `backups/` | backup zips: the 10 newest, plus the newest of each of the last 8 weeks |
 | `logs/` | server log (set aside and zipped at 5 MB, old pieces removed after 7 days) |
-| `app/` | the installed application |
+| `app/` | the application installed from a zip or tar.gz package (the installers put it in `/opt/inklite` or `%LOCALAPPDATA%\InkLite` instead) |
+| `window/` | the browser profile of the InkLite window |
 
 Each computer has its own library. To move your books to another computer, make a backup on one and restore it on the other.
 
@@ -87,13 +106,13 @@ The server listens only on `127.0.0.1:8765`. Other devices on your network canno
 
 ### PDF export
 
-On a book's first page choose **izvoz u PDF** (export to PDF), then **sačuvaj kao PDF** (save as PDF) and pick *Save to PDF* in the browser's print dialog. If the page colour is missing or the pages have white edges, open the print dialog's extra settings, set margins to *None* and enable *Print backgrounds*.
+On a book's first page choose **izvoz u PDF** (export to PDF), then **sačuvaj kao PDF** (save as PDF) and pick *Save to PDF* (*Save as PDF* in Chrome and Edge) in the print dialog. If the page colour is missing or the pages have white edges, open the print dialog's extra settings, set margins to *None* and enable *Print backgrounds* (*Background graphics* in Chrome and Edge).
 
 ### Backups and restoring
 
 A backup is made from the main menu, and automatically at start-up when the last one is older than a day. Each backup is a zip containing `database.zip`, `database.sql` and a `media/` folder. `database.zip` is the quickest way back. `database.sql` holds the same data as plain SQL, for the case where a newer version of InkLite can no longer open an older database file (see below).
 
-To restore on Linux:
+To restore on Linux (with the rpm or deb installer, stop InkLite with `/opt/inklite/bin/InkLite --stop` instead, and its jar is `/opt/inklite/lib/app/inklite.jar`):
 
 ```bash
 ~/inklite/app/inklite-stop.sh
@@ -127,6 +146,7 @@ Then copy the `media` folder back as above and start InkLite.
 | Backend | Spring Boot, Spring Data JPA, H2 (file mode), Flyway | `backend/` |
 | Frontend | Angular (standalone components, signals) | `frontend/` |
 | Scripts | install, start and stop for Linux and Windows | `scripts/` |
+| Installers | the launcher of the installed app, jlink and jpackage | `packaging/` |
 
 Run the two parts separately while developing:
 

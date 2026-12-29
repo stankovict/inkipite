@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=APPLICATION_NAME
+GenericName=Biblioteka svetova
+Comment=Tvoja biblioteka svetova i priča
+Exec=APPLICATION_LAUNCHER
+Icon=APPLICATION_ICON
+Terminal=false
+Categories=Office;
+StartupNotify=false
+# the app window belongs to this icon: on Wayland (Fedora) Chrome and Chromium name an
+# --app window after its address and profile; on X11 it would be --class=InkLite instead
+StartupWMClass=chrome-127.0.0.1__-Default
+Actions=stop;
+
+[Desktop Action stop]
+Name=Ugasi InkLite
+Exec=APPLICATION_LAUNCHER --stop

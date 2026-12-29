@@ -22,3 +22,6 @@ Thumbs.db
 *.trace.db
 .env
 backend/src/main/resources/static/
+
+# jlink and jpackage work folder (packaging/build-installer.sh)
+/build/

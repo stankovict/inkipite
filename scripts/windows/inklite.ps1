@@ -1,9 +1,11 @@
-﻿# Starts InkLite in the background (if it is not running yet) and opens it in the browser.
+﻿# Starts InkLite in the background (if it is not running yet) and opens it in its own window.
 $AppDir = Join-Path $env:USERPROFILE 'inklite\app'
 $LogDir = Join-Path $env:USERPROFILE 'inklite\logs'
-$Url    = 'http://localhost:8765'
-# the check goes straight to 127.0.0.1: "localhost" can try IPv6 first and miss the one-second timeout
-$Ping   = 'http://127.0.0.1:8765/api/v1/ping'
+# 127.0.0.1, not "localhost": that name can try IPv6 first and miss the one-second timeout
+$Url    = 'http://127.0.0.1:8765'
+$Ping   = "$Url/api/v1/ping"
+# the window keeps its own browser profile here, apart from your everyday browser
+$WindowDir = Join-Path $env:USERPROFILE 'inklite\window'
 
 New-Item -ItemType Directory -Path $LogDir -Force | Out-Null
 Add-Type -AssemblyName System.Windows.Forms
@@ -68,16 +70,63 @@ if (-not (Running)) {
     exit 1
 }
 
-# Firefox first, then the default browser. Set INKLITE_BROWSER to a program path to use something else.
-$firefox = @(
-    $env:INKLITE_BROWSER,
-    (Get-Command firefox -ErrorAction SilentlyContinue).Source,
-    "$env:ProgramFiles\Mozilla Firefox\firefox.exe",
-    "${env:ProgramFiles(x86)}\Mozilla Firefox\firefox.exe"
-) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+# the first program on the list that exists, or $null
+function FirstFound($paths) {
+    return $paths | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+}
 
-if ($firefox) {
-    Start-Process -FilePath $firefox -ArgumentList $Url
+# Edge is on every Windows 10 and 11; Chrome only if Edge is somehow missing
+$appBrowser = FirstFound @(
+    "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+    "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
+    "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe",
+    "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+    "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+    "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
+)
+# INKLITE_BROWSER (a full path to the program) picks another browser
+if ($env:INKLITE_BROWSER -and (Test-Path $env:INKLITE_BROWSER)) {
+    $leaf = Split-Path $env:INKLITE_BROWSER -Leaf
+    $appBrowser = if ($leaf -match '^(msedge|chrome|brave)\.exe$') { $env:INKLITE_BROWSER } else { $null }
+    $tabBrowser = $env:INKLITE_BROWSER
+}
+
+if ($appBrowser) {
+    # a new profile starts without the translation offer (the browser takes the Serbian pages
+    # for a foreign language); "Local State" stops it from staying in the background once the
+    # window is closed. Each file is written only once, never overwritten.
+    # ASCII, because Windows PowerShell's UTF8 adds a BOM the browser would not read.
+    $prefs = Join-Path $WindowDir 'Default\Preferences'
+    if (-not (Test-Path $prefs)) {
+        New-Item -ItemType Directory -Path (Split-Path $prefs) -Force | Out-Null
+        Set-Content -Path $prefs -Value '{"translate":{"enabled":false}}' -Encoding ASCII
+    }
+    $state = Join-Path $WindowDir 'Local State'
+    if (-not (Test-Path $state)) {
+        Set-Content -Path $state -Value '{"background_mode":{"enabled":false}}' -Encoding ASCII
+    }
+    # a window without tabs or address bar, with its own profile. The browser ends once every
+    # window of this profile is closed, or at once if a window was already open and it only
+    # handed this one over; closing the window then stops InkLite too.
+    $browser = Start-Process -FilePath $appBrowser -PassThru -ArgumentList "--app=$Url",
+        "`"--user-data-dir=$WindowDir`"", '--no-first-run', '--no-default-browser-check'
+    $browser.WaitForExit()
+    # while the browser runs it keeps "lockfile" in the profile open, so a handover leaves it locked
+    $lock = Join-Path $WindowDir 'lockfile'
+    $inUse = $false
+    if (Test-Path $lock) {
+        try { [IO.File]::Open($lock, 'Open', 'ReadWrite', 'None').Close() } catch { $inUse = $true }
+    }
+    if (-not $inUse) {
+        try {
+            Invoke-WebRequest "$Url/api/v1/shutdown" -Method Post -UseBasicParsing -TimeoutSec 3 | Out-Null
+        } catch {
+            # already stopped, e.g. with the "ugasi InkLite" button
+        }
+    }
+} elseif ($tabBrowser) {
+    Start-Process -FilePath $tabBrowser -ArgumentList 'http://localhost:8765'
 } else {
-    Start-Process $Url
+    # as before: an ordinary tab of the default browser, at "localhost" so its saved language stays
+    Start-Process 'http://localhost:8765'
 }

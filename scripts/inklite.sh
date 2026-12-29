@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Starts InkLite in the background (if it is not running yet) and opens it in the browser.
+# Starts InkLite in the background (if it is not running yet) and opens it in its own window.
 APP_DIR="$HOME/inklite/app"
 LOG_DIR="$HOME/inklite/logs"
-URL="http://localhost:8765"
+# the check goes straight to 127.0.0.1: "localhost" can try IPv6 first, and the server listens only on IPv4
+URL="http://127.0.0.1:8765"
+# the window keeps its own browser profile here, apart from your everyday browser
+WINDOW_DIR="$HOME/inklite/window"
 
 mkdir -p "$LOG_DIR"
 
@@ -45,17 +48,59 @@ if ! running; then
   done
 fi
 
-# Firefox first; the system default (xdg-open) only if Firefox isn't there.
-# Set INKLITE_BROWSER (e.g. "chromium") to use something else.
+# browsers that can open a page as a window of its own (--app), best first
+APP_BROWSERS="chromium-browser chromium google-chrome-stable google-chrome brave-browser microsoft-edge-stable"
+
+# Chrome and its relatives: a window without tabs or address bar, with its own profile.
+# Closing the window stops InkLite too, the same way the "ugasi InkLite" button does.
+open_window() {
+  # a new profile starts with the system title bar and without the translation offer (the browser
+  # takes the Serbian pages for a foreign language); "Local State" stops it from staying in the
+  # background once the window is closed. Each file is written only once, never overwritten.
+  mkdir -p "$WINDOW_DIR/Default"
+  [ -e "$WINDOW_DIR/Default/Preferences" ] ||
+    printf '%s\n' '{"translate":{"enabled":false},"browser":{"custom_chrome_frame":false}}' > "$WINDOW_DIR/Default/Preferences"
+  [ -e "$WINDOW_DIR/Local State" ] ||
+    printf '%s\n' '{"background_mode":{"enabled":false}}' > "$WINDOW_DIR/Local State"
+  # --class names the window under X11; on Wayland it is named after the address (see inklite.desktop).
+  # Not in the background: the browser returns once every window of this profile is closed,
+  # or at once if a window was already open and it only handed this one over.
+  "$1" --app="$URL" --user-data-dir="$WINDOW_DIR" --class=InkLite \
+    --no-first-run --no-default-browser-check >/dev/null 2>&1
+  # the browser holds SingletonLock while it runs, so it is still there if it only handed over
+  if [ ! -L "$WINDOW_DIR/SingletonLock" ]; then
+    curl -s -o /dev/null --max-time 3 -X POST "$URL/api/v1/shutdown" || true
+  fi
+}
+
+# an ordinary tab, as before; "localhost" here, so the language you picked in that browser stays
+open_tab() {
+  "$@" "http://localhost:8765" >/dev/null 2>&1 &
+}
+
+# INKLITE_BROWSER (e.g. "firefox" or "chromium") picks the browser; else a Chrome relative,
+# then Firefox, then the system default. Firefox has no window-only mode, so it opens a tab.
 open_book() {
+  local b
   if [ -n "${INKLITE_BROWSER:-}" ]; then
-    "$INKLITE_BROWSER" "$URL" >/dev/null 2>&1 &
-  elif command -v firefox >/dev/null 2>&1; then
-    firefox "$URL" >/dev/null 2>&1 &
+    case "$(basename "$INKLITE_BROWSER")" in
+      *chrom*|brave*|microsoft-edge*) open_window "$INKLITE_BROWSER" ;;
+      *) open_tab "$INKLITE_BROWSER" ;;
+    esac
+    return
+  fi
+  for b in $APP_BROWSERS; do
+    if command -v "$b" >/dev/null 2>&1; then
+      open_window "$b"
+      return
+    fi
+  done
+  if command -v firefox >/dev/null 2>&1; then
+    open_tab firefox
   elif flatpak info org.mozilla.firefox >/dev/null 2>&1; then
-    flatpak run org.mozilla.firefox "$URL" >/dev/null 2>&1 &
+    open_tab flatpak run org.mozilla.firefox
   else
-    xdg-open "$URL" >/dev/null 2>&1 &
+    open_tab xdg-open
   fi
 }
 

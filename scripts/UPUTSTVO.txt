@@ -7,9 +7,12 @@ SRPSKI
    Proveri u terminalu: java -version
 2. U terminalu, u ovom folderu:  ./install-app.sh
 3. InkLite je sada u meniju aplikacija. Desni klik na ikonicu ima i "Ugasi InkLite".
+   Otvara se u svom prozoru ako imaš Chromium ili Google Chrome
+   (sudo dnf install chromium), inače u Firefoxu. Kad zatvoriš prozor, InkLite se gasi.
 
 Tvoje knjige se čuvaju u ~/inklite.
 Nova verzija: raspakuj novi paket i ponovo pokreni ./install-app.sh. Knjige ostaju.
+Lakše, bez instaliranja Jave: .rpm ili .deb sa iste stranice ima Javu u sebi.
 
 ENGLISH
 
@@ -17,7 +20,10 @@ ENGLISH
    Check in a terminal: java -version
 2. In a terminal, in this folder:  ./install-app.sh
 3. InkLite is now in your applications menu. Right-clicking its icon also offers
-   "Ugasi InkLite" (stop InkLite).
+   "Ugasi InkLite" (stop InkLite). It opens in a window of its own if Chromium
+   or Google Chrome is installed (sudo dnf install chromium), otherwise in Firefox.
+   Closing that window stops InkLite.
 
 Your books are kept in ~/inklite.
 New version: unpack the new package and run ./install-app.sh again. Your books stay.
+Easier, no Java to install: the .rpm or .deb on the same page has Java inside.

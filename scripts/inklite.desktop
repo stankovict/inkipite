@@ -8,6 +8,9 @@ Icon=@APP_DIR@/inklite.png
 Terminal=false
 Categories=Office;
 StartupNotify=false
+# the app window belongs to this icon: on Wayland (Fedora) Chrome and Chromium name an
+# --app window after its address and profile; on X11 it would be --class=InkLite instead
+StartupWMClass=chrome-127.0.0.1__-Default
 Actions=stop;
 
 [Desktop Action stop]
