@@ -49,7 +49,8 @@ for t in "$JAVAC" "$JLINK" "$JPACKAGE"; do
 done
 
 # the version: numbers only, because msi and rpm accept nothing else (v1.2.0-3-gabc -> 1.2.0)
-VERSION="${2:-$(git -C "$ROOT" describe --tags --abbrev=0 2>/dev/null || true)}"
+# git gets the folder through np: on Windows it is a native program and no longer converts /d/a/... itself
+VERSION="${2:-$(git -C "$(np "$ROOT")" describe --tags --abbrev=0 2>/dev/null || true)}"
 VERSION="${VERSION#v}"
 VERSION="${VERSION%%-*}"
 if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
