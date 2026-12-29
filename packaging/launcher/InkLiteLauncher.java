@@ -140,10 +140,8 @@ public final class InkLiteLauncher {
                 // names the window under X11; on Wayland it is named after the address (see the .desktop file)
                 command.add("--class=InkLite");
             }
-            // the browser ends once every window of this profile is closed, or at once if a window
-            // was already open and it only handed this one over
-            run(command.toArray(String[]::new)).waitFor();
-            if (!profileInUse()) {
+            run(command.toArray(String[]::new));
+            if (waitForWindowsToClose()) {
                 stopServer();
             }
         } else if (WINDOWS) {
@@ -216,8 +214,28 @@ public final class InkLiteLauncher {
     }
 
     /**
+     * Waits until every window of the profile is closed. The lock on the profile says that, not the
+     * process started above: Edge can end it at once and go on in a process of its own, and a second
+     * click only hands its window to the browser that is already open. False if the lock never shows
+     * up (a browser that keeps none): then the server is left running rather than stopped too early.
+     */
+    private static boolean waitForWindowsToClose() throws InterruptedException {
+        long deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos();
+        while (!profileInUse()) {
+            if (System.nanoTime() > deadline) {
+                return false;
+            }
+            Thread.sleep(250);
+        }
+        while (profileInUse()) {
+            Thread.sleep(1000);
+        }
+        return true;
+    }
+
+    /**
      * True while a browser still runs with the window's profile: it holds SingletonLock (Linux)
-     * or keeps "lockfile" open (Windows), so after a handover the lock is still there.
+     * or keeps "lockfile" open (Windows).
      */
     private static boolean profileInUse() {
         if (!WINDOWS) {

@@ -52,7 +52,7 @@ fi
 APP_BROWSERS="chromium-browser chromium google-chrome-stable google-chrome brave-browser microsoft-edge-stable"
 
 # Chrome and its relatives: a window without tabs or address bar, with its own profile.
-# Closing the window stops InkLite too, the same way the "ugasi InkLite" button does.
+# Closing the last window stops InkLite too, the same way the "ugasi InkLite" button does.
 open_window() {
   # a new profile starts with the system title bar and without the translation offer (the browser
   # takes the Serbian pages for a foreign language); "Local State" stops it from staying in the
@@ -62,15 +62,19 @@ open_window() {
     printf '%s\n' '{"translate":{"enabled":false},"browser":{"custom_chrome_frame":false}}' > "$WINDOW_DIR/Default/Preferences"
   [ -e "$WINDOW_DIR/Local State" ] ||
     printf '%s\n' '{"background_mode":{"enabled":false}}' > "$WINDOW_DIR/Local State"
-  # --class names the window under X11; on Wayland it is named after the address (see inklite.desktop).
-  # Not in the background: the browser returns once every window of this profile is closed,
-  # or at once if a window was already open and it only handed this one over.
+  # --class names the window under X11; on Wayland it is named after the address (see inklite.desktop)
   "$1" --app="$URL" --user-data-dir="$WINDOW_DIR" --class=InkLite \
-    --no-first-run --no-default-browser-check >/dev/null 2>&1
-  # the browser holds SingletonLock while it runs, so it is still there if it only handed over
-  if [ ! -L "$WINDOW_DIR/SingletonLock" ]; then
-    curl -s -o /dev/null --max-time 3 -X POST "$URL/api/v1/shutdown" || true
-  fi
+    --no-first-run --no-default-browser-check >/dev/null 2>&1 &
+  # The browser holds SingletonLock while any window of this profile is open, so the lock, not the
+  # process started above, says when they are all closed (a second click only hands its window to
+  # the browser already open). If the lock never shows up, the server is left running.
+  for _ in $(seq 1 120); do
+    [ -L "$WINDOW_DIR/SingletonLock" ] && break
+    sleep 0.25
+  done
+  [ -L "$WINDOW_DIR/SingletonLock" ] || return 0
+  while [ -L "$WINDOW_DIR/SingletonLock" ]; do sleep 1; done
+  curl -s -o /dev/null --max-time 3 -X POST "$URL/api/v1/shutdown" || true
 }
 
 # an ordinary tab, as before; "localhost" here, so the language you picked in that browser stays

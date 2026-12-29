@@ -105,19 +105,25 @@ if ($appBrowser) {
     if (-not (Test-Path $state)) {
         Set-Content -Path $state -Value '{"background_mode":{"enabled":false}}' -Encoding ASCII
     }
-    # a window without tabs or address bar, with its own profile. The browser ends once every
-    # window of this profile is closed, or at once if a window was already open and it only
-    # handed this one over; closing the window then stops InkLite too.
-    $browser = Start-Process -FilePath $appBrowser -PassThru -ArgumentList "--app=$Url",
+    # a window without tabs or address bar, with its own profile
+    Start-Process -FilePath $appBrowser -ArgumentList "--app=$Url",
         "`"--user-data-dir=$WindowDir`"", '--no-first-run', '--no-default-browser-check'
-    $browser.WaitForExit()
-    # while the browser runs it keeps "lockfile" in the profile open, so a handover leaves it locked
+    # Closing the last window stops InkLite too. The browser keeps "lockfile" in the profile open
+    # while any of its windows is open, so the lock, not the process started above, says when they
+    # are all closed: Edge can end that process at once and go on in one of its own.
     $lock = Join-Path $WindowDir 'lockfile'
-    $inUse = $false
-    if (Test-Path $lock) {
-        try { [IO.File]::Open($lock, 'Open', 'ReadWrite', 'None').Close() } catch { $inUse = $true }
+    function ProfileInUse {
+        if (-not (Test-Path $lock)) { return $false }
+        try { [IO.File]::Open($lock, 'Open', 'ReadWrite', 'None').Close(); return $false } catch { return $true }
     }
-    if (-not $inUse) {
+    $seen = $false
+    for ($i = 0; $i -lt 120; $i++) {
+        if (ProfileInUse) { $seen = $true; break }
+        Start-Sleep -Milliseconds 250
+    }
+    # if the lock never shows up, the server is left running rather than stopped too early
+    if ($seen) {
+        while (ProfileInUse) { Start-Sleep -Seconds 1 }
         try {
             Invoke-WebRequest "$Url/api/v1/shutdown" -Method Post -UseBasicParsing -TimeoutSec 3 | Out-Null
         } catch {
