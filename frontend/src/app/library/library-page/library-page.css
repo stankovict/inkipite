@@ -59,16 +59,20 @@
   width: 100%;
   /* with many books the list scrolls instead of pushing the menu off the screen */
   max-height: min(36vh, 300px);
+  /* a short list keeps its size; a longer one gives way in a short window, but keeps 3 rows */
+  flex-shrink: 0;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(201, 146, 90, 0.5) transparent;
 }
 
+.books:has(> li:nth-child(4)) { flex-shrink: 1; min-height: 8.5rem; }
+
 .books.long {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 82%, transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 82%, transparent);
-  padding-top: 1.4rem;
-  padding-bottom: 3.5rem;
+  padding-top: 0.6rem;
+  padding-bottom: 1.6rem;
 }
 
 .menu .book-name {
@@ -129,6 +133,15 @@
 @keyframes desk-fade {
   0%, 70% { opacity: 1; }
   100% { opacity: 0; }
+}
+
+/* a short window (the app window, a laptop): the same menu, packed closer */
+@media (max-height: 860px) {
+  .menu { padding: 0.6rem 0; gap: 0.25rem; }
+  .brand { font-size: 3.6rem; }
+  .tagline { margin-bottom: 0.5rem; }
+  .sep { margin: 0.2rem 0 0; font-size: 14px; }
+  app-lang-switch { margin-top: 0.5rem; }
 }
 
 @media (max-width: 860px) {
