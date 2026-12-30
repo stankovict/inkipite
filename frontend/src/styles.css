@@ -57,6 +57,8 @@
   --brass-corner: url('/brass/corner.svg');
   --brass-boss: url('/brass/boss.svg');
   --brass-catch: url('/brass/catch.svg');
+  /* a loose slip of parchment: uneven edges, a little darker toward them */
+  --slip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300' preserveAspectRatio='none'%3E%3Cfilter id='e' x='-3%25' y='-6%25' width='106%25' height='112%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.03' numOctaves='3' seed='12'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='5'/%3E%3C/filter%3E%3CradialGradient id='g' cx='45%25' cy='40%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23f5e9cb'/%3E%3Cstop offset='.7' stop-color='%23e6d3a8'/%3E%3Cstop offset='1' stop-color='%23cfb47e'/%3E%3C/radialGradient%3E%3Cpath filter='url(%23e)' d='M8 10 C150 4 450 12 592 7 L594 290 C450 296 150 288 6 294 Z' fill='url(%23g)'/%3E%3C/svg%3E");
   /* paper rubbed a shade darker, with soft uneven edges, where you write */
   --paper-rub: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cfilter id='e' x='-5%25' y='-10%25' width='110%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03 0.08' numOctaves='3' seed='6'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='7'/%3E%3CfeGaussianBlur stdDeviation='1.2'/%3E%3C/filter%3E%3Cpath filter='url(%23e)' d='M5 5 H395 V95 H5 Z' fill='%23704a20' fill-opacity='.09'/%3E%3C/svg%3E");
   /* the same line in red, for the field you are writing in */

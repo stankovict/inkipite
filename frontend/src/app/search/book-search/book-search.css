@@ -31,7 +31,8 @@ kbd { font-family: var(--font-text); font-size: 12px; opacity: 0.6; }
   justify-content: center;
   align-items: flex-start;
   padding-top: 12vh;
-  background: radial-gradient(ellipse at center, rgba(40, 26, 14, 0.55), rgba(15, 9, 5, 0.75));
+  /* the book stays in view, only a little dimmed */
+  background: rgba(60, 38, 18, 0.28);
 }
 
 .panel {
@@ -39,11 +40,11 @@ kbd { font-family: var(--font-text); font-size: 12px; opacity: 0.6; }
   max-height: 72vh;
   display: flex;
   flex-direction: column;
-  padding: 1.2rem 1.4rem 0.8rem;
-  border-radius: 14px;
-  background:
-    radial-gradient(ellipse at 30% 20%, #f6ebcf, #ead9b4 60%, #dcc496);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(110, 70, 25, 0.25);
+  /* a loose slip of old parchment laid on the book, not a window from another program */
+  padding: 1.6rem 2rem 1rem;
+  transform: rotate(-0.4deg);
+  background: var(--slip) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 10px 18px rgba(40, 24, 10, 0.4)) drop-shadow(0 2px 3px rgba(40, 24, 10, 0.3));
 }
 
 .query {
@@ -61,27 +62,25 @@ kbd { font-family: var(--font-text); font-size: 12px; opacity: 0.6; }
   width: 100%;
   text-align: left;
   padding: 0.55rem 0.8rem;
-  border-radius: 10px;
   font-family: var(--font-text);
   letter-spacing: 0;
   color: var(--ink);
   background-image: none;
 }
 
-.results button.active { background: rgba(168, 54, 28, 0.1); }
+.results button.active { background: var(--ink-wash) center / 100% 100% no-repeat; }
 
 .head { display: flex; align-items: baseline; gap: 0.6rem; }
-.name { font-family: var(--font-caps); font-weight: 700; font-size: 18px; color: var(--lapis); }
+.name { font-family: var(--font-caps); font-size: 18px; color: var(--lapis); }
 .type { font-family: var(--font-caps); font-size: 13px; letter-spacing: 0.06em; color: var(--faded); }
 
 .snippet { font-size: 16px; color: var(--ink-soft); line-height: 1.45; }
 
+/* the word that was found, marked in red ink as a reader would */
 mark {
-  background: rgba(184, 145, 58, 0.35);
-  color: var(--ink);
-  border-radius: 2px;
-  /* highlight slightly wider than the letters without pushing them apart */
-  box-shadow: 0 0 0 2px rgba(184, 145, 58, 0.35);
+  background: none;
+  color: var(--vermilion);
+  border-bottom: 1px solid rgba(168, 54, 28, 0.5);
 }
 
 .nothing { margin: 1rem 0.2rem 0.4rem; font-style: italic; color: var(--faded); }

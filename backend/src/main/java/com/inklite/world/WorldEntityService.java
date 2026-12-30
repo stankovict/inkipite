@@ -9,8 +9,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.text.Collator;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -21,6 +24,20 @@ public class WorldEntityService {
 
     /** the same limit as CaptionRequest and the caption column */
     private static final int MAX_CAPTION = 300;
+
+    /**
+     * Names in the order of the Serbian alphabet, small and capital letters alike: the database
+     * puts every capital before every small letter ("Bata" before "aaaa") and č after z.
+     * Collator.compare is synchronized, so one shared instance is safe.
+     */
+    private static final Comparator<String> NAME_ORDER = nameOrder();
+
+    static Comparator<String> nameOrder() {
+        Collator collator = Collator.getInstance(Locale.forLanguageTag("sr-Latn"));
+        // SECONDARY: letters with and without marks differ (c, č, ć), capital and small do not
+        collator.setStrength(Collator.SECONDARY);
+        return collator::compare;
+    }
 
     private final WorldEntityRepository repository;
     private final EntityImageRepository imageRepository;
@@ -44,7 +61,10 @@ public class WorldEntityService {
         List<WorldEntity> entities = (types == null || types.isEmpty())
                 ? repository.findByProjectIdOrderByNameAsc(projectId)
                 : repository.findByProjectIdAndTypeInOrderByNameAsc(projectId, types);
-        return entities.stream().map(WorldEntitySummary::from).toList();
+        return entities.stream()
+                .sorted(Comparator.comparing(WorldEntity::getName, NAME_ORDER))
+                .map(WorldEntitySummary::from)
+                .toList();
     }
 
     public Map<EntityType, Long> countByType(UUID projectId) {
@@ -74,6 +94,7 @@ public class WorldEntityService {
                 .stream()
                 .collect(Collectors.groupingBy(EntityImage::getEntityId));
         return entities.stream()
+                .sorted(Comparator.comparing(WorldEntity::getName, NAME_ORDER))
                 .map(entity -> WorldEntityResponse.from(entity, imagesByEntity.getOrDefault(entity.getId(), List.of())))
                 .toList();
     }
