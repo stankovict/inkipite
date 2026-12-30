@@ -3,39 +3,64 @@
 .cover-image { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .leather {
+  position: relative;
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background:
-    radial-gradient(ellipse 75% 65% at 50% 42%, rgba(160, 95, 55, 0.35), transparent 70%),
-    radial-gradient(ellipse 110% 100% at 50% 50%, transparent 55%, rgba(20, 8, 2, 0.7) 100%),
-    var(--leather-grain-soft),
-    var(--leather-mottle) center / cover,
-    #5a2e19;
+    var(--leather-relief),
+    var(--leather-dark),
+    radial-gradient(ellipse 110% 100% at 50% 50%, transparent 60%, rgba(20, 8, 2, 0.55) 100%),
+    var(--leather-grain),
+    linear-gradient(90deg, #2e140b 0, #4a2213 6%, #55281a 50%, #47200f 100%);
 }
 
+/* lines pressed into the leather without gold */
+.frame { position: absolute; border: 2pt solid rgba(18, 7, 3, 0.55); box-shadow: 0 1pt 0 rgba(255, 205, 160, 0.1); filter: url(#ink); }
+.frame.outer { inset: 9mm; }
+.frame.inner { inset: 20mm; border-width: 1.4pt; }
+
+.lattice {
+  position: absolute;
+  inset: 25mm;
+  opacity: 0.8;
+  filter: url(#ink);
+  background:
+    repeating-linear-gradient(45deg, transparent 0 16mm, rgba(18, 7, 3, 0.5) 16mm 16.5mm, rgba(255, 200, 150, 0.07) 16.5mm 16.9mm),
+    repeating-linear-gradient(-45deg, transparent 0 16mm, rgba(18, 7, 3, 0.5) 16mm 16.5mm, rgba(255, 200, 150, 0.07) 16.5mm 16.9mm);
+}
+
+/* old brass, the shapes from styles.css (--brass-*) */
+.corner, .boss { position: absolute; background: center / 100% 100% no-repeat; filter: drop-shadow(0 1pt 1.5pt rgba(0, 0, 0, 0.6)); }
+.corner { width: 30mm; height: 30mm; background-image: var(--brass-corner); }
+.corner.tl { top: 3mm; left: 3mm; }
+.corner.tr { top: 3mm; right: 3mm; transform: scaleX(-1); }
+.corner.bl { bottom: 3mm; left: 3mm; transform: scaleY(-1); }
+.corner.br { bottom: 3mm; right: 3mm; transform: scale(-1, -1); }
+.boss { left: 50%; top: 64%; width: 26mm; height: 26mm; margin: -13mm 0 0 -13mm; background-image: var(--brass-boss); }
+
+/* the title pressed into the leather, old gold left only in the grooves (as on the desk) */
 .label {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  width: 78%;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6pt;
-  padding: 14mm 16mm;
-  border-radius: 44% 56% 48% 52% / 50% 46% 54% 50%;
-  background: radial-gradient(ellipse at 50% 50%, rgba(25, 10, 3, 0.45), transparent 72%);
   text-align: center;
 }
 
-.small { font-family: var(--font-caps); font-size: 10pt; letter-spacing: 0.3em; color: #c9a35a; }
+.small { font-family: var(--font-caps); font-size: 10pt; letter-spacing: 0.3em; color: #8a6a35; text-shadow: 0 1pt 0 rgba(255, 195, 145, 0.3), 0 -0.6pt 0 rgba(0, 0, 0, 0.8); }
 
 .name {
-  max-width: 140mm;
   font-family: var(--font-blackletter);
-  font-size: 46pt;
+  font-size: 50pt;
   line-height: 1.05;
-  color: #d8b46a;
-  text-shadow: 0 1px 0 rgba(255, 230, 170, 0.35), 0 -1px 1px rgba(0, 0, 0, 0.7);
+  color: #8a6a35;
+  text-shadow: 0 1.5pt 0 rgba(255, 195, 145, 0.35), 0 -1pt 0 rgba(0, 0, 0, 0.8);
+  filter: url(#ink);
 }
 
 .map-page { height: 100%; padding: 22mm 20mm 24mm; display: flex; flex-direction: column; align-items: center; }
