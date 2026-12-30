@@ -24,7 +24,7 @@
   color: var(--vermilion);
   background-image: none;
   white-space: pre-line;
-  cursor: text;
+  cursor: var(--cur-text);
 }
 
 /* manicule: drawn in red ink, only an ornament */

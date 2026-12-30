@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- for links and buttons: a small manicule pointing up, the hand from the margin notes, without its red cuff, which reads as a stain at this size -->
+  <path d="M11.2 2.4 C12.6 2 13.8 2.8 13.9 4.3 L14.2 12.4 C15 11.4 16.6 11.4 17.2 12.6 C18.1 11.7 19.7 11.9 20.2 13.2 C21.2 12.5 22.8 12.9 23.1 14.3 L23.6 20.5 C23.8 24.6 21.4 28.6 16.9 29.2 C13 29.7 10.3 27.6 8.9 24.6 L6.1 18.6 C5.4 17.2 6.2 15.9 7.5 15.9 C8.4 15.9 9.1 16.5 9.6 17.4 L10.6 19.1 L9.9 4.6 C9.8 3.5 10.3 2.7 11.2 2.4 Z"
+        fill="#f4e7c8" stroke="#3b2414" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M14.2 12.4 L14.5 17 M17.2 12.6 L17.4 17.4 M20.2 13.2 L20.3 17.6" stroke="#3b2414" stroke-width="0.9" stroke-linecap="round" fill="none"/>
+</svg>

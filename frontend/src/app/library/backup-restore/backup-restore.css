@@ -8,7 +8,7 @@ button { outline: none; background: none; font-family: var(--font-menu); text-sh
 .quiet:not(:hover, :focus-visible) { color: #e8cdb8; }
 .row { display: flex; gap: 0.2rem; }
 .small .link { font-size: 17px; }
-.link:disabled { opacity: 0.6; cursor: default; }
+.link:disabled { opacity: 0.6; cursor: var(--cur-pen); }
 
 /* ‹ one copy ›, the same drawn arrows as the book picker */
 .switcher { display: flex; align-items: center; gap: 0.4rem; }

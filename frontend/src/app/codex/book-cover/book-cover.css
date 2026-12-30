@@ -4,7 +4,7 @@
   position: relative;
   width: min(380px, 72vw);
   aspect-ratio: 5 / 7;
-  cursor: pointer;
+  cursor: var(--cur-hand);
   outline: none;
   transform-origin: 0 50%;
 }

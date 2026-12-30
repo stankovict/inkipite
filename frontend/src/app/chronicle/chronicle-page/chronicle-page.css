@@ -22,7 +22,7 @@
 .event {
   display: grid;
   grid-template-columns: 64px 22px 1fr;
-  cursor: pointer;
+  cursor: var(--cur-hand);
   border-radius: 12px;
   transition: background-color 0.15s ease;
 }

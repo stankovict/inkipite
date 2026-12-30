@@ -9,6 +9,11 @@
 @import '@fontsource/fondamento/400.css';
 
 :root {
+  /* the app's own cursors: a quill to point, the margin hand on what can be clicked, a thin ink I to type;
+     each falls back to the system cursor if the picture does not load */
+  --cur-pen: url('/cursors/pero.svg') 2 2, default;
+  --cur-hand: url('/cursors/ruka.svg') 11 2, pointer;
+  --cur-text: url('/cursors/tekst.svg') 16 16, text;
   --vellum: #ead9b4;
   --ink: #2a1c12;
   --ink-soft: #5b4532;
@@ -72,7 +77,9 @@
 
 * { box-sizing: border-box; }
 
-html { background: var(--vellum); }
+html { background: var(--vellum); cursor: var(--cur-pen); }
+:is(a[href], button, select, summary, label:has(> input[type='checkbox']), input[type='checkbox'], [role='button'], [role='option']) { cursor: var(--cur-hand); }
+:is(input:not([type='checkbox']):not([type='file']), textarea, [contenteditable='true']) { cursor: var(--cur-text); }
 
 body {
   margin: 0;
@@ -110,7 +117,7 @@ button {
   background: none;
   border: none;
   padding: 0.2rem 0.1rem;
-  cursor: pointer;
+  cursor: var(--cur-hand);
   background-image: linear-gradient(rgba(168, 54, 28, 0.35), rgba(168, 54, 28, 0.35));
   background-size: 100% 1px;
   background-repeat: no-repeat;
@@ -129,7 +136,7 @@ button.seal {
 
 button.seal:hover { filter: brightness(1.08); color: #fff6e6; }
 
-button:disabled { opacity: 0.5; cursor: default; }
+button:disabled { opacity: 0.5; cursor: var(--cur-pen); }
 
 input, textarea {
   font-family: var(--font-text);
@@ -274,7 +281,7 @@ select {
 }
 
 a.toc-row:hover { color: var(--vermilion); }
-.toc-row.muted { color: var(--faded); cursor: default; }
+.toc-row.muted { color: var(--faded); cursor: var(--cur-pen); }
 .toc-row .pil { color: var(--vermilion); font-size: 14px; width: 14px; }
 .toc-row .dots { flex: 1; border-bottom: 2px dotted rgba(138, 115, 87, 0.6); transform: translateY(-5px); }
 .toc-row .num { font-family: var(--font-caps); color: var(--ink-soft); font-size: 16px; }

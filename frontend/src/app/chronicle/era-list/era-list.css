@@ -14,7 +14,7 @@
   letter-spacing: 0;
   color: var(--ink);
   background-image: none;
-  cursor: text;
+  cursor: var(--cur-text);
 }
 
 .rename { flex: 1; font-size: 17px; padding: 0.15rem 0.45rem; }
@@ -29,7 +29,7 @@
 .add input:not([type='checkbox']) { flex: 1; min-width: 160px; font-size: 16px; }
 .add button { font-size: 13px; }
 
-.check { display: flex; align-items: center; gap: 0.35rem; font-size: 14px; font-style: italic; color: var(--ink-soft); cursor: pointer; }
+.check { display: flex; align-items: center; gap: 0.35rem; font-size: 14px; font-style: italic; color: var(--ink-soft); cursor: var(--cur-hand); }
 .check input { width: auto; accent-color: var(--vermilion); box-shadow: none; }
 
 .error { font-size: 14px; font-style: italic; color: var(--vermilion); }

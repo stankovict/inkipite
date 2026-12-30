@@ -18,7 +18,7 @@ li {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.3rem 0.6rem;
-  cursor: pointer;
+  cursor: var(--cur-hand);
 }
 
 li.active { background: var(--ink-wash) center / 100% 100% no-repeat; }
@@ -33,5 +33,5 @@ li.active { background: var(--ink-wash) center / 100% 100% no-repeat; }
   font-size: 12px;
   font-style: italic;
   color: var(--faded);
-  cursor: default;
+  cursor: var(--cur-pen);
 }

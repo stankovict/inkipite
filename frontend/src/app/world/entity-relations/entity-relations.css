@@ -50,7 +50,7 @@
   opacity: 0.75;
 }
 
-.add-form .check { flex-direction: row; align-items: flex-start; gap: 0.6rem; cursor: pointer; }
+.add-form .check { flex-direction: row; align-items: flex-start; gap: 0.6rem; cursor: var(--cur-hand); }
 .check input { width: auto; margin-top: 0.35rem; accent-color: var(--vermilion); box-shadow: none; }
 .check span { font-size: 16px; color: var(--ink); }
 .check em { display: block; font-size: 14px; color: var(--faded); }
