@@ -1,5 +1,7 @@
 # InkLite
 
+[![Testovi](https://github.com/stankovict/inklite/actions/workflows/testovi.yml/badge.svg)](https://github.com/stankovict/inklite/actions/workflows/testovi.yml)
+
 **A private, offline worldbuilding codex styled like an illuminated manuscript.**
 
 InkLite keeps the worlds you write about (characters, places, peoples, lore, maps and history) in books that live on your own computer. There are no accounts, no cloud and no telemetry. It runs as a small local server and opens in a window of its own.
