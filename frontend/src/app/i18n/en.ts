@@ -328,4 +328,7 @@ export const EN: Record<string, string> = {
   "nije obavezno; [[Ime]] pravi vezu ka unosu": "optional; [[Name]] links to an entry",
   "Ovde se završava knjiga": "Here ends the book",
   "zapisano u InkLite-u": "written out in InkLite",
+  "približi": "zoom in",
+  "udalji": "zoom out",
+  "točkić približava, prevlačenjem pomeraš": "the wheel zooms, drag to move",
 };

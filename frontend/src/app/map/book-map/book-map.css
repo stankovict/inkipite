@@ -19,6 +19,7 @@
   user-select: none;
 }
 
+.sheet:not(.editing) .drawing { cursor: zoom-in; }
 .sheet.editing { cursor: crosshair; }
 
 .pin {

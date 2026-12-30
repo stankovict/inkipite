@@ -7,12 +7,13 @@ import { WorldEntityService } from '../../world/world-entity.service';
 import { WorldEntitySummary } from '../../world/world-entity.model';
 import { MapService, Marker } from '../map.service';
 import { PlacePicker } from '../place-picker/place-picker';
+import { MapViewer } from '../map-viewer/map-viewer';
 import { I18n, TPipe } from '../../i18n/i18n';
 
 /** The book's own map on the first page, with marks that lead to entries. */
 @Component({
   selector: 'app-book-map',
-  imports: [TPipe, RouterLink, PlacePicker],
+  imports: [TPipe, RouterLink, PlacePicker, MapViewer],
   templateUrl: './book-map.html',
   styleUrl: './book-map.css',
 })
@@ -32,6 +33,8 @@ export class BookMap {
   readonly entries = signal<WorldEntitySummary[]>([]);
   /** marking mode: click to add, drag to move, × to remove */
   readonly editing = signal(false);
+  /** the map opened large over the book */
+  readonly viewing = signal(false);
   readonly pending = signal<{ x: number; y: number } | null>(null);
   readonly confirmRemove = signal(false);
   readonly busy = signal(false);
@@ -71,7 +74,11 @@ export class BookMap {
   }
 
   onSheetClick(event: MouseEvent): void {
-    if (!this.editing() || (event.target as HTMLElement).closest('.pin, app-place-picker')) {
+    if ((event.target as HTMLElement).closest('.pin, app-place-picker')) {
+      return;
+    }
+    if (!this.editing()) {
+      this.viewing.set(true);
       return;
     }
     const point = this.fractionAt(event.clientX, event.clientY);

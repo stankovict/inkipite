@@ -26,6 +26,10 @@
     }
   </div>
 
+  @if (viewing()) {
+    <app-map-viewer [url]="url" [markers]="markers()" (closed)="viewing.set(false)" />
+  }
+
   <div class="tools">
     @if (editing()) {
       <span class="hint">{{ 'klikni na mapu da dodaš oznaku, prevuci je da je pomeriš' | t }}</span>
