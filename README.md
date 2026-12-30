@@ -11,7 +11,9 @@ InkLite keeps the worlds you write about (characters, places, peoples, lore, map
 ## Features
 
 - **Several books, one world each.** Each book has a leather cover, or your own cover image, and opens with a short animation, like a real book.
-- **Entries in chapters:** characters, peoples and species, places, orders and kingdoms, lore and objects. Each entry has a subtitle, free-form facts and a long text that opens with an illuminated initial.
+- **Entries in chapters:** characters, peoples and species, places, orders and kingdoms, lore and objects. Each entry has a subtitle, free-form facts and a long text that opens with an illuminated initial. An entry can change its kind later and moves to the matching chapter.
+- **Finding your way in a chapter:** filter by name, sort by name or by last change (remembered per chapter), and in mixed chapters show one kind only.
+- **Links in the text.** Write `[[Kael]]` or `[[Kael|the card thief]]` in a text and it becomes a link to that entry. A name two entries share is told apart by its kind, `[[Frostvale (place)]]`, and a name with no entry yet is marked, so it is easy to spot.
 - **Portraits** for characters and **image galleries** with captions for every entry.
 - **Relationships** between entries, with a separate wording for each direction (parent / child), or shown in one direction only.
 - **World map.** Upload a map you drew. It blends into the page, and you can pin markers on it that link to places.
@@ -19,12 +21,14 @@ InkLite keeps the worlds you write about (characters, places, peoples, lore, map
 - **Margin notes** on every entry and on the book's first page.
 - **Search** across a whole book (Ctrl+K). It covers names, texts, facts and events and ignores diacritics (`djordje` finds "Đorđe").
 - **PDF export.** The whole book is laid out on A4 pages, with cover, contents, map, entries and chronicle.
-- **Backups.** One zip with the database and all images, made on demand or automatically once a day.
+- **Backups.** One zip with the database and all images, made on demand or automatically once a day, and **restored from the main menu**: pick a saved copy or load one from disk. The current state is copied first, so a restore can be undone.
+- **Export and import of one book.** A single file with everything in the book, to share a world or move it to another library. An import always becomes a new book.
 
 | | |
 |---|---|
 | ![Library with the closed book](docs/screenshots/library.jpg) | ![A character's page](docs/screenshots/entry.jpg) |
-| ![The chronicle](docs/screenshots/chronicle.jpg) | ![PDF export preview](docs/screenshots/pdf.jpg) |
+| ![A chapter with its filter and order](docs/screenshots/chapter.jpg) | ![The chronicle](docs/screenshots/chronicle.jpg) |
+| ![PDF export preview](docs/screenshots/pdf.jpg) | |
 
 ## Getting started
 
