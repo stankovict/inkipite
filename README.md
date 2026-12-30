@@ -14,17 +14,19 @@ Inkipite keeps the worlds you write about (characters, places, peoples, lore, ma
 
 ## Features
 
-- **Several books, one world each.** Each book has a leather cover, or your own cover image, and opens with a short animation, like a real book.
+- **Several books, one world each.** Each book has a leather cover, or your own cover image, and opens with a short animation, like a real book. The library opens on the book you were last in.
 - **Entries in chapters:** characters, peoples and species, places, orders and kingdoms, lore and objects. Each entry has a subtitle, free-form facts and a long text that opens with an illuminated initial. An entry can change its kind later and moves to the matching chapter.
 - **Finding your way in a chapter:** filter by name, sort by name or by last change (remembered per chapter), and in mixed chapters show one kind only.
 - **Links in the text.** Write `[[Kael]]` or `[[Kael|the card thief]]` in a text and it becomes a link to that entry. After `[[` the names of the book's entries are suggested as you type, so a link is never misspelt. A name two entries share is told apart by its kind, `[[Frostvale (place)]]`, and a name with no entry yet is marked, so it is easy to spot. Links work in entries, in the book's introduction and in the chronicle's events.
 - **Portraits** for characters and **image galleries** with captions for every entry.
 - **Relationships** between entries, with a separate wording for each direction (parent / child), or shown in one direction only.
+- **Web of characters.** The characters and their ties drawn on a loose sheet, opened from the top of any page in a book: around one character, or the whole book. Click a character to bring it to the middle, double-click to open its page, and drag characters where you want them; the places are remembered.
 - **World map.** Upload a map you drew. It blends into the page, and you can pin markers on it that link to places. Click it to open it large and clear, and zoom in with the wheel.
-- **Chronicle.** A timeline of eras and events, including eras that count backwards, with links to everyone and everything involved.
+- **Chronicle.** A list of eras and events, including eras that count backwards, with links to everyone and everything involved.
+- **Timeline.** The chronicle as one strip: the eras as soft bands, the events as small red medallions in order. Open it from the chronicle; click an event to find it there.
 - **Margin notes** on every entry and on the book's first page.
 - **A book all the way through.** Questions, open lists and hover notes appear on the app's own parchment, not in the browser's grey boxes, and the pointer is a quill, with the margin hand on what can be clicked.
-- **Search** across a whole book (Ctrl+K). It covers names, texts, facts and events and ignores diacritics (`djordje` finds "Đorđe").
+- **Search** across a whole book (the magnifier at the top, or Ctrl+K). It covers names, texts, facts and events and ignores diacritics (`djordje` finds "Đorđe").
 - **PDF export.** The whole book is laid out on A4 pages, with cover, contents, map, entries and chronicle, and ends with a colophon, like a manuscript.
 - **Backups.** One zip with the database and all images, made on demand or automatically once a day, and **restored from the main menu**: pick a saved copy or load one from disk. The current state is copied first, so a restore can be undone.
 - **Export and import of one book.** A single file with everything in the book, to share a world or move it to another library. An import always becomes a new book.
@@ -34,6 +36,7 @@ Inkipite keeps the worlds you write about (characters, places, peoples, lore, ma
 | ![Library with the closed book](docs/screenshots/library.jpg) | ![A character's page](docs/screenshots/entry.jpg) |
 | ![A chapter with its filter and order](docs/screenshots/chapter.jpg) | ![The chronicle](docs/screenshots/chronicle.jpg) |
 | ![The open book: introduction, contents and the world map](docs/screenshots/book.jpg) | ![PDF export preview](docs/screenshots/pdf.jpg) |
+| ![The web of characters in the whole book](docs/screenshots/web.jpg) | ![The timeline of the chronicle](docs/screenshots/timeline.jpg) |
 
 ## Getting started
 
@@ -115,13 +118,13 @@ The server listens only on `127.0.0.1:8765`. Other devices on your network canno
 
 ### PDF export
 
-On a book's first page choose **izvoz u PDF** (export to PDF), then **sačuvaj kao PDF** (save as PDF) and pick *Save to PDF* (*Save as PDF* in Chrome and Edge) in the print dialog. If the page colour is missing or the pages have white edges, open the print dialog's extra settings, set margins to *None* and enable *Print backgrounds* (*Background graphics* in Chrome and Edge).
+Inside a book, click the page icon at the top (**izvoz u PDF**, export to PDF), then **sačuvaj kao PDF** (save as PDF) and pick *Save to PDF* (*Save as PDF* in Chrome and Edge) in the print dialog. If the page colour is missing or the pages have white edges, open the print dialog's extra settings, set margins to *None* and enable *Print backgrounds* (*Background graphics* in Chrome and Edge).
 
 ### Backups and restoring
 
-A backup is made from the main menu, and automatically at start-up when the last one is older than a day. Each backup is a zip containing `database.zip`, `database.sql` and a `media/` folder. `database.zip` is the quickest way back. `database.sql` holds the same data as plain SQL, for the case where a newer version of Inkipite can no longer open an older database file (see below).
+A backup is made from **kopije** (copies) at the bottom of the main menu, and automatically at start-up when the last one is older than a day. Each backup is a zip containing `database.zip`, `database.sql` and a `media/` folder. `database.zip` is the quickest way back. `database.sql` holds the same data as plain SQL, for the case where a newer version of Inkipite can no longer open an older database file (see below).
 
-To restore, choose **Vrati iz kopije** (restore from a copy) in the main menu and pick a saved copy, or load one from disk. Inkipite first makes a copy of the current state, so the restore itself can be undone. It reads `database.sql`, so a copy made by an older version works too.
+To restore, open **kopije** (copies) at the bottom of the main menu, choose **Vrati iz kopije** (restore from a copy) and pick a saved copy, or load one from disk. Inkipite first makes a copy of the current state, so the restore itself can be undone. It reads `database.sql`, so a copy made by an older version works too.
 
 The manual steps below are only for the case where Inkipite itself no longer starts. To restore by hand on Linux (with the rpm or deb installer, stop Inkipite with `/opt/inkipite/bin/Inkipite --stop` instead, and its jar is `/opt/inkipite/lib/app/inkipite.jar`):
 
@@ -194,6 +197,19 @@ The installed app and the development server use the same port, so stop one befo
 - **Database changes** go into new Flyway migrations in `backend/src/main/resources/db/migration/` (the next one is `V9__…`). Existing migrations are never edited. Hibernate only validates the schema.
 - **Production build:** `install.sh` / `install.ps1` copy the Angular build into `backend/src/main/resources/static` (ignored by Git) and package everything into one executable jar.
 - **API:** REST under `/api/v1`. Errors are returned as RFC 9457 problem details.
+
+## Pictures in the screenshots
+
+The sample book in the screenshots and the animation, *Slana obala*, uses these pictures from Wikimedia Commons:
+
+- Map: [Voccalis](https://commons.wikimedia.org/wiki/File:Voccalis.png), ElementiaC, CC BY-SA 4.0
+- Ilka Vranić: [Portrait of a young woman](https://commons.wikimedia.org/wiki/File:Portrait_of_a_young_woman_-_Titian.jpg), Titian, CC BY-SA 4.0
+- Bogdan Crni: [A man. Oil painting](https://commons.wikimedia.org/wiki/File:A_man._Oil_painting._Wellcome_V0017900.jpg), Wellcome Collection, CC BY 4.0
+- Mara od Kiše: [Old Woman with a Candle](https://commons.wikimedia.org/wiki/File:Matthias_Stom_-_Old_Woman_with_a_Candle.jpg), Matthias Stom, public domain
+- Teodor Sivi: [Study Head of an Old Man](https://commons.wikimedia.org/wiki/File:Study_Head_of_an_Old_Man_MET_DP143183.jpg), style of Rembrandt, The Metropolitan Museum of Art, CC0
+- Solnik: [View of a Seaside Town, Rottingdean](https://commons.wikimedia.org/wiki/File:British_(English)_School_-_View_of_a_Seaside_Town,_Rottingdean,_East_Sussex_-_FAPM090002_-_Brighton_Museum_%5E_Art_Gallery.jpg), British School, Brighton Museum & Art Gallery, public domain
+
+The pictures were cropped. The screenshots and the animation that show the map or Ilka's portrait are shared under CC BY-SA 4.0, as those pictures are; the license of Inkipite itself (below) covers the code.
 
 ## License
 
