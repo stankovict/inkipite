@@ -13,12 +13,14 @@ import { EntityEvents } from '../../chronicle/entity-events/entity-events';
 import { paragraphsOf } from '../../shared/paragraphs';
 import { plainText } from '../../shared/links';
 import { LinkedText } from '../../shared/linked-text';
+import { InkLinks } from '../../shared/link-suggest/link-suggest';
 import { BookNav } from '../../shared/book-bar/book-nav';
 import { EntryIndex } from '../../shared/entry-index';
 import { WorldStore } from '../world-store';
 import { WorldEntityService } from '../world-entity.service';
 import { Attribute, EntityType, SECTIONS, TYPES, WorldEntity, sectionOf } from '../world-entity.model';
 import { I18n, TPipe } from '../../i18n/i18n';
+import { Ask } from '../../shared/ask/ask';
 import { HasUnsavedChanges } from '../../shared/unsaved-changes';
 
 type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<string> }>;
@@ -26,7 +28,7 @@ type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<
 /** One entry of the book, laid out like a page about a character in a manuscript. */
 @Component({
   selector: 'app-entity-page',
-  imports: [LinkedText, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, BookSearch, MarginNotes, EntityEvents],
+  imports: [LinkedText, InkLinks, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, BookSearch, MarginNotes, EntityEvents],
   templateUrl: './entity-page.html',
   styleUrl: './entity-page.css',
   host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
@@ -34,6 +36,7 @@ type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<
 export class EntityPage implements HasUnsavedChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly i18n = inject(I18n);
+  private readonly ask = inject(Ask);
   private readonly router = inject(Router);
   private readonly entityService = inject(WorldEntityService);
   private readonly fb = inject(FormBuilder);
@@ -196,8 +199,8 @@ export class EntityPage implements HasUnsavedChanges {
     }
   }
 
-  cancel(): void {
-    if (this.hasUnsavedChanges() && !confirm(this.i18n.t('Odbaciti izmene koje nisu sačuvane?'))) {
+  async cancel(): Promise<void> {
+    if (this.hasUnsavedChanges() && !(await this.ask.ask({ text: this.i18n.t('Odbaciti izmene koje nisu sačuvane?'), yes: 'odbaci', careful: true }))) {
       return;
     }
     this.editing.set(false);
@@ -241,9 +244,9 @@ export class EntityPage implements HasUnsavedChanges {
       });
   }
 
-  remove(): void {
+  async remove(): Promise<void> {
     const entity = this.entity();
-    if (!entity || !confirm(this.i18n.t('Izbrisati „{name}” iz knjige?', { name: entity.name }))) {
+    if (!entity || !(await this.ask.ask({ text: this.i18n.t('Izbrisati „{name}” iz knjige?', { name: entity.name }), yes: 'izbriši', careful: true }))) {
       return;
     }
     this.entityService.delete(entity.id).subscribe({

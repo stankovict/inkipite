@@ -7,6 +7,7 @@ import { IlluminatedInitial } from '../../shared/illuminated-initial/illuminated
 import { paragraphsOf } from '../../shared/paragraphs';
 import { plainText } from '../../shared/links';
 import { LinkedText } from '../../shared/linked-text';
+import { InkLinks } from '../../shared/link-suggest/link-suggest';
 import { EntryIndex } from '../../shared/entry-index';
 import { WorldStore } from '../../world/world-store';
 import { WorldEntityService } from '../../world/world-entity.service';
@@ -17,12 +18,13 @@ import { MarginNotes } from '../../notes/margin-notes/margin-notes';
 import { BookMap } from '../../map/book-map/book-map';
 import { ChronicleService } from '../../chronicle/chronicle.service';
 import { I18n, TPipe } from '../../i18n/i18n';
+import { Ask } from '../../shared/ask/ask';
 import { HasUnsavedChanges } from '../../shared/unsaved-changes';
 
 /** The first spread of a book: title, introduction and contents on the left, map on the right. */
 @Component({
   selector: 'app-codex-page',
-  imports: [LinkedText, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, BookSearch, MarginNotes, BookMap],
+  imports: [LinkedText, InkLinks, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, BookSearch, MarginNotes, BookMap],
   templateUrl: './codex-page.html',
   styleUrl: './codex-page.css',
   host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
@@ -30,6 +32,7 @@ import { HasUnsavedChanges } from '../../shared/unsaved-changes';
 export class CodexPage implements HasUnsavedChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly i18n = inject(I18n);
+  private readonly ask = inject(Ask);
   private readonly projectService = inject(ProjectService);
   private readonly entityService = inject(WorldEntityService);
   private readonly relationService = inject(RelationService);
@@ -113,8 +116,8 @@ export class CodexPage implements HasUnsavedChanges {
     }
   }
 
-  cancel(): void {
-    if (this.hasUnsavedChanges() && !confirm(this.i18n.t('Odbaciti izmene koje nisu sačuvane?'))) {
+  async cancel(): Promise<void> {
+    if (this.hasUnsavedChanges() && !(await this.ask.ask({ text: this.i18n.t('Odbaciti izmene koje nisu sačuvane?'), yes: 'odbaci', careful: true }))) {
       return;
     }
     this.editing.set(false);

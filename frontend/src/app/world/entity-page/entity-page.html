@@ -95,7 +95,7 @@
         </div>
       } @else {
         <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
-          <textarea formControlName="content" rows="16"
+          <textarea formControlName="content" rows="16" [inkLinks]="entity()?.id"
                     [placeholder]="'Piši slobodno. Prazan red pravi novi pasus, a [[Ime]] vezu ka drugom unosu.' | t"></textarea>
           <div class="actions">
             <button type="submit" class="seal" [disabled]="saving()">{{ 'sačuvaj' | t }}</button>
