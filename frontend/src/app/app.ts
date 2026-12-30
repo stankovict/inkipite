@@ -3,10 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AskSlip } from './shared/ask/ask';
+import { Tips } from './shared/tips/tips';
 import { BookBar } from './shared/book-bar/book-bar';
 
 @Component({
-  imports: [RouterOutlet, BookBar, AskSlip],
+  imports: [RouterOutlet, BookBar, AskSlip, Tips],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

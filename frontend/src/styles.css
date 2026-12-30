@@ -384,3 +384,49 @@ html.in-book .spread { padding-top: 46px; }
 @media (max-width: 960px) {
   html.in-book .spread { padding-top: 58px; }
 }
+
+/*
+ * An open list (Šta je, the era, the kind of relation) drops down as a slip of parchment instead of
+ * the system's grey menu. Chromium draws it this way; a browser that cannot keeps its own list,
+ * which still works.
+ */
+html.in-book select { appearance: base-select; display: inline-flex; align-items: center; gap: 0.6rem; }
+html.in-book select::picker-icon {
+  content: '';
+  width: 10px;
+  height: 7px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 7'%3E%3Cpath d='M1 1.4 C3 3.6 4 4.8 5 5.8 C6 4.7 7.2 3.4 9 1.2' fill='none' stroke='%235a3a1e' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: rotate 0.15s;
+}
+html.in-book select:open::picker-icon { rotate: 180deg; }
+html.in-book ::picker(select) {
+  appearance: base-select;
+  min-width: anchor-size(width);
+  max-height: 60vh;
+  margin-top: 6px;
+  padding: 0.6rem 0.5rem;
+  border: none;
+  color: var(--ink);
+  background: var(--slip) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 8px 14px rgba(40, 24, 10, 0.38)) drop-shadow(0 1px 2px rgba(40, 24, 10, 0.3));
+}
+html.in-book select option {
+  padding: 0.28rem 0.8rem 0.28rem 0.6rem;
+  font-family: var(--font-text);
+  font-size: 17px;
+  cursor: var(--cur-hand);
+}
+html.in-book select option::checkmark { content: '·'; color: var(--vermilion); font-weight: 700; }
+html.in-book select option:is(:hover, :focus-visible) { outline: none; background: var(--ink-wash) center / 100% 100% no-repeat; }
+html.in-book select option:checked { color: var(--vermilion); }
+/* the chapter names above their kinds, small and faded like the headings in the book */
+html.in-book select optgroup {
+  padding-top: 0.35rem;
+  font-family: var(--font-caps);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--faded);
+}
+html.in-book select optgroup option { font-weight: 400; letter-spacing: 0; color: var(--ink); padding-left: 1rem; }
+html.in-book select optgroup option:checked { color: var(--vermilion); }
