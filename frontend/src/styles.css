@@ -11,6 +11,9 @@
 :root {
   /* the app's own cursors: a quill to point, the margin hand on what can be clicked, a thin ink I to type;
      each falls back to the system cursor if the picture does not load */
+  /* a picture that sinks into the page evenly all round, never cut off sharp on one side */
+  --soft-arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 220' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='3.6'/%3E%3C/filter%3E%3Cpath d='M6 85 A79 79 0 0 1 164 85 V204 Q164 214 154 214 H16 Q6 214 6 204 Z' fill='%23000' filter='url(%23b)'/%3E%3C/svg%3E");
+  --soft-plate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3Crect x='9' y='9' width='182' height='182' rx='10' fill='%23000' filter='url(%23b)'/%3E%3C/svg%3E");
   --cur-pen: url('/cursors/pero.svg') 2 2, default;
   --cur-hand: url('/cursors/ruka.svg') 11 2, pointer;
   --cur-text: url('/cursors/tekst.svg') 16 16, text;

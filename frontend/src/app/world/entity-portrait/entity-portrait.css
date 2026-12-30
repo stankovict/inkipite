@@ -13,9 +13,10 @@
   position: relative;
   aspect-ratio: 17 / 22;
   overflow: hidden;
-  border-radius: 50% 50% 12px 12px / 38.6% 38.6% 12px 12px;
   background: radial-gradient(ellipse at 50% 40%, rgba(120, 80, 35, 0.10), rgba(120, 80, 35, 0.24));
-  box-shadow: inset 0 0 26px rgba(90, 55, 20, 0.35);
+  /* the arch fades into the page at its edge instead of being cut out */
+  -webkit-mask: var(--soft-arch) center / 100% 100% no-repeat;
+  mask: var(--soft-arch) center / 100% 100% no-repeat;
 }
 
 .arch img {
@@ -24,16 +25,6 @@
   object-fit: cover;
   display: block;
   filter: sepia(0.12) saturate(0.92);
-}
-
-/* the picture sinks into the page at its edges */
-.arch:not(.empty)::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: inset 0 0 22px 6px rgba(90, 55, 20, 0.45);
-  border-radius: inherit;
 }
 
 .add {
