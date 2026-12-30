@@ -31,3 +31,7 @@
 .add { align-self: flex-start; font-size: 13px; }
 
 .right textarea { min-height: 8em; }
+
+/* under the kind, when it changes: where the entry will go */
+.moves { margin-top: -0.4rem; font-size: 15px; font-style: italic; color: var(--ink-soft); }
+.edit-form select { align-self: flex-start; min-width: 14rem; }

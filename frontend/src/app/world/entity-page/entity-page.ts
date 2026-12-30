@@ -13,7 +13,7 @@ import { EntityEvents } from '../../chronicle/entity-events/entity-events';
 import { paragraphsOf } from '../../shared/paragraphs';
 import { WorldStore } from '../world-store';
 import { WorldEntityService } from '../world-entity.service';
-import { Attribute, TYPES, WorldEntity, sectionOf } from '../world-entity.model';
+import { Attribute, EntityType, SECTIONS, TYPES, WorldEntity, sectionOf } from '../world-entity.model';
 import { I18n, TPipe } from '../../i18n/i18n';
 import { HasUnsavedChanges } from '../../shared/unsaved-changes';
 
@@ -40,10 +40,19 @@ export class EntityPage implements HasUnsavedChanges {
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
+  /** the kind chosen in the form while editing, so its labels follow the choice before saving */
+  private readonly formType = signal<EntityType | null>(null);
   readonly typeInfo = computed(() => {
-    const e = this.entity();
-    return e ? TYPES[e.type] : null;
+    const type = (this.editing() && this.formType()) || this.entity()?.type;
+    return type ? TYPES[type] : null;
   });
+  /** every kind, grouped by the chapter it belongs to, for the "Šta je" choice */
+  readonly sections = SECTIONS;
+  readonly moveTarget = computed(() => {
+    const type = this.formType();
+    return type ? (sectionOf(type)?.title ?? '') : '';
+  });
+  readonly types = TYPES;
   readonly section = computed(() => {
     const e = this.entity();
     return e ? sectionOf(e.type) : undefined;
@@ -55,6 +64,7 @@ export class EntityPage implements HasUnsavedChanges {
   readonly otherParagraphs = computed(() => this.paragraphs().slice(1));
 
   readonly form = this.fb.nonNullable.group({
+    type: ['CHARACTER' as EntityType],
     name: ['', [Validators.required, Validators.maxLength(200)]],
     epithet: ['', Validators.maxLength(300)],
     content: ['', Validators.maxLength(100000)],
@@ -80,6 +90,35 @@ export class EntityPage implements HasUnsavedChanges {
         },
         error: () => this.error.set(this.i18n.t('Ova stranica ne postoji ili ne može da se učita.')),
       });
+
+    this.form.controls.type.valueChanges.pipe(takeUntilDestroyed()).subscribe((type) => {
+      const from = this.formType();
+      this.formType.set(type);
+      if (this.editing() && from && from !== type) {
+        this.addSuggestedFields(from, type);
+      }
+    });
+  }
+
+  /**
+   * After a change of kind: the empty rows that were only suggestions for the old kind go, the facts
+   * suggested for the new kind come as empty rows, and nothing already written is ever removed.
+   */
+  private addSuggestedFields(from: EntityType, to: EntityType): void {
+    const oldSuggestions = new Set(TYPES[from].fields.flatMap((key) => [key, this.i18n.t(key)]));
+    for (let i = this.attributeRows.length - 1; i >= 0; i--) {
+      const row = this.attributeRows.at(i).getRawValue();
+      if (!row.value.trim() && oldSuggestions.has(row.label.trim())) {
+        this.attributeRows.removeAt(i);
+      }
+    }
+    const labels = new Set(this.attributeRows.controls.map((row) => row.controls.label.value.trim()));
+    for (const key of TYPES[to].fields) {
+      const label = this.i18n.t(key);
+      if (!labels.has(label) && !labels.has(key)) {
+        this.attributeRows.push(this.row(label, ''));
+      }
+    }
   }
 
   startEditing(): void {
@@ -104,6 +143,7 @@ export class EntityPage implements HasUnsavedChanges {
     this.attributeRows.clear();
     rows.forEach((row) => this.attributeRows.push(this.row(row.label, row.value ?? '')));
     this.form.patchValue({
+      type: entity.type,
       name: entity.name,
       epithet: entity.epithet ?? '',
       content: entity.content ?? '',
@@ -163,7 +203,7 @@ export class EntityPage implements HasUnsavedChanges {
     this.saving.set(true);
     this.entityService
       .update(entity.id, {
-        type: entity.type,
+        type: value.type,
         name: value.name,
         epithet: value.epithet,
         content: value.content,

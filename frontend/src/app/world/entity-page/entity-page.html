@@ -37,6 +37,21 @@
       } @else {
         <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
           <label>
+            <span class="label">{{ 'Šta je' | t }}</span>
+            <select formControlName="type">
+              @for (s of sections; track s.slug) {
+                <optgroup [label]="s.title | t">
+                  @for (t of s.types; track t) {
+                    <option [value]="t">{{ types[t].label | t }}</option>
+                  }
+                </optgroup>
+              }
+            </select>
+          </label>
+          @if (form.controls.type.value !== entity()?.type) {
+            <span class="moves">{{ 'Posle čuvanja prelazi u poglavlje „{s}”.' | t: { s: (moveTarget() | t) } }}</span>
+          }
+          <label>
             <span class="label">{{ 'Ime' | t }}</span>
             <input formControlName="name" />
           </label>

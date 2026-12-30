@@ -68,7 +68,10 @@ public class WorldEntity {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public void update(String name, String epithet, String content, List<EntityAttribute> attributes) {
+    public void update(EntityType type, String name, String epithet, String content, List<EntityAttribute> attributes) {
+        // an entry can become another kind (a legend turns out to be an object) and so move to another chapter;
+        // a portrait stays stored even when the new kind shows none, so changing back loses nothing
+        this.type = type;
         this.name = name;
         this.epithet = epithet;
         this.content = content;

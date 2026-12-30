@@ -300,4 +300,5 @@ export const EN: Record<string, string> = {
   "Vrsta": "Kind",
   "sve": "all",
   "Ništa ne odgovara.": "Nothing matches.",
+  "Posle čuvanja prelazi u poglavlje „{s}”.": "After saving it moves to the chapter “{s}”.",
 };

@@ -227,6 +227,7 @@ public class WorldEntityService {
                 ? List.of()
                 : request.attributes().stream().map(AttributeDto::toAttribute).toList();
         entity.update(
+                request.type(),
                 request.name().trim(),
                 blankToNull(request.epithet()),
                 blankToNull(request.content()),
