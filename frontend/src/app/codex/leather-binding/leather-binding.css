@@ -26,20 +26,17 @@
     repeating-linear-gradient(-45deg, transparent 0 26px, rgba(18, 7, 3, 0.5) 26px 27.5px, rgba(255, 200, 150, 0.07) 27.5px 28.5px);
 }
 
-/* tarnished brass */
+/* old brass; the shapes and colours live in styles.css (--brass-*) */
 .corner, .boss, .clasp::after {
-  background:
-    radial-gradient(circle at 70% 75%, rgba(70, 110, 90, 0.45), transparent 45%),
-    radial-gradient(circle at 35% 30%, #e0c27a, #a07a35 45%, #5e4318 85%);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.55), inset 0 -2px 3px rgba(0, 0, 0, 0.35);
-  filter: url(#ink);
+  background: center / 100% 100% no-repeat;
+  filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.6));
 }
 
 .corner {
   position: absolute;
-  width: 40px;
-  height: 40px;
-  clip-path: polygon(0 0, 100% 0, 100% 28%, 28% 100%, 0 100%);
+  width: 52px;
+  height: 52px;
+  background-image: var(--brass-corner);
 }
 
 .corner.tl { top: 6px; left: 16px; }
@@ -51,10 +48,10 @@
   position: absolute;
   left: calc(50% + 6px);
   top: 62%;
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
-  border-radius: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  background-image: var(--brass-boss);
 }
 
 /* leather straps with brass catches on the fore-edge */
@@ -75,7 +72,7 @@
   top: 3px;
   width: 17px;
   height: 16px;
-  border-radius: 3px;
+  background-image: var(--brass-catch);
 }
 
 .clasp.top { top: 24%; }
