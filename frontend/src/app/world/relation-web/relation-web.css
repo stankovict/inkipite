@@ -1,0 +1,65 @@
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(40, 24, 10, 0.55);
+}
+
+.sheet {
+  width: min(94vw, 1260px);
+  padding: 1.6rem 2.4rem 0.9rem;
+  rotate: -0.3deg;
+  background: var(--slip) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 16px 30px rgba(30, 18, 8, 0.5)) sepia(0.12);
+}
+
+header { display: flex; align-items: baseline; gap: 1.2rem; }
+.web-title { margin: 0; font-family: var(--font-blackletter); font-weight: 400; font-size: 34px; color: var(--lapis); }
+.web-title::first-letter { color: var(--vermilion); }
+.sub { margin: 0; font-style: italic; color: var(--ink-soft); }
+.tools { margin-left: auto; display: flex; gap: 1.1rem; }
+.empty { margin: 3rem auto; max-width: 30rem; text-align: center; font-style: italic; color: var(--ink-soft); }
+
+.frame { overflow: hidden; touch-action: none; }
+svg { display: block; width: 100%; height: auto; max-height: 74vh; transform-origin: center; }
+
+line { stroke: #3a2312; stroke-width: 1.1; opacity: 0.32; stroke-linecap: round; }
+line.near { stroke-width: 1.5; opacity: 0.75; }
+line.hot { stroke: var(--vermilion); stroke-width: 1.6; opacity: 0.9; }
+line.dim { opacity: 0.14; }
+
+.label {
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: 15px;
+  fill: #4a2f18;
+  paint-order: stroke;
+  stroke: #efe2c2;
+  stroke-width: 4px;
+}
+.label.hot { fill: var(--vermilion); }
+
+.who { cursor: var(--cur-hand); }
+.shade { fill: #3a220c; opacity: 0.22; filter: blur(4px); }
+.tooled { fill: none; stroke: #5a3a10; stroke-width: 1.2; stroke-dasharray: 0.5 4; stroke-linecap: round; opacity: 0.6; }
+.edge { fill: none; stroke: #3a240e; stroke-width: 1; }
+.initial { font-family: var(--font-initial); fill: #f3e3b8; text-anchor: middle; }
+
+.name {
+  font-family: var(--font-caps);
+  font-weight: 500;
+  font-size: 13px;
+  fill: #4a3020;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #efe2c2;
+  stroke-width: 3px;
+}
+.middle .name { font-weight: 700; font-size: 17px; fill: var(--lapis); }
+.hot .name { fill: var(--vermilion); }
+.more { font-family: var(--font-text); font-style: italic; font-size: 13px; fill: var(--ink-soft); }
+
+.hint { margin: 0.2rem 0 0; text-align: right; font-style: italic; font-size: 13px; color: var(--faded); }

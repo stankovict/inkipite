@@ -27,3 +27,5 @@ li a:hover { color: var(--vermilion); }
 .right { padding-top: 100px; }
 
 .one-way { margin-left: 0.4rem; font-family: var(--font-caps); font-size: 12px; letter-spacing: 0.06em; color: var(--vermilion); opacity: 0.75; }
+
+.as-web { margin: -0.4rem 0 1rem; font-style: italic; }

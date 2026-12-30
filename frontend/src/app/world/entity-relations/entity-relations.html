@@ -1,4 +1,12 @@
-<h2 class="heading inked">{{ 'Veze' | t }}</h2>
+<h2 class="heading inked">
+  {{ 'Veze' | t }}
+  @if (hasWeb()) {
+    <button type="button" class="as-web" (click)="webOpen.set(true)">{{ 'mreža' | t }}</button>
+  }
+</h2>
+@if (webOpen()) {
+  <app-relation-web [bookId]="entity().projectId" [start]="entity().id" (closed)="webOpen.set(false)" />
+}
 
 @if (relations().length) {
   <ul class="links">

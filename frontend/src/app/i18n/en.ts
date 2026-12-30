@@ -331,4 +331,13 @@ export const EN: Record<string, string> = {
   "približi": "zoom in",
   "udalji": "zoom out",
   "točkić približava, prevlačenjem pomeraš": "the wheel zooms, drag to move",
+  "oko lika": "around",
+  "cela knjiga": "the whole book",
+  "likova": "characters",
+  "nazad": "back",
+  "Ovde još nema veza među likovima. Veze se dodaju u unosu lika, pod „Veze”.": "There are no ties between characters yet. Add them on a character's entry, under “Links”.",
+  "klik stavlja lika u sredinu · dvoklik otvara unos · prevuci lika da ga pomeriš": "click puts a character in the middle · double click opens the entry · drag a character to move it",
+  "prikaži kao mrežu likova": "show as a web of characters",
+  "mreža": "web",
+  "Veze među likovima": "Ties between characters",
 };

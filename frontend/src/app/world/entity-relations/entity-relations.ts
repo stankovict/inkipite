@@ -7,12 +7,13 @@ import { CUSTOM_KIND, RELATION_KINDS, RelationView } from '../relation.model';
 import { TYPES, WorldEntity, WorldEntitySummary } from '../world-entity.model';
 import { I18n, TPipe } from '../../i18n/i18n';
 import { Ask } from '../../shared/ask/ask';
+import { RelationWeb } from '../relation-web/relation-web';
 import { fold } from '../../shared/fold';
 
 /** The links of one entry, written like a sentence ("neprijatelj · Kael"), with adding and removing. */
 @Component({
   selector: 'app-entity-relations',
-  imports: [TPipe, ReactiveFormsModule, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, RelationWeb],
   templateUrl: './entity-relations.html',
   styleUrl: './entity-relations.css',
 })
@@ -29,6 +30,11 @@ export class EntityRelations {
   protected readonly customKind = CUSTOM_KIND;
 
   protected readonly relations = signal<RelationView[]>([]);
+  /** this character and the characters linked to it, drawn as a web */
+  protected readonly webOpen = signal(false);
+  protected readonly hasWeb = computed(
+    () => this.entity().type === 'CHARACTER' && this.relations().some((r) => r.otherType === 'CHARACTER'),
+  );
   protected readonly adding = signal(false);
   protected readonly busy = signal(false);
   protected readonly failed = signal<string | null>(null);

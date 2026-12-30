@@ -1,0 +1,96 @@
+<div class="veil" (click)="closed.emit()">
+  <div class="sheet" (click)="$event.stopPropagation()">
+    <header>
+      <h2 class="web-title">{{ 'Veze među likovima' | t }}</h2>
+      <p class="sub">
+        @if (focus()) {
+          {{ 'oko lika' | t }} {{ focusName() }}
+        } @else {
+          {{ 'cela knjiga' | t }} · {{ count() }} {{ 'likova' | t }}
+        }
+      </p>
+      <nav class="tools">
+        @if (canGoBack()) {
+          <button type="button" (click)="back()">‹ {{ 'nazad' | t }}</button>
+        }
+        @if (focus()) {
+          <button type="button" (click)="whole()">{{ 'cela knjiga' | t }}</button>
+        }
+        <button type="button" (click)="closed.emit()">{{ 'zatvori' | t }}</button>
+      </nav>
+    </header>
+
+    @if (web() && !lines().length) {
+      <p class="empty">{{ 'Ovde još nema veza među likovima. Veze se dodaju u unosu lika, pod „Veze”.' | t }}</p>
+    }
+
+    <div class="frame" #frame (wheel)="onWheel($event, frame)" (pointerdown)="down($event, null, board)"
+         (pointermove)="move($event, board)" (pointerup)="up()" (pointercancel)="up()">
+      <svg #board [attr.viewBox]="'0 0 ' + sheet.w + ' ' + sheet.h" [style.transform]="transform()">
+        <defs>
+          <radialGradient id="web-gold" cx="35%" cy="30%">
+            <stop offset="0" stop-color="#f6dc8c" /><stop offset=".45" stop-color="#c99a3e" />
+            <stop offset=".8" stop-color="#8f6420" /><stop offset="1" stop-color="#6b4614" />
+          </radialGradient>
+          <radialGradient id="web-lapis" cx="40%" cy="35%"><stop offset="0" stop-color="#4a65a6" /><stop offset="1" stop-color="#22355f" /></radialGradient>
+          <pattern id="web-net" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <path d="M0 0 H8 M0 0 V8" stroke="#7f97d0" stroke-opacity=".3" stroke-width=".6" />
+            <circle cx="4" cy="4" r=".7" fill="#e9cf86" fill-opacity=".55" />
+          </pattern>
+          <filter id="web-pen" x="-2%" y="-2%" width="104%" height="104%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="8" />
+            <feDisplacementMap in="SourceGraphic" scale="2" />
+          </filter>
+          <filter id="web-ring" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="5" />
+            <feDisplacementMap in="SourceGraphic" scale="2.4" />
+          </filter>
+          @for (l of lines(); track l.key) {
+            <path [attr.id]="'web-l' + l.key" [attr.d]="'M' + l.from.x + ' ' + l.from.y + ' L' + l.to.x + ' ' + l.to.y" />
+          }
+          @for (m of marks(); track m.person.id) {
+            <clipPath [attr.id]="'web-c' + m.person.id"><circle [attr.cx]="m.at.x" [attr.cy]="m.at.y" [attr.r]="m.r - 6" /></clipPath>
+          }
+        </defs>
+
+        <g filter="url(#web-pen)">
+          @for (l of lines(); track l.key) {
+            <line [attr.x1]="l.from.x" [attr.y1]="l.from.y" [attr.x2]="l.to.x" [attr.y2]="l.to.y" [attr.class]="l.state" />
+          }
+        </g>
+        @for (l of lines(); track l.key) {
+          @if (l.label) {
+            <text class="label" [class.hot]="l.state === 'hot'" dy="-6">
+              <textPath [attr.href]="'#web-l' + l.key" startOffset="50%" text-anchor="middle">{{ l.label }}</textPath>
+            </text>
+          }
+        }
+
+        @for (m of marks(); track m.person.id) {
+          <g class="who" [class.middle]="m.person.id === focus()" [class.hot]="m.person.id === hover()"
+             (pointerdown)="down($event, m.person.id, board)" (pointermove)="move($event, board)" (pointerup)="up()" (click)="center(m.person.id)" (dblclick)="open(m.person.id)"
+             (mouseenter)="hover.set(m.person.id)" (mouseleave)="hover.set(null)">
+            <title>{{ m.person.name }}</title>
+            <ellipse class="shade" [attr.cx]="m.at.x + 2" [attr.cy]="m.at.y + 4" [attr.rx]="m.r + 4" [attr.ry]="m.r + 2" />
+            <circle [attr.cx]="m.at.x" [attr.cy]="m.at.y" [attr.r]="m.r" fill="url(#web-gold)" filter="url(#web-ring)" />
+            <circle class="tooled" [attr.cx]="m.at.x" [attr.cy]="m.at.y" [attr.r]="m.r - 3" />
+            @if (m.person.hasPortrait) {
+              <image [attr.href]="portrait(m.person)" [attr.x]="m.at.x - m.r" [attr.y]="m.at.y - m.r" [attr.width]="2 * m.r" [attr.height]="2 * m.r"
+                     preserveAspectRatio="xMidYMid slice" [attr.clip-path]="'url(#web-c' + m.person.id + ')'" />
+            } @else {
+              <circle [attr.cx]="m.at.x" [attr.cy]="m.at.y" [attr.r]="m.r - 6" fill="url(#web-lapis)" />
+              <circle [attr.cx]="m.at.x" [attr.cy]="m.at.y" [attr.r]="m.r - 6" fill="url(#web-net)" />
+              <text class="initial" [attr.x]="m.at.x" [attr.y]="m.at.y + m.r * 0.3" [style.font-size.px]="m.r * 0.9">{{ m.person.name.charAt(0) }}</text>
+            }
+            <circle class="edge" [attr.cx]="m.at.x" [attr.cy]="m.at.y" [attr.r]="m.r - 6" />
+            <text class="name" [attr.x]="m.at.x" [attr.y]="m.at.y + m.r + 17">{{ m.person.name }}</text>
+            @if (m.more) {
+              <text class="more" [attr.x]="m.at.x + m.r * 0.8" [attr.y]="m.at.y - m.r * 0.7">+{{ m.more }}</text>
+            }
+          </g>
+        }
+      </svg>
+    </div>
+    <p class="hint">{{ 'klik stavlja lika u sredinu · dvoklik otvara unos · prevuci lika da ga pomeriš' | t }}</p>
+  </div>
+</div>

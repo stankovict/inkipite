@@ -19,6 +19,8 @@ export interface WorldEntitySummary {
   name: string;
   epithet: string | null;
   updatedAt: string;
+  /** a character with a portrait, so a list can show it without loading the whole entry */
+  hasPortrait?: boolean;
 }
 
 export interface EntityImage {

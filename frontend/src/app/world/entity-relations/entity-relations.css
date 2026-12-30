@@ -87,3 +87,6 @@
 .optional { font-family: var(--font-text); font-style: italic; letter-spacing: 0; color: var(--faded); text-transform: none; }
 
 .failed { font-size: 14px; font-style: italic; color: var(--vermilion); }
+
+/* a quiet word beside the heading, like the links in the margin */
+.as-web { margin-left: 0.8rem; font-family: var(--font-text); font-style: italic; font-size: 15px; letter-spacing: 0; text-transform: none; vertical-align: middle; }

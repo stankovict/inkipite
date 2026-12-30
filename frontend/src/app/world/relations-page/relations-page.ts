@@ -8,6 +8,7 @@ import { BookRelation } from '../relation.model';
 import { TYPES, EntityType } from '../world-entity.model';
 import { BookSearch } from '../../search/book-search/book-search';
 import { TPipe } from '../../i18n/i18n';
+import { RelationWeb } from '../relation-web/relation-web';
 
 interface Line {
   key: string;
@@ -28,7 +29,7 @@ interface Group {
 /** "Veze među njima": every link in the book, grouped by the entry it starts from. */
 @Component({
   selector: 'app-relations-page',
-  imports: [TPipe, RouterLink, NgTemplateOutlet, BookSearch],
+  imports: [TPipe, RouterLink, NgTemplateOutlet, BookSearch, RelationWeb],
   templateUrl: './relations-page.html',
   styleUrl: './relations-page.css',
 })
@@ -45,6 +46,8 @@ export class RelationsPage {
   }
   readonly relations = signal<BookRelation[]>([]);
   readonly loading = signal(true);
+  /** the whole book drawn as a web of characters */
+  readonly webOpen = signal(false);
 
   /** every entry with all its links, seen from its own side (a link shows up under both entries) */
   private readonly groups = computed<Group[]>(() => {

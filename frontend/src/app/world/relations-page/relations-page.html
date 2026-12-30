@@ -24,6 +24,9 @@
       <a [routerLink]="['/knjiga', bookId()]">{{ store.world()?.name ?? ('Knjiga' | t) }}</a> · {{ 'Veze među njima' | t }}
     </div>
     <h1 class="title inked">{{ 'Veze među njima' | t }}</h1>
+    @if (relations().length) {
+      <button type="button" class="as-web" (click)="webOpen.set(true)">{{ 'prikaži kao mrežu likova' | t }}</button>
+    }
 
     @if (loading()) {
       <p class="empty">{{ 'Tražim niti...' | t }}</p>
@@ -45,4 +48,8 @@
 
 @if (bookId()) {
   <app-book-search [bookId]="bookId()" />
+}
+
+@if (webOpen()) {
+  <app-relation-web [bookId]="bookId()" (closed)="webOpen.set(false)" />
 }
