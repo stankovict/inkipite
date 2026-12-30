@@ -15,14 +15,15 @@ InkLite keeps the worlds you write about (characters, places, peoples, lore, map
 - **Several books, one world each.** Each book has a leather cover, or your own cover image, and opens with a short animation, like a real book.
 - **Entries in chapters:** characters, peoples and species, places, orders and kingdoms, lore and objects. Each entry has a subtitle, free-form facts and a long text that opens with an illuminated initial. An entry can change its kind later and moves to the matching chapter.
 - **Finding your way in a chapter:** filter by name, sort by name or by last change (remembered per chapter), and in mixed chapters show one kind only.
-- **Links in the text.** Write `[[Kael]]` or `[[Kael|the card thief]]` in a text and it becomes a link to that entry. A name two entries share is told apart by its kind, `[[Frostvale (place)]]`, and a name with no entry yet is marked, so it is easy to spot.
+- **Links in the text.** Write `[[Kael]]` or `[[Kael|the card thief]]` in a text and it becomes a link to that entry. After `[[` the names of the book's entries are suggested as you type, so a link is never misspelt. A name two entries share is told apart by its kind, `[[Frostvale (place)]]`, and a name with no entry yet is marked, so it is easy to spot. Links work in entries, in the book's introduction and in the chronicle's events.
 - **Portraits** for characters and **image galleries** with captions for every entry.
 - **Relationships** between entries, with a separate wording for each direction (parent / child), or shown in one direction only.
-- **World map.** Upload a map you drew. It blends into the page, and you can pin markers on it that link to places.
+- **World map.** Upload a map you drew. It blends into the page, and you can pin markers on it that link to places. Click it to open it large and clear, and zoom in with the wheel.
 - **Chronicle.** A timeline of eras and events, including eras that count backwards, with links to everyone and everything involved.
 - **Margin notes** on every entry and on the book's first page.
+- **A book all the way through.** Questions, open lists and hover notes appear on the app's own parchment, not in the browser's grey boxes, and the pointer is a quill, with the margin hand on what can be clicked.
 - **Search** across a whole book (Ctrl+K). It covers names, texts, facts and events and ignores diacritics (`djordje` finds "Đorđe").
-- **PDF export.** The whole book is laid out on A4 pages, with cover, contents, map, entries and chronicle.
+- **PDF export.** The whole book is laid out on A4 pages, with cover, contents, map, entries and chronicle, and ends with a colophon, like a manuscript.
 - **Backups.** One zip with the database and all images, made on demand or automatically once a day, and **restored from the main menu**: pick a saved copy or load one from disk. The current state is copied first, so a restore can be undone.
 - **Export and import of one book.** A single file with everything in the book, to share a world or move it to another library. An import always becomes a new book.
 
