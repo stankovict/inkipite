@@ -26,7 +26,7 @@
 
     <div class="frame" #frame (wheel)="onWheel($event, frame)" (pointerdown)="down($event, null, board)"
          (pointermove)="move($event, board)" (pointerup)="up()" (pointercancel)="up()">
-      <svg #board [attr.viewBox]="'0 0 ' + sheet.w + ' ' + sheet.h" [style.transform]="transform()">
+      <svg #board [attr.viewBox]="view().x + ' ' + view().y + ' ' + sheet.w + ' ' + sheet.h" [style.transform]="transform()">
         <defs>
           <radialGradient id="web-gold" cx="35%" cy="30%">
             <stop offset="0" stop-color="#f6dc8c" /><stop offset=".45" stop-color="#c99a3e" />

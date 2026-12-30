@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 const DELAY = 450;
 
 /**
- * The little notes on hover ("zatvori knjigu", "Klikni da izmeniš") on a slip of parchment instead of
+ * The little notes on hover ("zatvori knjigu", "mreža likova") on a slip of parchment instead of
  * the browser's yellow-grey box. Pages keep writing a plain title; on hover it is moved aside into
  * data-tip, so the browser has nothing to show, and the slip shows it instead.
  */

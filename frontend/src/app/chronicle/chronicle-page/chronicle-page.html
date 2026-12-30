@@ -7,6 +7,15 @@
     </div>
     <h1 class="title inked">{{ 'Hronika' | t }}</h1>
     <p class="subtitle inked">{{ 'šta se dogodilo, i kojim redom' | t }}</p>
+    @if (events().length) {
+      <button type="button" class="as-strip" (click)="stripOpen.set(true)">{{ 'prikaži kao vremensku lentu' | t }}</button>
+    }
+    <!-- loaded only when it is opened -->
+    @defer (when stripOpen()) {
+      @if (stripOpen()) {
+        <app-timeline [chapters]="chapters()" (picked)="showOnPage($event)" (closed)="stripOpen.set(false)" />
+      }
+    }
 
     @if (error(); as message) {
       <p class="error inked">{{ message }}</p>

@@ -10,6 +10,7 @@ import { ChronicleService } from '../chronicle.service';
 import { ChronicleEvent, Era, chaptersOf } from '../chronicle.model';
 import { EventForm } from '../event-form/event-form';
 import { EraList } from '../era-list/era-list';
+import { Timeline } from '../timeline/timeline';
 import { LinkedText } from '../../shared/linked-text';
 import { EntryIndex } from '../../shared/entry-index';
 import { I18n, TPipe } from '../../i18n/i18n';
@@ -17,7 +18,7 @@ import { I18n, TPipe } from '../../i18n/i18n';
 /** The chronicle of a book: the timeline on the left, writing events and eras on the right. */
 @Component({
   selector: 'app-chronicle-page',
-  imports: [TPipe, RouterLink, LinkedText, BookSearch, EventForm, EraList],
+  imports: [TPipe, RouterLink, LinkedText, BookSearch, EventForm, EraList, Timeline],
   templateUrl: './chronicle-page.html',
   styleUrl: './chronicle-page.css',
 })
@@ -40,6 +41,7 @@ export class ChroniclePage {
   readonly error = signal<string | null>(null);
   /** the event open in the form on the right; null means writing a new one */
   readonly selected = signal<ChronicleEvent | null>(null);
+  readonly stripOpen = signal(false);
 
   readonly chapters = computed(() => chaptersOf(this.eras(), this.events()));
 
@@ -95,6 +97,15 @@ export class ChroniclePage {
   onSaved(): void {
     this.selected.set(null);
     this.reload();
+  }
+
+  /** from the strip: close it and show that event in the chronicle, lit up for a moment */
+  showOnPage(id: string): void {
+    this.stripOpen.set(false);
+    const el = document.getElementById('d-' + id);
+    el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el?.classList.add('flash');
+    setTimeout(() => el?.classList.remove('flash'), 1600);
   }
 
   yearOf(event: ChronicleEvent): string {

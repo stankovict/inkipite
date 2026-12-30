@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, effect, inject, signal } from '@angular/core';
 import { ProjectService } from '../projects/project.service';
 import { Project } from '../projects/project.model';
 import { I18n } from '../i18n/i18n';
@@ -7,6 +7,17 @@ import { I18n } from '../i18n/i18n';
  * All the books (each one a world, stored as a project) and the one you are in now,
  * shared by every page.
  */
+/** the book you were last in, so the desk shows it again after a restart */
+const LAST_BOOK = 'inkipite.lastBook';
+
+function readLast(): string | null {
+  try {
+    return localStorage.getItem(LAST_BOOK);
+  } catch {
+    return null;
+  }
+}
+
 @Injectable({ providedIn: 'root' })
 export class WorldStore {
   private readonly projectService = inject(ProjectService);
@@ -20,6 +31,19 @@ export class WorldStore {
   /** set right before opening a book, so its first page can fade in */
   readonly justOpened = signal(false);
 
+  constructor() {
+    effect(() => {
+      const id = this.world()?.id;
+      if (id) {
+        try {
+          localStorage.setItem(LAST_BOOK, id);
+        } catch {
+          // without storage the desk simply starts with the first book
+        }
+      }
+    });
+  }
+
   loadBooks(): void {
     this.projectService.getAll().subscribe({
       next: (books) => {
@@ -27,8 +51,9 @@ export class WorldStore {
         this.booksLoaded.set(true);
         this.error.set(null);
         // the fresh copy of the chosen book, not the old object: after a restore its name or cover may differ
-        const current = this.world();
-        this.world.set(books.find((b) => b.id === current?.id) ?? books[0] ?? null);
+        // on the first load, the book you were last in
+        const wanted = this.world()?.id ?? readLast();
+        this.world.set(books.find((b) => b.id === wanted) ?? books[0] ?? null);
       },
       error: () => this.error.set(this.i18n.t('Biblioteka ne može da se otvori. Da li backend radi?')),
     });

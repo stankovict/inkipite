@@ -1,5 +1,5 @@
 import {
-  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, output, signal,
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, output, signal, untracked,
 } from '@angular/core';
 import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -79,6 +79,18 @@ export class RelationWeb {
       }
     }
     return base;
+  });
+
+  /**
+   * Where the sheet's window onto the drawing starts. Set when the web opens or another character
+   * comes to the middle, so the drawing sits centred even after characters were dragged aside;
+   * not while dragging, or the whole drawing would slide under the pointer.
+   */
+  protected readonly view = signal<Point>({ x: 0, y: 0 });
+  private readonly centre = effect(() => {
+    this.web();
+    this.focus();
+    untracked(() => this.view.set(centredView(this.layout())));
   });
 
   protected readonly focusName = computed(() => {
@@ -217,7 +229,7 @@ export class RelationWeb {
 
   protected down(e: PointerEvent, id: string | null, board: Element): void {
     const at = id ? this.layout().get(id) : null;
-    const p = sheetPoint(e, board);
+    const p = sheetPoint(e, board, this.view());
     // where on the medallion it was taken, so it does not jump to sit centred under the pointer
     this.drag = { id, x: e.clientX, y: e.clientY, moved: false, dx: at ? at.x - p.x : 0, dy: at ? at.y - p.y : 0 };
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
@@ -244,8 +256,9 @@ export class RelationWeb {
       return;
     }
     // the pointer read in the sheet's own units, through every scale and zoom on the way
-    const p = sheetPoint(e, board);
-    const next = { x: clampTo(p.x + d.dx, 30, SHEET.w - 30), y: clampTo(p.y + d.dy, 30, SHEET.h - 40) };
+    const v = this.view();
+    const p = sheetPoint(e, board, v);
+    const next = { x: clampTo(p.x + d.dx, v.x + 30, v.x + SHEET.w - 30), y: clampTo(p.y + d.dy, v.y + 30, v.y + SHEET.h - 40) };
     if (this.focus()) {
       this.moved.update((m) => new Map(m).set(d.id!, next));
     } else {
@@ -272,12 +285,24 @@ export class RelationWeb {
  * A pointer position in the units of the sheet, whatever size the sheet is drawn at: the box on
  * screen already carries the zoom, and the drawing sits centred in it when the window is wider.
  */
-function sheetPoint(e: PointerEvent, board: Element): Point {
+function sheetPoint(e: PointerEvent, board: Element, view: Point): Point {
   const box = board.getBoundingClientRect();
   const scale = Math.min(box.width / SHEET.w, box.height / SHEET.h) || 1;
   const left = box.left + (box.width - SHEET.w * scale) / 2;
   const top = box.top + (box.height - SHEET.h * scale) / 2;
-  return { x: (e.clientX - left) / scale, y: (e.clientY - top) / scale };
+  return { x: view.x + (e.clientX - left) / scale, y: view.y + (e.clientY - top) / scale };
+}
+
+/** the sheet's window placed so the drawing, names under the medallions included, is in its middle */
+function centredView(at: Map<string, Point>): Point {
+  if (!at.size) {
+    return { x: 0, y: 0 };
+  }
+  const xs = [...at.values()].map((p) => p.x);
+  const ys = [...at.values()].map((p) => p.y);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+  const cy = (Math.min(...ys) - 50 + Math.max(...ys) + 60) / 2;
+  return { x: Math.round(cx - SHEET.w / 2), y: Math.round(cy - SHEET.h / 2) };
 }
 
 function clampTo(v: number, lo: number, hi: number): number {

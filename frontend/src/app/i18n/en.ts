@@ -35,7 +35,6 @@ export const EN: Record<string, string> = {
   "Još nema veza sa drugim unosima.": "No links to other entries yet.",
   "Još nema zapisanih podataka. Klikni „uredi” da ih dodaš.": "No facts written yet. Click “edit” to add some.",
   "Kako ih drugi zovu": "What others call them",
-  "Klikni da izmeniš": "Click to edit",
   "Klikni da preimenuješ": "Click to rename",
   "Knjiga": "Book",
   "Knjiga nije izbrisana.": "The book was not deleted.",
@@ -345,4 +344,8 @@ export const EN: Record<string, string> = {
   "Zatvoriti knjigu?": "Close the book?",
   "nova knjiga": "new book",
   "sve knjige": "all books",
+  "prikaži kao vremensku lentu": "show as a timeline",
+  "Vremenska lenta": "Timeline",
+  "cela hronika": "the whole chronicle",
+  "klik na događaj ga pokazuje u hronici · točkić pomera lentu": "click an event to see it in the chronicle · the wheel moves the strip",
 };

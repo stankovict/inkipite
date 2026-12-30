@@ -31,7 +31,7 @@
                 (keydown.escape)="editing.set(null)"
                 (blur)="save(n, edit.value)"></textarea>
     } @else {
-      <button type="button" class="text inked" (click)="startEditing(n)" [title]="'Klikni da izmeniš' | t">
+      <button type="button" class="text inked" (click)="startEditing(n)">
         {{ n.text }}
       </button>
       <button type="button" class="remove" (click)="remove(n)" [attr.aria-label]="'Obriši belešku' | t">×</button>

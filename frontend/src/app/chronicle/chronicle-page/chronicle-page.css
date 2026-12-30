@@ -26,6 +26,8 @@
   transition: background-color 0.15s ease;
 }
 
+.as-strip { margin: -0.4rem 0 1rem; font-style: italic; }
+.event.flash { transition: background 0.4s; background: radial-gradient(ellipse at 40% 50%, rgba(201, 155, 63, 0.45), transparent 75%); }
 .event:hover, .event.chosen { background: radial-gradient(ellipse at 40% 50%, rgba(168, 54, 28, 0.08), transparent 75%); }
 
 .year {

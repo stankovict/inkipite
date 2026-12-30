@@ -1,0 +1,75 @@
+.veil { position: fixed; inset: 0; z-index: 45; display: flex; align-items: center; justify-content: center; background: rgba(40, 24, 10, 0.55); }
+
+/* the same loose sheet as the web of characters */
+.sheet {
+  width: min(94vw, 1500px);
+  padding: 1.6rem 2.4rem 1.1rem;
+  background: var(--vellum-paper), var(--vellum);
+  -webkit-mask: var(--sheet-edge) center / 100% 100% no-repeat;
+  mask: var(--sheet-edge) center / 100% 100% no-repeat;
+  box-shadow: inset 0 0 40px rgba(120, 80, 30, 0.28), inset 0 0 6px rgba(90, 55, 20, 0.35);
+  filter: drop-shadow(0 16px 30px rgba(30, 18, 8, 0.5)) sepia(0.12);
+}
+
+header { display: flex; align-items: baseline; gap: 1.2rem; }
+.web-title { margin: 0; font-family: var(--font-blackletter); font-weight: 400; font-size: 34px; color: var(--lapis); }
+.web-title::first-letter { color: var(--vermilion); }
+.sub { margin: 0; font-style: italic; color: var(--ink-soft); }
+.shut { margin-left: auto; }
+
+.frame { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scrollbar-color: rgba(91, 69, 50, 0.4) transparent; }
+.board { position: relative; height: 440px; margin: 0 auto; }
+
+/* an era: a soft wash of colour, fading out at every side, its name on top */
+.band {
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  background: linear-gradient(transparent, rgba(43, 70, 130, 0.09) 22%, rgba(43, 70, 130, 0.09) 80%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 50px, #000 calc(100% - 50px), transparent);
+}
+.band.alt { background: linear-gradient(transparent, rgba(168, 54, 28, 0.08) 22%, rgba(168, 54, 28, 0.08) 80%, transparent); }
+.era { position: absolute; top: 0; left: 0; right: 0; text-align: center; font-family: var(--font-initial); font-size: 22px; color: var(--vermilion); }
+
+.line { position: absolute; left: 0; right: 0; top: 220px; height: 2px; background: linear-gradient(90deg, transparent, rgba(91, 69, 50, 0.7) 40px, rgba(91, 69, 50, 0.7) calc(100% - 40px), transparent); }
+
+/* one event: a column through the line, the whole of it clickable */
+.mark { position: absolute; top: 0; bottom: 0; width: 150px; margin-left: -75px; padding: 0; background: none; box-shadow: none; letter-spacing: 0; text-transform: none; }
+/* title and year span the column; the tick and the medallion sit in its middle */
+.mark > span { position: absolute; left: 0; right: 0; }
+.what {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-align: center;
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.up .what { bottom: 270px; }
+.mark:not(.up) .what { top: 272px; }
+.mark > .tick { left: 50%; width: 1px; background: rgba(91, 69, 50, 0.45); }
+.up .tick { top: 176px; height: 38px; }
+.mark:not(.up) .tick { top: 244px; height: 24px; }
+.yr { top: 228px; text-align: center; font-size: 13px; color: var(--vermilion); }
+
+/* a small red medallion with a gold rim, like the ones in the web of characters */
+.mark > .dot {
+  top: 214px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #d4603f, #8e2b15 70%, #6a1e0c);
+  box-shadow: 0 0 0 2px #c99b3f, 0 0 0 3px #7a5518, 0 1px 3px rgba(40, 20, 5, 0.5);
+  transition: transform 0.12s;
+}
+/* the whole title under the pointer, right where it is written, instead of a note at the bottom of the column */
+.mark:hover .what, .mark:focus-visible .what { color: var(--vermilion); -webkit-line-clamp: unset; }
+.mark:hover .dot, .mark:focus-visible .dot { transform: scale(1.25); }
+.mark:focus-visible { outline: none; }
+
+.hint { margin: 0.3rem 0 0; text-align: right; font-size: 13px; font-style: italic; color: var(--faded); }

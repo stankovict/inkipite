@@ -1,0 +1,30 @@
+<div class="veil" (click)="closed.emit()">
+  <div class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="'Vremenska lenta' | t" (click)="$event.stopPropagation()">
+    <header>
+      <h2 class="web-title">{{ 'Vremenska lenta' | t }}</h2>
+      <p class="sub">{{ 'cela hronika' | t }}</p>
+      <button type="button" class="shut" (click)="closed.emit()">{{ 'zatvori' | t }}</button>
+    </header>
+
+    <div #frame class="frame" (wheel)="wheel($event, frame)">
+      <div class="board" [style.width.px]="strip().width">
+        @for (b of strip().bands; track $index) {
+          <div class="band" [class.alt]="b.tint" [style.left.px]="b.x" [style.width.px]="b.width">
+            <span class="era">{{ b.name ?? ('Bez ere' | t) }}</span>
+          </div>
+        }
+        <div class="line"></div>
+        @for (m of strip().marks; track m.event.id) {
+          <button type="button" class="mark" [class.up]="m.up" [style.left.px]="m.x" (click)="picked.emit(m.event.id)">
+            <span class="what">{{ m.event.title }}</span>
+            <span class="tick"></span>
+            <span class="dot"></span>
+            <span class="yr">{{ yearOf(m.event.year) }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <p class="hint">{{ 'klik na događaj ga pokazuje u hronici · točkić pomera lentu' | t }}</p>
+  </div>
+</div>
