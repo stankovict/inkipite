@@ -134,6 +134,9 @@ public final class InkLiteLauncher {
         }
         if (browser != null) {
             writeFirstPreferences();
+            if (!profileInUse()) {
+                clearCache();
+            }
             List<String> command = new ArrayList<>(List.of(browser, "--app=" + URL, "--user-data-dir=" + WINDOW,
                     "--no-first-run", "--no-default-browser-check"));
             if (!WINDOWS) {
@@ -210,6 +213,21 @@ public final class InkLiteLauncher {
         Path state = WINDOW.resolve("Local State");
         if (Files.notExists(state)) {
             Files.writeString(state, "{\"background_mode\":{\"enabled\":false}}\n");
+        }
+    }
+
+    /**
+     * Pages kept from an older version would show it again after an update. The window needs no
+     * cache between runs, so it starts without one; called only while no InkLite window is open.
+     */
+    private static void clearCache() throws IOException {
+        for (String dir : new String[] {"Cache", "Code Cache"}) {
+            Path cache = WINDOW.resolve("Default").resolve(dir);
+            if (Files.isDirectory(cache)) {
+                try (var paths = Files.walk(cache)) {
+                    paths.sorted(java.util.Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
+                }
+            }
         }
     }
 

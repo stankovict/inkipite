@@ -18,6 +18,15 @@ spring:
     properties:
       # facts and chronicle participants of many entries are loaded 50 at a time, not one query each
       hibernate.default_batch_fetch_size: 50
+  web:
+    resources:
+      cache:
+        # every file in the jar carries the same date (reproducible build), so a browser would keep an
+        # old index.html for years and show the previous version after an update; asking each time
+        # costs nothing on 127.0.0.1
+        use-last-modified: false
+        cachecontrol:
+          no-cache: true
   servlet:
     multipart:
       max-file-size: 20MB

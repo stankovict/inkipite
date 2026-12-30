@@ -62,6 +62,9 @@ open_window() {
     printf '%s\n' '{"translate":{"enabled":false},"browser":{"custom_chrome_frame":false}}' > "$WINDOW_DIR/Default/Preferences"
   [ -e "$WINDOW_DIR/Local State" ] ||
     printf '%s\n' '{"background_mode":{"enabled":false}}' > "$WINDOW_DIR/Local State"
+  # pages kept from an older version would show it again after an update; the window needs no cache
+  # between runs, so it starts without one (only when no InkLite window is open)
+  [ -L "$WINDOW_DIR/SingletonLock" ] || rm -rf "$WINDOW_DIR/Default/Cache" "$WINDOW_DIR/Default/Code Cache"
   # --class names the window under X11; on Wayland it is named after the address (see inklite.desktop)
   "$1" --app="$URL" --user-data-dir="$WINDOW_DIR" --class=InkLite \
     --no-first-run --no-default-browser-check >/dev/null 2>&1 &

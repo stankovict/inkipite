@@ -105,17 +105,23 @@ if ($appBrowser) {
     if (-not (Test-Path $state)) {
         Set-Content -Path $state -Value '{"background_mode":{"enabled":false}}' -Encoding ASCII
     }
-    # a window without tabs or address bar, with its own profile
-    Start-Process -FilePath $appBrowser -ArgumentList "--app=$Url",
-        "`"--user-data-dir=$WindowDir`"", '--no-first-run', '--no-default-browser-check'
-    # Closing the last window stops InkLite too. The browser keeps "lockfile" in the profile open
-    # while any of its windows is open, so the lock, not the process started above, says when they
-    # are all closed: Edge can end that process at once and go on in one of its own.
+    # while any of its windows is open, the browser keeps "lockfile" in the profile open
     $lock = Join-Path $WindowDir 'lockfile'
     function ProfileInUse {
         if (-not (Test-Path $lock)) { return $false }
         try { [IO.File]::Open($lock, 'Open', 'ReadWrite', 'None').Close(); return $false } catch { return $true }
     }
+    # pages kept from an older version would show it again after an update; the window needs no
+    # cache between runs, so it starts without one (only when no InkLite window is open)
+    if (-not (ProfileInUse)) {
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue `
+            (Join-Path $WindowDir 'Default\Cache'), (Join-Path $WindowDir 'Default\Code Cache')
+    }
+    # a window without tabs or address bar, with its own profile
+    Start-Process -FilePath $appBrowser -ArgumentList "--app=$Url",
+        "`"--user-data-dir=$WindowDir`"", '--no-first-run', '--no-default-browser-check'
+    # Closing the last window stops InkLite too. The lock, not the process started above, says when
+    # they are all closed: Edge can end that process at once and go on in one of its own.
     $seen = $false
     for ($i = 0; $i -lt 120; $i++) {
         if (ProfileInUse) { $seen = $true; break }
