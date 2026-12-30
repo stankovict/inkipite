@@ -181,7 +181,6 @@ export const EN: Record<string, string> = {
   "naslov nove knjige": "title of the new book",
   "naziv": "name",
   "neprijatelj": "enemy",
-  "nije obavezno": "optional",
   "nova era": "new era",
   "npr. Slobodno kraljevstvo severa": "e.g. Free Kingdom of the North",
   "npr. deca peska": "e.g. children of the sand",
@@ -326,4 +325,5 @@ export const EN: Record<string, string> = {
   "Ovo ne može da se vrati, osim iz kopije.": "This cannot be undone, except from a backup.",
   "Ugasiti InkLite?": "Stop InkLite?",
   "Sve je već sačuvano.": "Everything is already saved.",
+  "nije obavezno; [[Ime]] pravi vezu ka unosu": "optional; [[Name]] links to an entry",
 };

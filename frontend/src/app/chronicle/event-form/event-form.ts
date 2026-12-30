@@ -4,12 +4,13 @@ import { TYPES, WorldEntitySummary } from '../../world/world-entity.model';
 import { ChronicleService } from '../chronicle.service';
 import { ChronicleEvent, Era, EventRequest, Participant } from '../chronicle.model';
 import { I18n, TPipe } from '../../i18n/i18n';
+import { InkLinks } from '../../shared/link-suggest/link-suggest';
 import { fold } from '../../shared/fold';
 
 /** Writes a new event, or changes the one chosen in the timeline. */
 @Component({
   selector: 'app-event-form',
-  imports: [TPipe, ReactiveFormsModule],
+  imports: [TPipe, ReactiveFormsModule, InkLinks],
   templateUrl: './event-form.html',
   styleUrl: './event-form.css',
 })

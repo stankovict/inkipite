@@ -16,9 +16,9 @@ import { piecesOf } from './links';
   styles: `
     .xref { color: var(--vermilion); text-decoration: none; }
     a.xref:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-    .xref.missing { color: var(--faded); border-bottom: 1px dotted currentColor; cursor: help; }
+    .xref.missing { color: var(--faded); border-bottom: 1px dotted currentColor; }
     /* a name that belongs to more than one entry: red like a link, dotted until the kind is written */
-    .xref.many { border-bottom: 1px dotted currentColor; cursor: help; }
+    .xref.many { border-bottom: 1px dotted currentColor; }
   `,
 })
 export class LinkedText {

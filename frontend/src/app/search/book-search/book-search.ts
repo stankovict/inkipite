@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 import { SearchResult, SearchService } from '../search.service';
 import { EntityType, TYPES } from '../../world/world-entity.model';
+import { readableSnippet } from '../../shared/links';
 import { I18n, TPipe } from '../../i18n/i18n';
 
 interface Shown extends SearchResult {
@@ -110,12 +111,10 @@ export class BookSearch {
   }
 
   private shape(r: SearchResult): Shown {
-    const s = r.snippet ?? '';
     return {
       ...r,
-      before: s.slice(0, r.matchStart),
-      match: s.slice(r.matchStart, r.matchStart + r.matchLength),
-      after: s.slice(r.matchStart + r.matchLength),
+      // the snippet as it reads in the book, without the [[ ]] of links
+      ...readableSnippet(r.snippet ?? '', r.matchStart, r.matchLength),
       typeLabel: this.i18n.t(r.kind === 'BOOK' ? 'knjiga' : r.kind === 'EVENT' ? 'događaj' : (TYPES[r.kind as EntityType]?.label ?? '')),
     };
   }

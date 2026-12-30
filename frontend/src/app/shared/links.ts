@@ -47,3 +47,33 @@ export function piecesOf(text: string): TextPiece[] {
 export function plainText(text: string): string {
   return text.replace(LINK, (_, target: string, shown?: string) => (shown ?? splitKind(target.trim()).name).trim());
 }
+
+const START = '\u0001';
+const END = '\u0002';
+const MARKS = /[\u0001\u0002]/g;
+
+/**
+ * A search snippet as it reads, without [[ ]], with the found words still marked. The snippet may
+ * start or end in the middle of a link, and the found words may sit inside its brackets: a match in
+ * the hidden name of [[Aurelia|Aurelijine]] marks the shown word instead.
+ */
+export function readableSnippet(text: string, start: number, length: number): { before: string; match: string; after: string } {
+  let t = text.slice(0, start) + START + text.slice(start, start + length) + END + text.slice(start + length);
+  // the shown word of a link, marked whole when the found words sit in its hidden name
+  const shownOf = (hidden: string, shown: string) => {
+    const from = hidden.includes(START) || shown.includes(START);
+    const to = hidden.includes(END) || shown.includes(END);
+    return hidden.match(MARKS) ? (from ? START : '') + shown.replace(MARKS, '') + (to ? END : '') : shown;
+  };
+  // a link cut off at the front: "lia|Aurelijine]] karte" keeps "Aurelijine"
+  t = t.replace(/^([^[\]|]*)\|([^[\]]*?)\]\]/, (_, hidden: string, shown: string) => shownOf(hidden, shown));
+  t = t.replace(LINK, (_, target: string, shown?: string) => (shown === undefined ? splitKind(target.trim()).name : shownOf(target, shown)));
+  // brackets of a link cut off at either end of the snippet
+  t = t.replace(/\[\[|\]\]/g, '');
+  const a = t.indexOf(START);
+  const b = t.indexOf(END);
+  if (a < 0 || b < a) {
+    return { before: t.replace(MARKS, ''), match: '', after: '' };
+  }
+  return { before: t.slice(0, a), match: t.slice(a + 1, b), after: t.slice(b + 1).replace(MARKS, '') };
+}

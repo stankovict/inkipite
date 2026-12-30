@@ -10,12 +10,14 @@ import { ChronicleService } from '../chronicle.service';
 import { ChronicleEvent, Era, chaptersOf } from '../chronicle.model';
 import { EventForm } from '../event-form/event-form';
 import { EraList } from '../era-list/era-list';
+import { LinkedText } from '../../shared/linked-text';
+import { EntryIndex } from '../../shared/entry-index';
 import { I18n, TPipe } from '../../i18n/i18n';
 
 /** The chronicle of a book: the timeline on the left, writing events and eras on the right. */
 @Component({
   selector: 'app-chronicle-page',
-  imports: [TPipe, RouterLink, BookSearch, EventForm, EraList],
+  imports: [TPipe, RouterLink, LinkedText, BookSearch, EventForm, EraList],
   templateUrl: './chronicle-page.html',
   styleUrl: './chronicle-page.css',
 })
@@ -24,6 +26,7 @@ export class ChroniclePage {
   private readonly i18n = inject(I18n);
   private readonly chronicle = inject(ChronicleService);
   private readonly entityService = inject(WorldEntityService);
+  protected readonly entryIndex = inject(EntryIndex);
   readonly store = inject(WorldStore);
 
   readonly bookId = toSignal(this.route.paramMap.pipe(map((p) => p.get('bookId') ?? '')), { initialValue: '' });
@@ -53,6 +56,7 @@ export class ChroniclePage {
         untracked(() => {
           this.selected.set(null);
           this.reload();
+          this.entryIndex.load(id);
           this.entityService.list(id).subscribe({
             next: (list) => this.entries.set(list),
             error: () => this.entries.set([]),

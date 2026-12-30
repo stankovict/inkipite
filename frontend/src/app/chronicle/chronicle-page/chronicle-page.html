@@ -29,7 +29,8 @@
                 <div class="body inked">
                   <span class="what">{{ e.title }}</span>
                   @if (e.description) {
-                    <p class="desc">{{ e.description }}</p>
+                    <!-- a link opens its entry; only a click elsewhere on the event opens it for editing -->
+                    <p class="desc" (click)="$any($event.target).closest('a') && $event.stopPropagation()"><app-linked-text [text]="e.description" [entries]="entryIndex.byName()" /></p>
                   }
                   @if (e.entities.length) {
                     <p class="who">
