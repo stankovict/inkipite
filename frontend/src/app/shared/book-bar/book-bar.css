@@ -7,8 +7,8 @@
   display: flex;
   align-items: center;
   height: 34px;
-  /* the search button sits at the right end, see book-search.css */
-  padding: 0 190px 0 52px;
+  /* the search sits between the PDF and the ×, see book-search.css */
+  padding: 0 230px 0 52px;
   pointer-events: none;
 }
 
@@ -26,7 +26,7 @@
 }
 
 .link::first-letter { text-transform: uppercase; }
-.back { margin-right: auto; }
+.pdf { margin-left: auto; }
 
 /* under the pointer it turns red, with a hand-drawn underline */
 .link:hover, .link:focus-visible {
@@ -38,7 +38,35 @@
 /* a drawn ‹, like the arrows of the book picker */
 .arrow { width: 0.45rem; height: 0.45rem; border-left: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }
 
+/* closing the book: a × drawn in ink, at the very end of the top margin */
+.close {
+  pointer-events: auto;
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  margin-top: -13px;
+  color: var(--ink-soft);
+}
+
+.close::before, .close::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+.close::after { transform: rotate(-45deg); }
+.close:hover, .close:focus-visible { outline: none; color: var(--vermilion); }
+
 /* the pages scroll with the window here, so the links stay at the top of the page */
 @media (max-width: 960px) {
-  :host { position: absolute; padding: 0 170px 0 6px; }
+  :host { position: absolute; padding: 0 210px 0 6px; }
 }

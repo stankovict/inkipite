@@ -2,7 +2,8 @@
 .glass {
   position: fixed;
   top: 12px;
-  right: 40px;
+  /* left of the × that closes the book */
+  right: 56px;
   z-index: 16;
   display: inline-flex;
   align-items: center;
