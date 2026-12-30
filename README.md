@@ -6,7 +6,7 @@ InkLite keeps the worlds you write about (characters, places, peoples, lore, map
 
 > The interface is available in **Serbian** and **English** (switch at the bottom of the main menu). Only the app's own words are translated; what you write stays exactly as you wrote it.
 
-![The open book: introduction, contents and the world map](docs/screenshots/book.jpg)
+![Opening a book, following a link in the text and searching it](docs/demo.gif)
 
 ## Features
 
@@ -28,7 +28,7 @@ InkLite keeps the worlds you write about (characters, places, peoples, lore, map
 |---|---|
 | ![Library with the closed book](docs/screenshots/library.jpg) | ![A character's page](docs/screenshots/entry.jpg) |
 | ![A chapter with its filter and order](docs/screenshots/chapter.jpg) | ![The chronicle](docs/screenshots/chronicle.jpg) |
-| ![PDF export preview](docs/screenshots/pdf.jpg) | |
+| ![The open book: introduction, contents and the world map](docs/screenshots/book.jpg) | ![PDF export preview](docs/screenshots/pdf.jpg) |
 
 ## Getting started
 
@@ -116,7 +116,9 @@ On a book's first page choose **izvoz u PDF** (export to PDF), then **sačuvaj k
 
 A backup is made from the main menu, and automatically at start-up when the last one is older than a day. Each backup is a zip containing `database.zip`, `database.sql` and a `media/` folder. `database.zip` is the quickest way back. `database.sql` holds the same data as plain SQL, for the case where a newer version of InkLite can no longer open an older database file (see below).
 
-To restore on Linux (with the rpm or deb installer, stop InkLite with `/opt/inklite/bin/InkLite --stop` instead, and its jar is `/opt/inklite/lib/app/inklite.jar`):
+To restore, choose **Vrati iz kopije** (restore from a copy) in the main menu and pick a saved copy, or load one from disk. InkLite first makes a copy of the current state, so the restore itself can be undone. It reads `database.sql`, so a copy made by an older version works too.
+
+The manual steps below are only for the case where InkLite itself no longer starts. To restore by hand on Linux (with the rpm or deb installer, stop InkLite with `/opt/inklite/bin/InkLite --stop` instead, and its jar is `/opt/inklite/lib/app/inklite.jar`):
 
 ```bash
 ~/inklite/app/inklite-stop.sh
@@ -142,6 +144,29 @@ java -cp h2-*.jar org.h2.tools.RunScript -url "jdbc:h2:$HOME/inklite/data/inklit
 ```
 
 Then copy the `media` folder back as above and start InkLite.
+
+## How it's built
+
+```mermaid
+flowchart LR
+  subgraph PC["Your computer (nothing leaves it)"]
+    L["Launcher<br/>(InkLiteLauncher.java)"] -->|starts| S["Spring Boot server<br/>127.0.0.1:8765"]
+    L -->|opens| W["Browser window<br/>Chromium · Chrome · Edge<br/>--app mode, own profile"]
+    W -->|"REST /api/v1"| S
+    S --> DB[("H2 file database<br/>~/inklite/data")]
+    S --> M["Pictures<br/>~/inklite/media"]
+    S --> B["Daily backups<br/>~/inklite/backups"]
+  end
+```
+
+The Angular app is built into the jar and served by Spring Boot; the launcher starts the server and opens it in a window of its own. A few decisions behind it:
+
+- **Offline and local only.** A worldbuilding notebook holds unpublished writing, so it never needs an account or the network. The server listens on `127.0.0.1` only, and `LocalOnlyFilter` refuses requests addressed to any other `Host` and changes sent from another site (by their `Origin`), so another web page in the browser cannot reach or change your books.
+- **H2 in a file, schema by Flyway.** One embedded database needs no installation and lives next to the pictures in `~/inklite`. Every change to the schema is a numbered Flyway migration and Hibernate only validates it, so an old database is always brought forward the same way. Backups are taken with H2's own `BACKUP` (consistent while running) and also written as plain SQL, which any later H2 version can read; restoring loads that SQL and lets Flyway bring an older copy up to date.
+- **Closing the window stops the server.** A browser in app mode gives no exit code to wait for (Edge hands the window to another process at once), so the launcher watches the window profile's lock instead (`SingletonLock` on Linux, `lockfile` on Windows) and, when it is gone, asks the server to shut down cleanly over `POST /api/v1/shutdown`.
+- **Export and import of a book live in the frontend.** They use the same REST API as the pages, so no second code path in the backend has to follow every new kind of data; the zip is made with fflate, loaded only when needed. An import builds a new book step by step and removes it again if anything fails.
+- **A small, fast start.** Pages inside a book are lazy routes, preloaded after start, which keeps the initial bundle within its 500 kB budget; Angular runs zoneless, on signals. The interface texts are written in Serbian and looked up in an English dictionary; `scripts/check-i18n.mjs` lists any text that has no translation.
+- **Installers with Java inside.** `jlink` makes a small runtime and `jpackage` turns it into an msi, rpm and deb; a tag runs one GitHub Actions workflow that builds all of them on Windows, Fedora and Ubuntu and attaches them to a draft release.
 
 ## Development
 
