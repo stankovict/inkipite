@@ -18,6 +18,7 @@ export interface WorldEntitySummary {
   type: EntityType;
   name: string;
   epithet: string | null;
+  updatedAt: string;
 }
 
 export interface EntityImage {
@@ -33,7 +34,6 @@ export interface WorldEntity extends WorldEntitySummary {
   attributes: Attribute[];
   images: EntityImage[];
   createdAt: string;
-  updatedAt: string;
 }
 
 export interface WorldEntityRequest {

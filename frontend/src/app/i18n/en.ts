@@ -292,4 +292,12 @@ export const EN: Record<string, string> = {
   "vrati": "restore",
   "vraćam...": "restoring...",
   "pretraži": "search",
+  "traži u poglavlju...": "search this chapter...",
+  "Traži u poglavlju": "Search this chapter",
+  "Redosled": "Order",
+  "po imenu": "by name",
+  "po izmeni": "by last change",
+  "Vrsta": "Kind",
+  "sve": "all",
+  "Ništa ne odgovara.": "Nothing matches.",
 };

@@ -14,19 +14,44 @@
         <p class="error inked">{{ message }}</p>
       }
 
+      @if (showTools()) {
+        <div class="tools">
+          <input class="find" type="text" autocomplete="off" spellcheck="false" [value]="query()" (input)="query.set(find.value)" (keydown.escape)="query.set('')" #find
+                 [placeholder]="'traži u poglavlju...' | t" [attr.aria-label]="'Traži u poglavlju' | t" />
+          <span class="choice" role="group" [attr.aria-label]="'Redosled' | t">
+            <button type="button" [class.on]="sortBy() === 'name'" [attr.aria-pressed]="sortBy() === 'name'" (click)="sort('name')">{{ 'po imenu' | t }}</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" [class.on]="sortBy() === 'changed'" [attr.aria-pressed]="sortBy() === 'changed'" (click)="sort('changed')">{{ 'po izmeni' | t }}</button>
+          </span>
+          @if (s.types.length > 1) {
+            <span class="choice" role="group" [attr.aria-label]="'Vrsta' | t">
+              <button type="button" [class.on]="!typeFilter()" [attr.aria-pressed]="!typeFilter()" (click)="typeFilter.set(null)">{{ 'sve' | t }}</button>
+              @for (t of s.types; track t) {
+                <span aria-hidden="true">·</span>
+                <button type="button" [class.on]="typeFilter() === t" [attr.aria-pressed]="typeFilter() === t" (click)="typeFilter.set(t)">{{ types[t].label | t }}</button>
+              }
+            </span>
+          }
+        </div>
+      }
+
       <nav class="toc entries inked">
         @if (loading()) {
           <p class="empty">{{ 'Listam stranice...' | t }}</p>
         } @else {
-          @for (e of entries(); track e.id) {
+          @for (e of shown(); track e.id) {
             <a class="toc-row" [routerLink]="['/unos', e.id]">
               <span class="pil">¶</span>
               <span class="entry-name">{{ e.name }}</span>
               <span class="dots"></span>
-              <span class="num">{{ types[e.type].label | t }}</span>
+              <span class="num">{{ sortBy() === 'changed' ? changedOn(e) : (types[e.type].label | t) }}</span>
             </a>
           } @empty {
-            <p class="empty">{{ 'Ovo poglavlje je još prazno. Prvi unos dodaj desno.' | t }}</p>
+            @if (entries().length) {
+              <p class="empty">{{ 'Ništa ne odgovara.' | t }}</p>
+            } @else {
+              <p class="empty">{{ 'Ovo poglavlje je još prazno. Prvi unos dodaj desno.' | t }}</p>
+            }
           }
         }
       </nav>
