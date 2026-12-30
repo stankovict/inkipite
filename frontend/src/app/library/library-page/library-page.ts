@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, Injector, computed, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ProjectService } from '../../projects/project.service';
@@ -28,6 +28,7 @@ export class LibraryPage {
   private readonly backupService = inject(BackupService);
   private readonly system = inject(SystemService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
   readonly store = inject(WorldStore);
 
   private readonly cover = viewChild(BookCover);
@@ -149,6 +150,61 @@ export class LibraryPage {
       },
       error: () => this.fail(this.i18n.t('Kopija nije napravljena.')),
     });
+  }
+
+  /** export and import are loaded only when used, with the services they need */
+  private async transfer() {
+    const module = await import('../../book-transfer/book-transfer');
+    return { service: this.injector.get(module.BookTransfer), NotABookError: module.NotABookError };
+  }
+
+  /** the chosen book as one file, to send to someone or carry to another library */
+  async exportBook(): Promise<void> {
+    const book = this.store.world();
+    if (!book) {
+      return;
+    }
+    this.busy.set(true);
+    this.message.set(this.i18n.t('Pakujem knjigu...'));
+    try {
+      const { service } = await this.transfer();
+      const { blob, fileName } = await service.exportBook(book);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      // the browser has taken the file by now; the address is only freed a little later to be safe
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      this.done(this.i18n.t('Knjiga je spakovana u „{file}”.', { file: fileName }));
+    } catch {
+      this.fail(this.i18n.t('Knjiga nije izvezena.'));
+    }
+  }
+
+  /** a book from a file becomes a new book on the desk; nothing already here is changed */
+  async importBook(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) {
+      return;
+    }
+    this.busy.set(true);
+    this.message.set(this.i18n.t('Uvozim knjigu...'));
+    const { service, NotABookError } = await this.transfer();
+    try {
+      const names = this.store.books().map((b) => b.name);
+      const book = await service.importBook(file, names, (done, total) =>
+        this.message.set(this.i18n.t('Uvozim knjigu... {done} / {total}', { done, total })),
+      );
+      this.store.add(book);
+      this.done(this.i18n.t('Knjiga „{name}” je na stolu.', { name: book.name }));
+    } catch (e) {
+      this.fail(this.i18n.t(e instanceof NotABookError
+        ? 'Ovaj fajl nije knjiga izvezena iz InkLite-a.'
+        : 'Knjiga nije uvezena. Ništa nije ostalo napola upisano.'));
+    }
   }
 
   /** every book may have changed, so the desk reads them all again */

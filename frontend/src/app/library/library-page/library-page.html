@@ -16,6 +16,7 @@
       </form>
     } @else {
       <button type="button" class="menu-link" (click)="adding.set(true)">{{ '+ nova knjiga' | t }}</button>
+      <button type="button" class="menu-link" (click)="importInput.click()" [disabled]="busy()">{{ 'uvezi knjigu' | t }}</button>
     }
 
     @if (store.world(); as book) {
@@ -27,6 +28,7 @@
       @if (coverUrl()) {
         <button type="button" class="menu-link" (click)="removeCover()">{{ 'skini sliku sa korica' | t }}</button>
       }
+      <button type="button" class="menu-link" (click)="exportBook()" [disabled]="busy()">{{ 'izvezi ovu knjigu' | t }}</button>
       <button type="button" class="menu-link quiet" (click)="deleteBook()">{{ 'izbriši ovu knjigu' | t }}</button>
     }
 
@@ -68,6 +70,7 @@
     }
   </section>
 
+  <input #importInput type="file" hidden accept=".zip,application/zip" (change)="importBook($event)" />
   <input #coverInput type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" (change)="uploadCover($event)" />
 
   @if (stopped()) {
