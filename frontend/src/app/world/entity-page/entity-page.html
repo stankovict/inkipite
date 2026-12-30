@@ -85,9 +85,9 @@
         <div class="bio inked">
           @if (firstLetter()) {
             <app-illuminated-initial [letter]="firstLetter()" tone="vermilion" />
-            <p>{{ firstRest() }}</p>
+            <p><app-linked-text [text]="firstParagraph()" [entries]="entryIndex.byName()" dropFirst /></p>
             @for (p of otherParagraphs(); track $index) {
-              <p>{{ p }}</p>
+              <p><app-linked-text [text]="p" [entries]="entryIndex.byName()" /></p>
             }
           } @else {
             <p class="empty">{{ 'Ova strana je još prazna.' | t }}</p>
@@ -96,7 +96,7 @@
       } @else {
         <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
           <textarea formControlName="content" rows="16"
-                    [placeholder]="'Piši slobodno. Prazan red između pasusa pravi novi pasus.' | t"></textarea>
+                    [placeholder]="'Piši slobodno. Prazan red pravi novi pasus, a [[Ime]] vezu ka drugom unosu.' | t"></textarea>
           <div class="actions">
             <button type="submit" class="seal" [disabled]="saving()">{{ 'sačuvaj' | t }}</button>
             <button type="button" (click)="cancel()">{{ 'odustani' | t }}</button>

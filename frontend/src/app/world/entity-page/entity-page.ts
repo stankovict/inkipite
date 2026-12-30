@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormBuilder, FormGroup, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -11,6 +11,10 @@ import { BookSearch } from '../../search/book-search/book-search';
 import { MarginNotes } from '../../notes/margin-notes/margin-notes';
 import { EntityEvents } from '../../chronicle/entity-events/entity-events';
 import { paragraphsOf } from '../../shared/paragraphs';
+import { plainText } from '../../shared/links';
+import { LinkedText } from '../../shared/linked-text';
+import { BookNav } from '../../shared/book-bar/book-nav';
+import { EntryIndex } from '../../shared/entry-index';
 import { WorldStore } from '../world-store';
 import { WorldEntityService } from '../world-entity.service';
 import { Attribute, EntityType, SECTIONS, TYPES, WorldEntity, sectionOf } from '../world-entity.model';
@@ -22,7 +26,7 @@ type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<
 /** One entry of the book, laid out like a page about a character in a manuscript. */
 @Component({
   selector: 'app-entity-page',
-  imports: [TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, BookSearch, MarginNotes, EntityEvents],
+  imports: [LinkedText, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, BookSearch, MarginNotes, EntityEvents],
   templateUrl: './entity-page.html',
   styleUrl: './entity-page.css',
   host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
@@ -59,8 +63,11 @@ export class EntityPage implements HasUnsavedChanges {
   });
   readonly facts = computed(() => (this.entity()?.attributes ?? []).filter((a) => a.value));
   readonly paragraphs = computed(() => paragraphsOf(this.entity()?.content));
-  readonly firstLetter = computed(() => this.paragraphs()[0]?.charAt(0) ?? '');
-  readonly firstRest = computed(() => this.paragraphs()[0]?.slice(1) ?? '');
+  // the initial is the first letter as the text reads, even when it opens with a [[link]]
+  readonly firstLetter = computed(() => plainText(this.paragraphs()[0] ?? '').charAt(0));
+  readonly firstParagraph = computed(() => this.paragraphs()[0] ?? '');
+  /** every entry of the book, for the [[links]] in the text */
+  protected readonly entryIndex = inject(EntryIndex);
   readonly otherParagraphs = computed(() => this.paragraphs().slice(1));
 
   readonly form = this.fb.nonNullable.group({
@@ -76,6 +83,15 @@ export class EntityPage implements HasUnsavedChanges {
   }
 
   constructor() {
+    // the step back at the top left leads to this entry's chapter
+    const nav = inject(BookNav);
+    effect(() => {
+      const e = this.entity();
+      const s = this.section();
+      nav.entryUp.set(e && s ? { label: s.title, link: ['/knjiga', e.projectId, 'odeljak', s.slug] } : null);
+    });
+    inject(DestroyRef).onDestroy(() => nav.entryUp.set(null));
+
     this.route.paramMap
       .pipe(
         switchMap((params) => this.entityService.get(params.get('id') ?? '')),
@@ -84,6 +100,7 @@ export class EntityPage implements HasUnsavedChanges {
       .subscribe({
         next: (entity) => {
           this.store.ensure(entity.projectId);
+          this.entryIndex.load(entity.projectId);
           this.entity.set(entity);
           this.editing.set(false);
           this.error.set(null);

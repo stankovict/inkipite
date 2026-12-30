@@ -5,6 +5,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ProjectService } from '../../projects/project.service';
 import { IlluminatedInitial } from '../../shared/illuminated-initial/illuminated-initial';
 import { paragraphsOf } from '../../shared/paragraphs';
+import { plainText } from '../../shared/links';
+import { LinkedText } from '../../shared/linked-text';
+import { EntryIndex } from '../../shared/entry-index';
 import { WorldStore } from '../../world/world-store';
 import { WorldEntityService } from '../../world/world-entity.service';
 import { EntityType, SECTIONS } from '../../world/world-entity.model';
@@ -19,7 +22,7 @@ import { HasUnsavedChanges } from '../../shared/unsaved-changes';
 /** The first spread of a book: title, introduction and contents on the left, map on the right. */
 @Component({
   selector: 'app-codex-page',
-  imports: [TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, BookSearch, MarginNotes, BookMap],
+  imports: [LinkedText, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, BookSearch, MarginNotes, BookMap],
   templateUrl: './codex-page.html',
   styleUrl: './codex-page.css',
   host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
@@ -49,8 +52,11 @@ export class CodexPage implements HasUnsavedChanges {
   readonly eventCount = computed(() => toRoman(this.eventTotal()));
 
   readonly paragraphs = computed(() => paragraphsOf(this.world()?.description));
-  readonly firstLetter = computed(() => this.paragraphs()[0]?.charAt(0) ?? '');
-  readonly firstRest = computed(() => this.paragraphs()[0]?.slice(1) ?? '');
+  // the initial is the first letter as the text reads, even when it opens with a [[link]]
+  readonly firstLetter = computed(() => plainText(this.paragraphs()[0] ?? '').charAt(0));
+  readonly firstParagraph = computed(() => this.paragraphs()[0] ?? '');
+  /** every entry of the book, for the [[links]] in the text */
+  protected readonly entryIndex = inject(EntryIndex);
   readonly otherParagraphs = computed(() => this.paragraphs().slice(1));
 
   /** the table of contents with how many entries each chapter has, in roman numerals */
@@ -73,6 +79,7 @@ export class CodexPage implements HasUnsavedChanges {
       const id = params.get('bookId');
       if (id) {
         this.store.ensure(id);
+        this.entryIndex.load(id);
       }
     });
     effect(() => {

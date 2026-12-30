@@ -4,6 +4,7 @@ import { BookRelation } from '../world/relation.model';
 import { ChronicleEvent, Era, chaptersOf } from '../chronicle/chronicle.model';
 import { Marker } from '../map/map.service';
 import { paragraphsOf } from '../shared/paragraphs';
+import { plainText } from '../shared/links';
 
 /**
  * The printed book is a list of blocks. Each block is measured once, then the blocks are packed
@@ -86,7 +87,7 @@ export function buildBlocks(c: BookContent): Block[] {
           kind: 'event',
           year: ev.year === null ? '' : `${ev.year}.`,
           title: ev.title,
-          description: ev.description,
+          description: ev.description === null ? null : plainText(ev.description),
           who: ev.entities.map((p) => p.name).join(', '),
         });
       }
@@ -150,7 +151,8 @@ function pushLines(blocks: Block[], lines: Line[]): void {
 
 function pushParagraphs(blocks: Block[], text: string | null, tone: 'lapis' | 'vermilion'): void {
   let first = true;
-  for (const paragraph of paragraphsOf(text)) {
+  // [[links]] are for the screen; on paper only the words remain
+  for (const paragraph of paragraphsOf(text).map(plainText)) {
     for (const piece of splitLong(paragraph)) {
       if (first) {
         blocks.push({ kind: 'para', text: piece.slice(1), initial: piece.charAt(0), tone });

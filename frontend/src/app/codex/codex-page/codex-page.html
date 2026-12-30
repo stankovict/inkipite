@@ -16,9 +16,9 @@
         <div class="intro inked">
           @if (firstLetter()) {
             <app-illuminated-initial [letter]="firstLetter()" />
-            <p>{{ firstRest() }}</p>
+            <p><app-linked-text [text]="firstParagraph()" [entries]="entryIndex.byName()" dropFirst /></p>
             @for (p of otherParagraphs(); track $index) {
-              <p>{{ p }}</p>
+              <p><app-linked-text [text]="p" [entries]="entryIndex.byName()" /></p>
             }
           } @else {
             <p class="empty">{{ 'Ovde ide uvod u tvoj svet. Klikni „uredi” i napiši ga.' | t }}</p>
@@ -36,7 +36,7 @@
           <label>
             <span class="label">{{ 'Uvod' | t }}</span>
             <textarea formControlName="description" rows="4"
-                      [placeholder]="'Prazan red između pasusa pravi novi pasus.' | t"></textarea>
+                      [placeholder]="'Prazan red pravi novi pasus, a [[Ime]] vezu ka unosu.' | t"></textarea>
           </label>
           <div class="actions">
             <button type="submit" class="seal" [disabled]="saving()">{{ 'sačuvaj' | t }}</button>
