@@ -3,7 +3,7 @@ import { EN } from './en';
 
 export type Lang = 'sr' | 'en';
 
-const STORAGE_KEY = 'inklite.lang';
+const STORAGE_KEY = 'inkipite.lang';
 
 /**
  * The language of the app's own words (buttons, headings, hints). What you write yourself is never
@@ -42,7 +42,8 @@ export class I18n {
 
 function readStoredLang(): Lang {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'sr';
+    // a choice made while the app was still called InkLite counts too
+    return (localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem('inklite.lang')) === 'en' ? 'en' : 'sr';
   } catch {
     return 'sr';
   }

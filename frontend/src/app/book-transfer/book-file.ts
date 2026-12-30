@@ -4,11 +4,13 @@ import { EntityType } from '../world/world-entity.model';
  * One book in a single file: book.json with everything written, and the pictures beside it.
  * Ids inside are only keys that tie the parts together; an imported book gets new ones.
  */
-export const BOOK_FORMAT = 'inklite-book';
+export const BOOK_FORMAT = 'inkipite-book';
 export const BOOK_VERSION = 1;
+/** books exported before the app was renamed from InkLite: the same format under its old name */
+const OLD_FORMAT = 'inklite-book';
 
 export interface BookFile {
-  format: typeof BOOK_FORMAT;
+  format: typeof BOOK_FORMAT | typeof OLD_FORMAT;
   version: number;
   exportedAt: string;
   book: { name: string; description: string | null; cover: string | null; map: string | null; notes: string[] };
@@ -47,12 +49,12 @@ export function pictureFile(path: string, bytes: Uint8Array): File {
 /** a name that every system accepts as a file name */
 export function fileNameFor(bookName: string): string {
   const safe = bookName.replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim() || 'knjiga';
-  return `${safe}.inklite.zip`;
+  return `${safe}.inkipite.zip`;
 }
 
 /** true if the parsed json looks like a book this version can read */
 export function isBookFile(value: unknown): value is BookFile {
   const v = value as Partial<BookFile> | null;
-  return !!v && v.format === BOOK_FORMAT && typeof v.version === 'number' && v.version <= BOOK_VERSION
+  return !!v && (v.format === BOOK_FORMAT || v.format === OLD_FORMAT) && typeof v.version === 'number' && v.version <= BOOK_VERSION
     && !!v.book && Array.isArray(v.entries) && Array.isArray(v.relations) && Array.isArray(v.events);
 }

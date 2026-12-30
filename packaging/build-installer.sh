@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Makes an InkLite installer with its own Java inside, so users need nothing else:
+# Makes an Inkipite installer with its own Java inside, so users need nothing else:
 #   ./packaging/build-installer.sh rpm        Fedora and relatives   (needs rpm-build)
 #   ./packaging/build-installer.sh deb        Ubuntu, Debian         (needs dpkg-deb, fakeroot)
 #   ./packaging/build-installer.sh msi        Windows                (needs WiX 3, only on Windows)
@@ -58,23 +58,23 @@ if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
   exit 1
 fi
 
-# the jar install.sh built; CI gives its own with INKLITE_JAR
-JAR="${INKLITE_JAR:-$(ls "$ROOT"/backend/target/*.jar 2>/dev/null | grep -v -- '-plain' | head -n 1 || true)}"
+# the jar install.sh built; CI gives its own with INKIPITE_JAR
+JAR="${INKIPITE_JAR:-$(ls "$ROOT"/backend/target/*.jar 2>/dev/null | grep -v -- '-plain' | head -n 1 || true)}"
 if [ -z "$JAR" ] || [ ! -f "$JAR" ]; then
   echo "Nema gotovog jara. Prvo pokreni ./scripts/install.sh"
   exit 1
 fi
 
-echo "InkLite $VERSION, $TYPE, iz $JAR"
+echo "Inkipite $VERSION, $TYPE, iz $JAR"
 rm -rf "$BUILD"
 mkdir -p "$BUILD/input" "$BUILD/classes" "$OUT"
 
 echo "1/4  Pravim pokretač..."
 # --release 21: it runs on the Java 21 runtime below even if a newer JDK compiles it
-"$JAVAC" --release 21 -d "$(np "$BUILD/classes")" "$(np "$PKG/launcher/InkLiteLauncher.java")"
-"$JAR_TOOL" --create --file "$(np "$BUILD/input/inklite-launcher.jar")" --main-class InkLiteLauncher \
+"$JAVAC" --release 21 -d "$(np "$BUILD/classes")" "$(np "$PKG/launcher/InkipiteLauncher.java")"
+"$JAR_TOOL" --create --file "$(np "$BUILD/input/inkipite-launcher.jar")" --main-class InkipiteLauncher \
   -C "$(np "$BUILD/classes")" .
-cp "$JAR" "$BUILD/input/inklite.jar"
+cp "$JAR" "$BUILD/input/inkipite.jar"
 
 echo "2/4  Biram delove Jave..."
 # Spring, Hibernate, Tomcat and H2 reach some modules only by reflection, which jdeps cannot see,
@@ -84,7 +84,7 @@ MODULES+=",java.net.http,java.prefs,java.rmi,java.scripting,java.security.jgss,j
 MODULES+=",java.transaction.xa,java.xml,jdk.charsets,jdk.crypto.ec,jdk.localedata,jdk.management"
 MODULES+=",jdk.naming.dns,jdk.net,jdk.unsupported,jdk.zipfs"
 mkdir -p "$BUILD/unpacked"
-(cd "$BUILD/unpacked" && "$JAR_TOOL" xf "$(np "$BUILD/input/inklite.jar")")
+(cd "$BUILD/unpacked" && "$JAR_TOOL" xf "$(np "$BUILD/input/inkipite.jar")")
 if [ -d "$BUILD/unpacked/BOOT-INF/classes" ]; then
   FOUND="$("$JDEPS" --ignore-missing-deps -q --multi-release 21 --print-module-deps \
             --class-path "$(np "$BUILD/unpacked/BOOT-INF/lib")/*" \
@@ -104,12 +104,12 @@ if [ "${SKIP_SMOKE:-}" != 1 ]; then
   echo "     Probno pokretanje..."
   SMOKE_HOME="$BUILD/smoke-home"; mkdir -p "$SMOKE_HOME"
   RJAVA="$BUILD/runtime/bin/java"; $WINDOWS && RJAVA="$RJAVA.exe"
-  "$RJAVA" "-Duser.home=$(np "$SMOKE_HOME")" -jar "$(np "$BUILD/input/inklite.jar")" \
-    --server.port=18765 --inklite.allowed-hosts=127.0.0.1:18765 > "$BUILD/smoke.log" 2>&1 &
+  "$RJAVA" "-Duser.home=$(np "$SMOKE_HOME")" -jar "$(np "$BUILD/input/inkipite.jar")" \
+    --server.port=18765 --inkipite.allowed-hosts=127.0.0.1:18765 > "$BUILD/smoke.log" 2>&1 &
   SMOKE_PID=$!
   ok=false
   for _ in $(seq 1 120); do
-    if [[ "$(curl -sf --max-time 1 http://127.0.0.1:18765/api/v1/ping || true)" == *inklite* ]]; then ok=true; break; fi
+    if [[ "$(curl -sf --max-time 1 http://127.0.0.1:18765/api/v1/ping || true)" == *inkipite* ]]; then ok=true; break; fi
     kill -0 "$SMOKE_PID" 2>/dev/null || break
     sleep 0.5
   done
@@ -126,27 +126,27 @@ fi
 
 echo "4/4  Pakujem ($TYPE)..."
 ARGS=(--type "$TYPE" --dest "$(np "$OUT")"
-  --name InkLite --app-version "$VERSION"
+  --name Inkipite --app-version "$VERSION"
   --vendor "Teodora Stankovic" --copyright "Copyright 2026 Teodora Stankovic, GPL-3.0-or-later"
   --description "Offline worldbuilding codex styled like an illuminated manuscript"
-  --input "$(np "$BUILD/input")" --main-jar inklite-launcher.jar --main-class InkLiteLauncher
+  --input "$(np "$BUILD/input")" --main-jar inkipite-launcher.jar --main-class InkipiteLauncher
   --runtime-image "$(np "$BUILD/runtime")")
-[ "$TYPE" != app-image ] && ARGS+=(--license-file "$(np "$ROOT/LICENSE")" --about-url "https://github.com/stankovict/inklite")
+[ "$TYPE" != app-image ] && ARGS+=(--license-file "$(np "$ROOT/LICENSE")" --about-url "https://github.com/stankovict/inkipite")
 
 if $WINDOWS; then
-  ARGS+=(--icon "$(np "$PKG/inklite.ico")")
+  ARGS+=(--icon "$(np "$PKG/inkipite.ico")")
   if [ "$TYPE" != app-image ]; then
-    # per-user: no administrator needed, like the data in %USERPROFILE%\inklite.
+    # per-user: no administrator needed, like the data in %USERPROFILE%\inkipite.
     # The upgrade UUID must never change: it is how Windows knows a new version replaces the old one.
-    ARGS+=(--win-per-user-install --win-menu --win-menu-group InkLite --win-shortcut
+    ARGS+=(--win-per-user-install --win-menu --win-menu-group Inkipite --win-shortcut
       --win-upgrade-uuid 451e470d-3424-4a5a-9317-0e258ecc378a
-      --add-launcher "Ugasi InkLite=$(np "$PKG/windows/stop.properties")")
+      --add-launcher "Ugasi Inkipite=$(np "$PKG/windows/stop.properties")")
   fi
 else
-  ARGS+=(--icon "$(np "$ROOT/scripts/inklite.png")")
+  ARGS+=(--icon "$(np "$ROOT/scripts/inkipite.png")")
   if [ "$TYPE" != app-image ]; then
-    # packaging/linux holds the menu entry, with StartupWMClass and "Ugasi InkLite"
-    ARGS+=(--linux-package-name inklite --linux-shortcut --linux-menu-group "Office"
+    # packaging/linux holds the menu entry, with StartupWMClass and "Ugasi Inkipite"
+    ARGS+=(--linux-package-name inkipite --linux-shortcut --linux-menu-group "Office"
       --linux-app-category office --resource-dir "$(np "$PKG/linux")")
     [ "$TYPE" = rpm ] && ARGS+=(--linux-rpm-license-type "GPL-3.0-or-later")
     [ "$TYPE" = deb ] && ARGS+=(--linux-deb-maintainer "stankovict@users.noreply.github.com")

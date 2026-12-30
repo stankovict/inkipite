@@ -207,7 +207,7 @@ export class LibraryPage {
       this.done(this.i18n.t('Knjiga „{name}” je na stolu.', { name: book.name }));
     } catch (e) {
       this.fail(this.i18n.t(e instanceof NotABookError
-        ? 'Ovaj fajl nije knjiga izvezena iz InkLite-a.'
+        ? 'Ovaj fajl nije knjiga izvezena iz Inkipite-a.'
         : 'Knjiga nije uvezena. Ništa nije ostalo napola upisano.'));
     }
   }
@@ -220,14 +220,14 @@ export class LibraryPage {
     this.done(this.i18n.t('Vraćeno. Stanje od pre vraćanja je sačuvano kao {name}.', { name: before.fileName }));
   }
 
-  /** stops InkLite from inside the app, so nobody has to look for the stop shortcut */
+  /** stops Inkipite from inside the app, so nobody has to look for the stop shortcut */
   async stop(): Promise<void> {
-    if (!(await this.ask.ask({ text: this.i18n.t('Ugasiti InkLite?'), detail: this.i18n.t('Sve je već sačuvano.'), yes: 'ugasi' }))) {
+    if (!(await this.ask.ask({ text: this.i18n.t('Ugasiti Inkipite?'), detail: this.i18n.t('Sve je već sačuvano.'), yes: 'ugasi' }))) {
       return;
     }
     this.system.shutdown().subscribe({
       next: () => this.stopped.set(true),
-      error: () => this.error.set(this.i18n.t('InkLite nije uspeo da se ugasi.')),
+      error: () => this.error.set(this.i18n.t('Inkipite nije uspeo da se ugasi.')),
     });
   }
 

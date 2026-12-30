@@ -2,7 +2,7 @@
   <app-candle-light />
 
   <aside class="menu">
-    <h1 class="brand gilded">InkLite</h1>
+    <h1 class="brand gilded">Inkipite</h1>
 
     <app-book-picker />
 
@@ -50,7 +50,7 @@
       <p class="note">{{ 'Kopija se pravi i sama, jednom dnevno, kad pokreneš aplikaciju.' | t }}</p>
     }
 
-    <button type="button" class="menu-link quiet" (click)="stop()">{{ 'ugasi InkLite' | t }}</button>
+    <button type="button" class="menu-link quiet" (click)="stop()">{{ 'ugasi Inkipite' | t }}</button>
 
     @if (message(); as m) {
       <p class="note">{{ m }}</p>
@@ -75,7 +75,7 @@
 
   @if (stopped()) {
     <div class="stopped" role="status">
-      <strong>{{ 'InkLite je ugašen.' | t }}</strong>
+      <strong>{{ 'Inkipite je ugašen.' | t }}</strong>
       <span>{{ 'Sve je sačuvano. Možeš da zatvoriš ovaj prozor.' | t }}</span>
     </div>
   }

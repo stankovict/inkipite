@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds InkLite into one jar and installs it with a launcher icon (install-app.sh).
-# For developers: it needs Node.js and a JDK. To only use InkLite, take the ready-made Linux package instead.
+# Builds Inkipite into one jar and installs it with a launcher icon (install-app.sh).
+# For developers: it needs Node.js and a JDK. To only use Inkipite, take the ready-made Linux package instead.
 # Run it again after every change you want in the installed app.
 set -euo pipefail
 
@@ -17,7 +17,7 @@ java_ok() {
 }
 
 if ! command -v java >/dev/null 2>&1 || ! java_ok; then
-  echo "InkLite traži Javu 21 ili noviju. Proveri sa: java -version"
+  echo "Inkipite traži Javu 21 ili noviju. Proveri sa: java -version"
   exit 1
 fi
 

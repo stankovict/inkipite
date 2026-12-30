@@ -1,10 +1,12 @@
-# InkLite
+# Inkipite
 
-[![Testovi](https://github.com/stankovict/inklite/actions/workflows/testovi.yml/badge.svg)](https://github.com/stankovict/inklite/actions/workflows/testovi.yml)
+[![Testovi](https://github.com/stankovict/inkipite/actions/workflows/testovi.yml/badge.svg)](https://github.com/stankovict/inkipite/actions/workflows/testovi.yml)
 
 **A private, offline worldbuilding codex styled like an illuminated manuscript.**
 
-InkLite keeps the worlds you write about (characters, places, peoples, lore, maps and history) in books that live on your own computer. There are no accounts, no cloud and no telemetry. It runs as a small local server and opens in a window of its own.
+> Inkipite was called **InkLite** up to version 1.2. On its first start it moves your books from `~/inklite` to `~/inkipite` by itself, and books exported from InkLite can still be imported.
+
+Inkipite keeps the worlds you write about (characters, places, peoples, lore, maps and history) in books that live on your own computer. There are no accounts, no cloud and no telemetry. It runs as a small local server and opens in a window of its own.
 
 > The interface is available in **Serbian** and **English** (switch at the bottom of the main menu). Only the app's own words are translated; what you write stays exactly as you wrote it.
 
@@ -40,19 +42,19 @@ InkLite keeps the worlds you write about (characters, places, peoples, lore, map
 - **JDK 21 or newer** (for example [Eclipse Temurin](https://adoptium.net)); the exact version is `java.version` in `backend/pom.xml`
 - **Node.js** (current LTS)
 - **Git**
-- Chromium or Google Chrome to see InkLite in its own window while developing (Firefox works too, in a tab)
+- Chromium or Google Chrome to see Inkipite in its own window while developing (Firefox works too, in a tab)
 
-### Installers (to use InkLite)
+### Installers (to use Inkipite)
 
-The easiest way. Java comes inside, so nothing else is needed. Take the file for your system from [Releases](https://github.com/stankovict/inklite/releases):
+The easiest way. Java comes inside, so nothing else is needed. Take the file for your system from [Releases](https://github.com/stankovict/inkipite/releases):
 
-- **Windows:** `InkLite-<version>.msi`. Double-click it; no administrator is needed. InkLite appears in the Start menu and on the desktop, with **Ugasi InkLite** (stop InkLite) in the Start menu.
-- **Fedora:** `inklite-<version>-1.x86_64.rpm`, installed with `sudo dnf install ./inklite-*.rpm`.
-- **Ubuntu 24.04+ / Debian 13+:** `inklite_<version>_amd64.deb`, installed with `sudo apt install ./inklite_*.deb`.
+- **Windows:** `Inkipite-<version>.msi`. Double-click it; no administrator is needed. Inkipite appears in the Start menu and on the desktop, with **Ugasi Inkipite** (stop Inkipite) in the Start menu.
+- **Fedora:** `inkipite-<version>-1.x86_64.rpm`, installed with `sudo dnf install ./inkipite-*.rpm`.
+- **Ubuntu 24.04+ / Debian 13+:** `inkipite_<version>_amd64.deb`, installed with `sudo apt install ./inkipite_*.deb`.
 
-InkLite opens in a window of its own, through Edge on Windows and Chromium or Chrome on Linux when one is installed (otherwise in an ordinary browser tab). Closing the window stops InkLite. On Linux, right-clicking the icon also offers **Ugasi InkLite**.
+Inkipite opens in a window of its own, through Edge on Windows and Chromium or Chrome on Linux when one is installed (otherwise in an ordinary browser tab). Closing the window stops Inkipite. On Linux, right-clicking the icon also offers **Ugasi Inkipite**.
 
-To update, stop InkLite and install the newer file the same way. Your books stay where they are; removing InkLite does not remove them either.
+To update, stop Inkipite and install the newer file the same way. Your books stay where they are; removing Inkipite does not remove them either.
 
 The installers are not signed, so Windows may say *Windows protected your PC*: choose *More info*, then *Run anyway*.
 
@@ -60,27 +62,27 @@ The installers are not signed, so Windows may say *Windows protected your PC*: c
 
 For computers that already have Java. You need **Java 21 or newer** ([Eclipse Temurin](https://adoptium.net), or `openjdk` 21+ from your Linux package manager). Nothing is built on your computer.
 
-- **Windows:** unzip `InkLite-windows-<version>.zip` and double-click **Instaliraj InkLite.cmd** (install InkLite). It adds **InkLite** to the desktop and the Start menu, together with **Ugasi InkLite** (stop InkLite).
-- **Linux:** unpack `InkLite-linux-<version>.tar.gz` and run `./install-app.sh` in that folder. It adds **InkLite** to your application menu; right-clicking the icon also offers **Ugasi InkLite**.
+- **Windows:** unzip `Inkipite-windows-<version>.zip` and double-click **Instaliraj Inkipite.cmd** (install Inkipite). It adds **Inkipite** to the desktop and the Start menu, together with **Ugasi Inkipite** (stop Inkipite).
+- **Linux:** unpack `Inkipite-linux-<version>.tar.gz` and run `./install-app.sh` in that folder. It adds **Inkipite** to your application menu; right-clicking the icon also offers **Ugasi Inkipite**.
 
 To update, install the newer package the same way. Your books stay where they are.
 
-### Building from source (to develop InkLite)
+### Building from source (to develop Inkipite)
 
 This needs the full requirements above.
 
 **Linux:**
 
 ```bash
-git clone https://github.com/stankovict/inklite.git
-cd inklite
+git clone https://github.com/stankovict/inkipite.git
+cd inkipite
 (cd frontend && npm install)
 ./scripts/install.sh
 ```
 
-The installer builds a single jar, copies it to `~/inklite/app` and adds **InkLite** to your application menu. Run `install.sh` again to update after pulling changes.
+The installer builds a single jar, copies it to `~/inkipite/app` and adds **Inkipite** to your application menu. Run `install.sh` again to update after pulling changes.
 
-The launcher opens InkLite in a window of its own (no tabs, no address bar) through Chromium or Google Chrome, with a separate browser profile in `~/inklite/window`, so it never mixes with your everyday browser. Closing that window stops InkLite too. Without either, it opens a Firefox tab, or the default browser. To pick another browser, set `INKLITE_BROWSER`, for example `INKLITE_BROWSER=firefox ~/inklite/app/inklite.sh`. On Windows the window opens through Edge.
+The launcher opens Inkipite in a window of its own (no tabs, no address bar) through Chromium or Google Chrome, with a separate browser profile in `~/inkipite/window`, so it never mixes with your everyday browser. Closing that window stops Inkipite too. Without either, it opens a Firefox tab, or the default browser. To pick another browser, set `INKIPITE_BROWSER`, for example `INKIPITE_BROWSER=firefox ~/inkipite/app/inkipite.sh`. On Windows the window opens through Edge.
 
 **Windows:** clone the repository and double-click `scripts\windows\install.cmd`. It builds the app and installs it the same way as the package.
 
@@ -90,11 +92,11 @@ The launcher opens InkLite in a window of its own (no tabs, no address bar) thro
 
 **Releases:** pushing a tag (`git tag v1.0.1 && git push origin v1.0.1`) starts `.github/workflows/release.yml`. It builds the jar, the zip and tar.gz packages, the rpm (on Fedora), the deb and the msi (on Windows), and attaches them all to a draft release for that tag, to check and publish. The same workflow can be started by hand from the Actions tab to try everything without publishing; the files then stay under that run.
 
-## Using InkLite
+## Using Inkipite
 
 ### Where your data lives
 
-Everything is kept in an `inklite` folder in your home directory (`~/inklite` on Linux, `C:\Users\<you>\inklite` on Windows):
+Everything is kept in an `inkipite` folder in your home directory (`~/inkipite` on Linux, `C:\Users\<you>\inkipite` on Windows):
 
 | Folder | Contents |
 |---|---|
@@ -102,14 +104,14 @@ Everything is kept in an `inklite` folder in your home directory (`~/inklite` on
 | `media/` | covers, portraits, gallery images and maps |
 | `backups/` | backup zips: the 10 newest, plus the newest of each of the last 8 weeks |
 | `logs/` | server log (set aside and zipped at 5 MB, old pieces removed after 7 days) |
-| `app/` | the application installed from a zip or tar.gz package (the installers put it in `/opt/inklite` or `%LOCALAPPDATA%\InkLite` instead) |
-| `window/` | the browser profile of the InkLite window |
+| `app/` | the application installed from a zip or tar.gz package (the installers put it in `/opt/inkipite` or `%LOCALAPPDATA%\Inkipite` instead) |
+| `window/` | the browser profile of the Inkipite window |
 
 Each computer has its own library. To move your books to another computer, make a backup on one and restore it on the other.
 
 ### Privacy
 
-The server listens only on `127.0.0.1:8765`. Other devices on your network cannot reach it, and InkLite never connects to the internet.
+The server listens only on `127.0.0.1:8765`. Other devices on your network cannot reach it, and Inkipite never connects to the internet.
 
 ### PDF export
 
@@ -117,55 +119,55 @@ On a book's first page choose **izvoz u PDF** (export to PDF), then **sačuvaj k
 
 ### Backups and restoring
 
-A backup is made from the main menu, and automatically at start-up when the last one is older than a day. Each backup is a zip containing `database.zip`, `database.sql` and a `media/` folder. `database.zip` is the quickest way back. `database.sql` holds the same data as plain SQL, for the case where a newer version of InkLite can no longer open an older database file (see below).
+A backup is made from the main menu, and automatically at start-up when the last one is older than a day. Each backup is a zip containing `database.zip`, `database.sql` and a `media/` folder. `database.zip` is the quickest way back. `database.sql` holds the same data as plain SQL, for the case where a newer version of Inkipite can no longer open an older database file (see below).
 
-To restore, choose **Vrati iz kopije** (restore from a copy) in the main menu and pick a saved copy, or load one from disk. InkLite first makes a copy of the current state, so the restore itself can be undone. It reads `database.sql`, so a copy made by an older version works too.
+To restore, choose **Vrati iz kopije** (restore from a copy) in the main menu and pick a saved copy, or load one from disk. Inkipite first makes a copy of the current state, so the restore itself can be undone. It reads `database.sql`, so a copy made by an older version works too.
 
-The manual steps below are only for the case where InkLite itself no longer starts. To restore by hand on Linux (with the rpm or deb installer, stop InkLite with `/opt/inklite/bin/InkLite --stop` instead, and its jar is `/opt/inklite/lib/app/inklite.jar`):
+The manual steps below are only for the case where Inkipite itself no longer starts. To restore by hand on Linux (with the rpm or deb installer, stop Inkipite with `/opt/inkipite/bin/Inkipite --stop` instead, and its jar is `/opt/inkipite/lib/app/inkipite.jar`):
 
 ```bash
-~/inklite/app/inklite-stop.sh
-mkdir -p /tmp/inklite-restore && cd /tmp/inklite-restore
-unzip ~/inklite/backups/<backup>.zip
-mv ~/inklite/data ~/inklite/data.old && mkdir ~/inklite/data
-unzip database.zip -d ~/inklite/data
-mv ~/inklite/media ~/inklite/media.old && cp -r media ~/inklite/media
+~/inkipite/app/inkipite-stop.sh
+mkdir -p /tmp/inkipite-restore && cd /tmp/inkipite-restore
+unzip ~/inkipite/backups/<backup>.zip
+mv ~/inkipite/data ~/inkipite/data.old && mkdir ~/inkipite/data
+unzip database.zip -d ~/inkipite/data
+mv ~/inkipite/media ~/inkipite/media.old && cp -r media ~/inkipite/media
 ```
 
-On Windows, stop InkLite from the Start menu and do the same with File Explorer: unzip the backup, put the contents of `database.zip` into `inklite\data` and the `media` folder into `inklite\media`. Delete the `.old` folders once everything looks right.
+On Windows, stop Inkipite from the Start menu and do the same with File Explorer: unzip the backup, put the contents of `database.zip` into `inkipite\data` and the `media` folder into `inkipite\media`. Delete the `.old` folders once everything looks right.
 
 #### Restoring from `database.sql`
 
-If InkLite does not start after a restore or an update and `~/inklite/logs/inklite.log` mentions an unsupported database file version, rebuild the database from the SQL copy instead. The steps use the H2 version that is inside your installed InkLite:
+If Inkipite does not start after a restore or an update and `~/inkipite/logs/inkipite.log` mentions an unsupported database file version, rebuild the database from the SQL copy instead. The steps use the H2 version that is inside your installed Inkipite:
 
 ```bash
-~/inklite/app/inklite-stop.sh
-cd /tmp/inklite-restore                       # the unzipped backup, as above
-unzip -o -j ~/inklite/app/inklite.jar 'BOOT-INF/lib/h2-*.jar' -d .
-mv ~/inklite/data ~/inklite/data.old && mkdir ~/inklite/data
-java -cp h2-*.jar org.h2.tools.RunScript -url "jdbc:h2:$HOME/inklite/data/inklite" -user sa -script database.sql
+~/inkipite/app/inkipite-stop.sh
+cd /tmp/inkipite-restore                       # the unzipped backup, as above
+unzip -o -j ~/inkipite/app/inkipite.jar 'BOOT-INF/lib/h2-*.jar' -d .
+mv ~/inkipite/data ~/inkipite/data.old && mkdir ~/inkipite/data
+java -cp h2-*.jar org.h2.tools.RunScript -url "jdbc:h2:$HOME/inkipite/data/inkipite" -user sa -script database.sql
 ```
 
-Then copy the `media` folder back as above and start InkLite.
+Then copy the `media` folder back as above and start Inkipite.
 
 ## How it's built
 
 ```mermaid
 flowchart LR
   subgraph PC["Your computer (nothing leaves it)"]
-    L["Launcher<br/>(InkLiteLauncher.java)"] -->|starts| S["Spring Boot server<br/>127.0.0.1:8765"]
+    L["Launcher<br/>(InkipiteLauncher.java)"] -->|starts| S["Spring Boot server<br/>127.0.0.1:8765"]
     L -->|opens| W["Browser window<br/>Chromium · Chrome · Edge<br/>--app mode, own profile"]
     W -->|"REST /api/v1"| S
-    S --> DB[("H2 file database<br/>~/inklite/data")]
-    S --> M["Pictures<br/>~/inklite/media"]
-    S --> B["Daily backups<br/>~/inklite/backups"]
+    S --> DB[("H2 file database<br/>~/inkipite/data")]
+    S --> M["Pictures<br/>~/inkipite/media"]
+    S --> B["Daily backups<br/>~/inkipite/backups"]
   end
 ```
 
 The Angular app is built into the jar and served by Spring Boot; the launcher starts the server and opens it in a window of its own. A few decisions behind it:
 
 - **Offline and local only.** A worldbuilding notebook holds unpublished writing, so it never needs an account or the network. The server listens on `127.0.0.1` only, and `LocalOnlyFilter` refuses requests addressed to any other `Host` and changes sent from another site (by their `Origin`), so another web page in the browser cannot reach or change your books.
-- **H2 in a file, schema by Flyway.** One embedded database needs no installation and lives next to the pictures in `~/inklite`. Every change to the schema is a numbered Flyway migration and Hibernate only validates it, so an old database is always brought forward the same way. Backups are taken with H2's own `BACKUP` (consistent while running) and also written as plain SQL, which any later H2 version can read; restoring loads that SQL and lets Flyway bring an older copy up to date.
+- **H2 in a file, schema by Flyway.** One embedded database needs no installation and lives next to the pictures in `~/inkipite`. Every change to the schema is a numbered Flyway migration and Hibernate only validates it, so an old database is always brought forward the same way. Backups are taken with H2's own `BACKUP` (consistent while running) and also written as plain SQL, which any later H2 version can read; restoring loads that SQL and lets Flyway bring an older copy up to date.
 - **Closing the window stops the server.** A browser in app mode gives no exit code to wait for (Edge hands the window to another process at once), so the launcher watches the window profile's lock instead (`SingletonLock` on Linux, `lockfile` on Windows) and, when it is gone, asks the server to shut down cleanly over `POST /api/v1/shutdown`.
 - **Export and import of a book live in the frontend.** They use the same REST API as the pages, so no second code path in the backend has to follow every new kind of data; the zip is made with fflate, loaded only when needed. An import builds a new book step by step and removes it again if anything fails.
 - **A small, fast start.** Pages inside a book are lazy routes, preloaded after start, which keeps the initial bundle within its 500 kB budget; Angular runs zoneless, on signals. The interface texts are written in Serbian and looked up in an English dictionary; `scripts/check-i18n.mjs` lists any text that has no translation.
@@ -197,12 +199,12 @@ The installed app and the development server use the same port, so stop one befo
 
 Copyright © 2026 Teodora Stankovic
 
-InkLite is free software, released under the [GNU General Public License, version 3 or later](https://www.gnu.org/licenses/gpl-3.0.html) (GPL-3.0-or-later). See [LICENSE](LICENSE).
+Inkipite is free software, released under the [GNU General Public License, version 3 or later](https://www.gnu.org/licenses/gpl-3.0.html) (GPL-3.0-or-later). See [LICENSE](LICENSE).
 
-- **You may** use InkLite for anything, including writing books you publish and sell.
+- **You may** use Inkipite for anything, including writing books you publish and sell.
 - **You may** change it and share it, changed or not, as long as you keep the same license, keep the author's credit and make the source code of your version available to everyone you give it to.
 - **You may not** turn it, or a changed version of it, into a closed program.
 
-What you write with InkLite is yours. The license covers the application, not your worlds.
+What you write with Inkipite is yours. The license covers the application, not your worlds.
 
 Versions published before this change were released under CC BY-ND 4.0.

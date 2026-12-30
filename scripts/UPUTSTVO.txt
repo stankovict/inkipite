@@ -1,4 +1,4 @@
-InkLite za Linux / InkLite for Linux
+Inkipite za Linux / Inkipite for Linux
 ====================================
 
 SRPSKI
@@ -6,11 +6,11 @@ SRPSKI
 1. Instaliraj Javu 21 ili noviju iz menadžera paketa (paket openjdk 21 ili noviji).
    Proveri u terminalu: java -version
 2. U terminalu, u ovom folderu:  ./install-app.sh
-3. InkLite je sada u meniju aplikacija. Desni klik na ikonicu ima i "Ugasi InkLite".
+3. Inkipite je sada u meniju aplikacija. Desni klik na ikonicu ima i "Ugasi Inkipite".
    Otvara se u svom prozoru ako imaš Chromium ili Google Chrome
-   (sudo dnf install chromium), inače u Firefoxu. Kad zatvoriš prozor, InkLite se gasi.
+   (sudo dnf install chromium), inače u Firefoxu. Kad zatvoriš prozor, Inkipite se gasi.
 
-Tvoje knjige se čuvaju u ~/inklite.
+Tvoje knjige se čuvaju u ~/inkipite.
 Nova verzija: raspakuj novi paket i ponovo pokreni ./install-app.sh. Knjige ostaju.
 Lakše, bez instaliranja Jave: .rpm ili .deb sa iste stranice ima Javu u sebi.
 
@@ -19,11 +19,11 @@ ENGLISH
 1. Install Java 21 or newer from your package manager (openjdk 21 or newer).
    Check in a terminal: java -version
 2. In a terminal, in this folder:  ./install-app.sh
-3. InkLite is now in your applications menu. Right-clicking its icon also offers
-   "Ugasi InkLite" (stop InkLite). It opens in a window of its own if Chromium
+3. Inkipite is now in your applications menu. Right-clicking its icon also offers
+   "Ugasi Inkipite" (stop Inkipite). It opens in a window of its own if Chromium
    or Google Chrome is installed (sudo dnf install chromium), otherwise in Firefox.
-   Closing that window stops InkLite.
+   Closing that window stops Inkipite.
 
-Your books are kept in ~/inklite.
+Your books are kept in ~/inkipite.
 New version: unpack the new package and run ./install-app.sh again. Your books stay.
 Easier, no Java to install: the .rpm or .deb on the same page has Java inside.

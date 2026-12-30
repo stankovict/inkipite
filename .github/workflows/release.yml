@@ -1,4 +1,4 @@
-# Builds every InkLite package and puts them on the GitHub release of the tag.
+# Builds every Inkipite package and puts them on the GitHub release of the tag.
 #   git tag v1.0.1 && git push origin v1.0.1   ->  a draft release with all packages, to check and publish
 #   Actions tab -> "Izdanje" -> Run workflow   ->  a test run: the packages stay under the run, nothing is published
 # jpackage makes a package only for the system it runs on, so each system gets its own machine here.
@@ -47,7 +47,7 @@ jobs:
           cp -r frontend/dist/frontend/browser/. "$STATIC/"
           (cd backend && ./mvnw -B -q -DskipTests clean package)
           mkdir -p out
-          cp "$(ls backend/target/*.jar | grep -v -- '-plain' | head -n 1)" out/inklite.jar
+          cp "$(ls backend/target/*.jar | grep -v -- '-plain' | head -n 1)" out/inkipite.jar
 
       - name: Paketi nivoa 1 (zip i tar.gz)
         run: ./scripts/package.sh
@@ -55,13 +55,13 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: jar
-          path: out/inklite.jar
+          path: out/inkipite.jar
       - uses: actions/upload-artifact@v7
         with:
           name: paketi-nivo-1
           path: |
-            dist/InkLite-windows-*.zip
-            dist/InkLite-linux-*.tar.gz
+            dist/Inkipite-windows-*.zip
+            dist/Inkipite-linux-*.tar.gz
 
   rpm:
     name: rpm (Fedora)
@@ -86,7 +86,7 @@ jobs:
           name: jar
           path: out
       - name: Instaler
-        run: INKLITE_JAR=out/inklite.jar ./packaging/build-installer.sh rpm "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+        run: INKIPITE_JAR=out/inkipite.jar ./packaging/build-installer.sh rpm "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
       - uses: actions/upload-artifact@v7
         with:
           name: rpm
@@ -111,7 +111,7 @@ jobs:
       - name: Instaler
         run: |
           sudo apt-get install -y fakeroot
-          INKLITE_JAR=out/inklite.jar ./packaging/build-installer.sh deb "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+          INKIPITE_JAR=out/inkipite.jar ./packaging/build-installer.sh deb "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
       - uses: actions/upload-artifact@v7
         with:
           name: deb
@@ -142,7 +142,7 @@ jobs:
           name: jar
           path: out
       - name: Instaler
-        run: INKLITE_JAR=out/inklite.jar ./packaging/build-installer.sh msi "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
+        run: INKIPITE_JAR=out/inkipite.jar ./packaging/build-installer.sh msi "${{ github.ref_type == 'tag' && github.ref_name || '' }}"
       - uses: actions/upload-artifact@v7
         with:
           name: msi
@@ -165,12 +165,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          rm -f out/inklite.jar
+          rm -f out/inkipite.jar
           ls -la out
           # a release you already made for this tag gets the files; otherwise a draft is made,
           # which nobody sees until you press Publish
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" out/* --clobber
           else
-            gh release create "$TAG" out/* --draft --verify-tag --title "InkLite ${TAG#v}" --generate-notes
+            gh release create "$TAG" out/* --draft --verify-tag --title "Inkipite ${TAG#v}" --generate-notes
           fi

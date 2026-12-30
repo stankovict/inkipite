@@ -19,7 +19,7 @@ import { TPipe } from '../../i18n/i18n';
         <path class="leaf" d="M60 6 C55 10 54 16 60 24 C66 16 65 10 60 6 Z" />
         <circle cx="47" cy="15" r="1.6" /><circle cx="73" cy="15" r="1.6" />
       </svg>
-      <span class="written">{{ 'zapisano u InkLite-u' | t }}, {{ written() }}</span>
+      <span class="written">{{ 'zapisano u Inkipite-u' | t }}, {{ written() }}</span>
       <span class="anno">anno {{ year() }}</span>
     </div>
   `,

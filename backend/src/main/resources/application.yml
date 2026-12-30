@@ -1,14 +1,14 @@
 server:
-  # only this computer can reach InkLite, never the network around it
+  # only this computer can reach Inkipite, never the network around it
   address: 127.0.0.1
-  # 8765 so InkLite never collides with other projects on the usual 8080
+  # 8765 so Inkipite never collides with other projects on the usual 8080
   port: 8765
 
 spring:
   application:
-    name: inklite
+    name: inkipite
   datasource:
-    url: jdbc:h2:file:${user.home}/inklite/data/inklite
+    url: jdbc:h2:file:${user.home}/inkipite/data/inkipite
     username: sa
     password:
   jpa:
@@ -36,18 +36,18 @@ logging:
   file:
     # the server's own log; at 5 MB it is zipped and set aside, and old pieces are removed
     # after 7 days or once they pass 50 MB together
-    name: ${user.home}/inklite/logs/inklite.log
+    name: ${user.home}/inkipite/logs/inkipite.log
   logback:
     rollingpolicy:
       max-file-size: 5MB
       max-history: 7
       total-size-cap: 50MB
 
-inklite:
-  # the only addresses InkLite answers to (see LocalOnlyFilter); 4200 is the Angular dev server (ng serve)
+inkipite:
+  # the only addresses Inkipite answers to (see LocalOnlyFilter); 4200 is the Angular dev server (ng serve)
   allowed-hosts: localhost:${server.port},127.0.0.1:${server.port},localhost:4200,127.0.0.1:4200
-  media-dir: ${user.home}/inklite/media
-  backup-dir: ${user.home}/inklite/backups
+  media-dir: ${user.home}/inkipite/media
+  backup-dir: ${user.home}/inkipite/backups
   # how many copies to keep; older ones are removed
   backups-to-keep: 10
   # besides those, the newest copy of each of the last 8 weeks

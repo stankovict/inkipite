@@ -1,5 +1,5 @@
 # Settings for tests. This file takes the place of src/main/resources/application.yml while tests run,
-# so no test ever opens ~/inklite: the database lives in memory and disappears after the run,
+# so no test ever opens ~/inkipite: the database lives in memory and disappears after the run,
 # and files go to a folder under the system's temporary directory.
 server:
   address: 127.0.0.1
@@ -7,10 +7,10 @@ server:
 
 spring:
   application:
-    name: inklite-test
+    name: inkipite-test
   datasource:
     # DB_CLOSE_DELAY=-1 keeps the database for the whole run, not just one connection
-    url: jdbc:h2:mem:inklite-test;DB_CLOSE_DELAY=-1
+    url: jdbc:h2:mem:inkipite-test;DB_CLOSE_DELAY=-1
     username: sa
     password:
   jpa:
@@ -26,9 +26,9 @@ spring:
       max-file-size: 20MB
       max-request-size: 20MB
 
-inklite:
+inkipite:
   allowed-hosts: localhost:${server.port},127.0.0.1:${server.port},localhost:4200,127.0.0.1:4200
-  media-dir: ${java.io.tmpdir}/inklite-test/media
-  backup-dir: ${java.io.tmpdir}/inklite-test/backups
+  media-dir: ${java.io.tmpdir}/inkipite-test/media
+  backup-dir: ${java.io.tmpdir}/inkipite-test/backups
   backups-to-keep: 10
   startup-backup: false

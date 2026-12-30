@@ -8,7 +8,7 @@
 		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.inklite</groupId>
+	<groupId>com.inkipite</groupId>
 	<artifactId>backend</artifactId>
 	<version>1.2.0</version>
 	<name>backend</name>
@@ -30,7 +30,7 @@
 		<java.version>21</java.version>
 		<!--
 			H2 has changed its file format between versions, and a newer H2 may refuse to open
-			~/inklite/data. Spring Boot would otherwise bring a new H2 with every upgrade, so the
+			~/inkipite/data. Spring Boot would otherwise bring a new H2 with every upgrade, so the
 			version is kept here. Raise it only after a backup, and restore from database.sql
 			if the old database will not open (see README, "Backups and restoring").
 		-->

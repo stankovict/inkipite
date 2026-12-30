@@ -185,5 +185,5 @@ export class BookTransfer {
   }
 }
 
-/** the chosen file is not a book exported from InkLite (or from a newer InkLite) */
+/** the chosen file is not a book exported from Inkipite (or from a newer Inkipite) */
 export class NotABookError extends Error {}

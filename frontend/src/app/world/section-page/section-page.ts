@@ -153,7 +153,7 @@ export class SectionPage {
   }
 }
 
-const SORT_KEY = 'inklite.sort.';
+const SORT_KEY = 'inkipite.sort.';
 
 function readSort(slug: string): SortBy {
   try {

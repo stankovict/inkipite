@@ -1,5 +1,5 @@
-﻿# Builds InkLite into one jar and installs it with shortcuts on the desktop and in the Start menu (install-app.ps1).
-# For developers: it needs Node.js and a JDK. To only use InkLite, take the ready-made Windows package instead.
+﻿# Builds Inkipite into one jar and installs it with shortcuts on the desktop and in the Start menu (install-app.ps1).
+# For developers: it needs Node.js and a JDK. To only use Inkipite, take the ready-made Windows package instead.
 # Run it again after every change you want in the installed app.
 # Easiest start: double-click install.cmd next to this file.
 $ErrorActionPreference = 'Stop'
@@ -28,7 +28,7 @@ function JavaMajor($java) {
 }
 $JavaExe = (Get-Command java).Source
 if ((JavaMajor $JavaExe) -lt 21) {
-    Write-Host "InkLite traži Javu 21 ili noviju, a $JavaExe je starija. Instaliraj noviju (npr. Eclipse Temurin, adoptium.net)." -ForegroundColor Red
+    Write-Host "Inkipite traži Javu 21 ili noviju, a $JavaExe je starija. Instaliraj noviju (npr. Eclipse Temurin, adoptium.net)." -ForegroundColor Red
     exit 1
 }
 Need 'npm'  'Instaliraj Node.js LTS (nodejs.org).'

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Packs a ready-made InkLite for people who only want to use it, not build it:
-#   dist/InkLite-windows-<version>.zip    the jar, the Windows installer and a short guide
-#   dist/InkLite-linux-<version>.tar.gz   the jar, the Linux installer and a short guide
+# Packs a ready-made Inkipite for people who only want to use it, not build it:
+#   dist/Inkipite-windows-<version>.zip    the jar, the Windows installer and a short guide
+#   dist/Inkipite-linux-<version>.tar.gz   the jar, the Linux installer and a short guide
 # Users then need only Java 21; nothing is built on their computer.
 # The jar is the one install.sh built last, so run ./scripts/install.sh first.
 set -euo pipefail
@@ -29,32 +29,32 @@ VERSION="$(git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || date +
 OUT="$ROOT/dist"
 mkdir -p "$OUT"
 # only the packages of this run stay, so the right two are easy to find
-rm -f "$OUT"/InkLite-windows-*.zip "$OUT"/InkLite-linux-*.tar.gz
+rm -f "$OUT"/Inkipite-windows-*.zip "$OUT"/Inkipite-linux-*.tar.gz
 
 # Windows
-WIN="InkLite-windows-$VERSION"
+WIN="Inkipite-windows-$VERSION"
 rm -rf "$OUT/$WIN" "$OUT/$WIN.zip"
 mkdir -p "$OUT/$WIN"
-cp "$JAR" "$OUT/$WIN/inklite.jar"
-cp "$ROOT/frontend/public/favicon.ico" "$OUT/$WIN/inklite.ico"
-cp "$ROOT/scripts/windows/inklite.ps1" "$ROOT/scripts/windows/inklite-stop.ps1" \
+cp "$JAR" "$OUT/$WIN/inkipite.jar"
+cp "$ROOT/frontend/public/favicon.ico" "$OUT/$WIN/inkipite.ico"
+cp "$ROOT/scripts/windows/inkipite.ps1" "$ROOT/scripts/windows/inkipite-stop.ps1" \
    "$ROOT/scripts/windows/install-app.ps1" "$ROOT/scripts/windows/UPUTSTVO.txt" "$OUT/$WIN/"
-cp "$ROOT/scripts/windows/install-app.cmd" "$OUT/$WIN/Instaliraj InkLite.cmd"
+cp "$ROOT/scripts/windows/install-app.cmd" "$OUT/$WIN/Instaliraj Inkipite.cmd"
 (cd "$OUT" && python3 -m zipfile -c "$WIN.zip" "$WIN")
 rm -rf "$OUT/$WIN"
 
 # Linux (tar keeps the scripts executable)
-LIN="InkLite-linux-$VERSION"
+LIN="Inkipite-linux-$VERSION"
 rm -rf "$OUT/$LIN" "$OUT/$LIN.tar.gz"
 mkdir -p "$OUT/$LIN"
-cp "$JAR" "$OUT/$LIN/inklite.jar"
-cp "$ROOT/scripts/inklite.sh" "$ROOT/scripts/inklite-stop.sh" "$ROOT/scripts/inklite.png" \
-   "$ROOT/scripts/inklite.desktop" "$ROOT/scripts/install-app.sh" "$ROOT/scripts/UPUTSTVO.txt" "$OUT/$LIN/"
-chmod +x "$OUT/$LIN/inklite.sh" "$OUT/$LIN/inklite-stop.sh" "$OUT/$LIN/install-app.sh"
+cp "$JAR" "$OUT/$LIN/inkipite.jar"
+cp "$ROOT/scripts/inkipite.sh" "$ROOT/scripts/inkipite-stop.sh" "$ROOT/scripts/inkipite.png" \
+   "$ROOT/scripts/inkipite.desktop" "$ROOT/scripts/install-app.sh" "$ROOT/scripts/UPUTSTVO.txt" "$OUT/$LIN/"
+chmod +x "$OUT/$LIN/inkipite.sh" "$OUT/$LIN/inkipite-stop.sh" "$OUT/$LIN/install-app.sh"
 tar -czf "$OUT/$LIN.tar.gz" -C "$OUT" "$LIN"
 rm -rf "$OUT/$LIN"
 
 echo "Gotovo:"
 echo "  $OUT/$WIN.zip"
 echo "  $OUT/$LIN.tar.gz"
-echo "Zakači ih uz release na GitHubu, ili ih prebaci na računar gde treba InkLite."
+echo "Zakači ih uz release na GitHubu, ili ih prebaci na računar gde treba Inkipite."
