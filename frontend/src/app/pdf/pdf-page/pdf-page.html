@@ -14,7 +14,7 @@
 @if (!ready()) {
   <div class="measure" #measure aria-hidden="true">
     @for (b of blocks(); track $index) {
-      @if (b.kind === 'cover' || b.kind === 'map') {
+      @if (b.kind === 'cover' || b.kind === 'map' || b.kind === 'colophon') {
         <div></div>
       } @else {
         <app-pdf-block [block]="b" />
@@ -28,6 +28,8 @@
     @let first = blocks()[sheet[0]];
     @if (first.kind === 'cover' || first.kind === 'map') {
       <section class="sheet full"><app-pdf-feature [block]="first" /></section>
+    } @else if (first.kind === 'colophon') {
+      <section class="sheet"><app-pdf-colophon [title]="first.title" [written]="first.written" [year]="first.year" /></section>
     } @else {
       <section class="sheet">
         @if (first.kind !== 'opening' && first.kind !== 'section') {

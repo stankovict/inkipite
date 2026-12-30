@@ -23,7 +23,8 @@ export type Block =
   | { kind: 'lines'; lines: Line[] }
   | { kind: 'plates'; plates: Plate[] }
   | { kind: 'era'; keepNext: true; text: string }
-  | { kind: 'event'; year: string; title: string; description: string | null; who: string };
+  | { kind: 'event'; year: string; title: string; description: string | null; who: string }
+  | { kind: 'colophon'; page: 'own'; title: string; written: string; year: string };
 
 export interface TocRow { title: string; anchor: string; count: string }
 export interface Fact { label: string; value: string }
@@ -43,7 +44,13 @@ export interface BookContent {
   /** the app's own words (headings, type names) in the chosen language */
   t: (text: string) => string;
   imageUrl: (id: string) => string;
+  /** the day the book is printed, written out in the chosen language, e.g. "30. decembra 2026." */
+  printedOn: string;
+  year: number;
 }
+
+/** the same order as the chapters in the app: Serbian alphabet, capitals and small letters together */
+const NAME_ORDER = new Intl.Collator('sr-Latn', { sensitivity: 'accent' });
 
 /** a very long paragraph is cut at sentence ends so it can continue on the next sheet */
 const MAX_CHARS = 1100;
@@ -65,7 +72,7 @@ export function buildBlocks(c: BookContent): Block[] {
   for (const section of SECTIONS) {
     const entries = c.entities
       .filter((e) => section.types.includes(e.type))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => NAME_ORDER.compare(a.name, b.name));
     if (!entries.length) {
       continue;
     }
@@ -93,6 +100,8 @@ export function buildBlocks(c: BookContent): Block[] {
       }
     }
   }
+  // the last page says where the book ends and when it was written out, as scribes did
+  blocks.push({ kind: 'colophon', page: 'own', title: c.book.name, written: c.printedOn, year: roman(c.year) });
   return blocks;
 }
 

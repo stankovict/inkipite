@@ -1,0 +1,40 @@
+:host { display: block; height: 100%; }
+
+/* set a little below the middle of the page, the way a closing note sits on the last leaf */
+.end {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18% 22mm 0;
+  text-align: center;
+  color: var(--ink);
+}
+
+.rubric {
+  font-family: var(--font-caps);
+  font-size: 15px;
+  letter-spacing: 0.32em;
+  color: var(--vermilion);
+}
+
+.ends { margin-top: 1.4rem; font-family: var(--font-text); font-style: italic; font-size: 17px; color: var(--ink-soft); }
+
+.name {
+  margin-top: 0.4rem;
+  font-family: var(--font-blackletter);
+  font-size: 40px;
+  line-height: 1.1;
+  color: var(--lapis);
+}
+
+.name::first-letter { color: var(--vermilion); }
+
+.fleuron { width: 120px; height: 30px; margin: 1.4rem 0 1.2rem; }
+.fleuron path { fill: none; stroke: var(--vermilion); stroke-width: 1.1; stroke-linecap: round; }
+.fleuron .leaf { fill: var(--vermilion); fill-opacity: 0.85; stroke: none; }
+.fleuron circle { fill: var(--vermilion); }
+
+.written { font-family: var(--font-text); font-size: 15px; color: var(--ink-soft); }
+.anno { margin-top: 0.3rem; font-family: var(--font-caps); font-size: 13px; letter-spacing: 0.14em; color: var(--faded); }

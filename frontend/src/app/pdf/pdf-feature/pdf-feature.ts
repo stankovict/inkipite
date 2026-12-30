@@ -26,7 +26,7 @@ export class PdfFeature {
 /**
  * Printers and PDF makers handle CSS blending poorly (a pale box shows around the picture),
  * so for paper the drawing is redrawn once: paper becomes transparent, lines become brown ink,
- * and the edges fade out like on the screen.
+ * and the edges fade out evenly like on the screen.
  */
 function inkOnly(src: string): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -47,12 +47,12 @@ function inkOnly(src: string): Promise<string> {
       const data = ctx.getImageData(0, 0, w, h);
       const px = data.data;
       for (let y = 0; y < h; y++) {
-        // distance from the centre on an ellipse, as in the CSS mask: 1 where the fade ends
-        const dy = (y / h - 0.5) / 0.7;
+        // as in the CSS mask: the same fade on every side, from the edge to about a tenth inwards
+        const ey = Math.min(y / h, 1 - y / h);
         for (let x = 0; x < w; x++) {
-          const dx = (x / w - 0.5) / 0.72;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          const fade = d <= 0.58 ? 1 : Math.max(0, 1 - (d - 0.58) / 0.42);
+          const edge = Math.min(x / w, 1 - x / w, ey);
+          const t = Math.min(1, Math.max(0, (edge - 0.03) / 0.09));
+          const fade = t * t * (3 - 2 * t);
           const i = (y * w + x) * 4;
           const lum = (px[i] + px[i + 1] + px[i + 2]) / 3;
           const ink = Math.min(1, Math.max(0, (232 - lum) / 170));

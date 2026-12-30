@@ -10,6 +10,8 @@ import { MapService } from '../../map/map.service';
 import { Block, buildBlocks, paginate, roman } from '../pdf-blocks';
 import { PdfBlock } from '../pdf-block/pdf-block';
 import { PdfFeature } from '../pdf-feature/pdf-feature';
+import { writtenDay } from '../../shared/dates';
+import { PdfColophon } from '../pdf-colophon/pdf-colophon';
 import { I18n, TPipe } from '../../i18n/i18n';
 
 /** sheet: A4; text area inside the margins, in CSS pixels (96 per inch) */
@@ -22,7 +24,7 @@ const TEXT_HEIGHT = (297 - 22 - 24) * MM;
  */
 @Component({
   selector: 'app-pdf-page',
-  imports: [TPipe, RouterLink, PdfBlock, PdfFeature],
+  imports: [TPipe, RouterLink, PdfBlock, PdfFeature, PdfColophon],
   templateUrl: './pdf-page.html',
   styleUrl: './pdf-page.css',
 })
@@ -97,6 +99,8 @@ export class PdfPage {
               portraitUrl: (e) => this.entities.portraitUrl(e),
               imageUrl: (id) => this.entities.imageUrl(id),
               t: (text) => this.i18n.t(text),
+              printedOn: writtenDay(new Date(), this.i18n.lang()),
+              year: new Date().getFullYear(),
             }),
           );
           this.layOut();

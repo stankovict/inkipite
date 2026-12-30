@@ -1,5 +1,6 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { BackupInfo, BackupService } from '../../backup/backup.service';
+import { MONTHS_OF } from '../../shared/dates';
 import { I18n, TPipe } from '../../i18n/i18n';
 
 /** what is about to be restored: one of the saved copies, or a zip chosen from the disk */
@@ -111,8 +112,6 @@ export class BackupRestore {
     return this.i18n.lang() === 'en' ? 'en-GB' : 'sr-Latn';
   }
 }
-
-const MONTHS_OF = ['januara', 'februara', 'marta', 'aprila', 'maja', 'juna', 'jula', 'avgusta', 'septembra', 'oktobra', 'novembra', 'decembra'];
 
 function startOfDay(d: Date): number {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();

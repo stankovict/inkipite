@@ -326,4 +326,6 @@ export const EN: Record<string, string> = {
   "Ugasiti InkLite?": "Stop InkLite?",
   "Sve je već sačuvano.": "Everything is already saved.",
   "nije obavezno; [[Ime]] pravi vezu ka unosu": "optional; [[Name]] links to an entry",
+  "Ovde se završava knjiga": "Here ends the book",
+  "zapisano u InkLite-u": "written out in InkLite",
 };
