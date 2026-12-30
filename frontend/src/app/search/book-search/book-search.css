@@ -1,19 +1,27 @@
+/* "Pretraži" written in ink in the top margin, next to the PDF link (see book-bar) */
 .glass {
   position: fixed;
-  top: 18px;
-  right: 22px;
-  z-index: 15;
-  width: 42px;
-  height: 42px;
-  padding: 9px;
-  border-radius: 50%;
+  top: 12px;
+  right: 40px;
+  z-index: 16;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.1rem 0.9rem;
+  font-family: var(--font-menu);
+  font-size: 18px;
+  letter-spacing: 0;
   color: var(--ink-soft);
-  background: radial-gradient(circle at 40% 35%, rgba(255, 248, 230, 0.7), rgba(225, 205, 160, 0.6));
-  box-shadow: 0 1px 4px rgba(90, 55, 20, 0.35), inset 0 0 6px rgba(120, 80, 35, 0.25);
+  background: none;
 }
 
-.glass:hover { color: var(--vermilion); }
-.glass svg { width: 100%; height: 100%; display: block; }
+.glass:hover, .glass:focus-visible { outline: none; color: var(--vermilion); background: var(--ink-underline) 0 100% / 100% 6px no-repeat; }
+.glass svg { width: 17px; height: 17px; display: block; }
+.word::first-letter { text-transform: uppercase; }
+kbd { font-family: var(--font-text); font-size: 12px; opacity: 0.6; }
+
+/* a narrow window scrolls as a whole: the search stays at the top of the page with the other links */
+@media (max-width: 960px) { .glass { position: absolute; } }
 
 .veil {
   position: fixed;

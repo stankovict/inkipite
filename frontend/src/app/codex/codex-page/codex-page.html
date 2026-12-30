@@ -1,7 +1,7 @@
 <div class="spread" [class.fade-in]="fadeIn">
   <aside class="margin inked" aria-hidden="true"></aside>
 
-  <section class="page left">
+  <section class="page left first">
     <div class="rubric inked">{{ 'Liber mundi · knjiga sveta' | t }}</div>
 
     @if (shownError(); as message) {
@@ -35,7 +35,7 @@
           }
           <label>
             <span class="label">{{ 'Uvod' | t }}</span>
-            <textarea formControlName="description" rows="9"
+            <textarea formControlName="description" rows="4"
                       [placeholder]="'Prazan red između pasusa pravi novi pasus.' | t"></textarea>
           </label>
           <div class="actions">
@@ -71,11 +71,6 @@
       <app-book-map class="wide" [book]="w" />
     }
   </section>
-
-  <a class="close-book" routerLink="/">{{ 'zatvori knjigu' | t }}</a>
-  @if (world(); as w) {
-    <a class="close-book pdf-link" [routerLink]="['/knjiga', w.id, 'pdf']">{{ 'izvoz u PDF' | t }}</a>
-  }
   <div class="folio inked">fol. i</div>
 </div>
 

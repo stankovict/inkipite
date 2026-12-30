@@ -1,0 +1,44 @@
+:host {
+  position: fixed;
+  top: 10px;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  height: 34px;
+  /* the search button sits at the right end, see book-search.css */
+  padding: 0 190px 0 52px;
+  pointer-events: none;
+}
+
+/* written in ink in the top margin of the pages, so it reads as part of the book, not as a toolbar */
+.link {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.1rem 0.9rem;
+  font-family: var(--font-menu);
+  font-size: 18px;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.link::first-letter { text-transform: uppercase; }
+.back { margin-right: auto; }
+
+/* under the pointer it turns red, with a hand-drawn underline */
+.link:hover, .link:focus-visible {
+  outline: none;
+  color: var(--vermilion);
+  background: var(--ink-underline) 0 100% / 100% 6px no-repeat;
+}
+
+/* a drawn ‹, like the arrows of the book picker */
+.arrow { width: 0.45rem; height: 0.45rem; border-left: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); }
+
+/* the pages scroll with the window here, so the links stay at the top of the page */
+@media (max-width: 960px) {
+  :host { position: absolute; padding: 0 170px 0 6px; }
+}

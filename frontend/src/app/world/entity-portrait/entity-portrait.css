@@ -4,8 +4,9 @@
   z-index: 1;
   display: block;
   float: right;
-  width: clamp(190px, 15vw, 270px);
-  margin: 4px 44px 16px 28px;
+  /* large enough to fill the page next to the short lines of facts, instead of leaving a gap */
+  width: clamp(230px, 21vw, 340px);
+  margin: 4px 10px 16px 28px;
 }
 
 .arch {

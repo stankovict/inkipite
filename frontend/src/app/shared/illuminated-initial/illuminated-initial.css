@@ -11,8 +11,9 @@ svg { width: 100%; height: 100%; display: block; }
 .letter {
   font-family: var(--font-initial);
   font-size: 58px;
-  fill: #ead9b4;
-  stroke: #2a1c12;
-  stroke-width: 0.6;
+  fill: #efe0bb;
+  stroke: #1e130a;
+  stroke-width: 1.1;
+  paint-order: stroke;
   text-transform: uppercase;
 }

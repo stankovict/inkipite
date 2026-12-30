@@ -14,7 +14,8 @@
   --ink-soft: #5b4532;
   --faded: #8a7357;
   --vermilion: #a8361c;
-  --lapis: #25407a;
+  /* a lapis that has aged a little, like the worn gold and paper around it */
+  --lapis: #34497a;
   --gold: #b8913a;
   --gold-deep: #8c6a24;
 
@@ -25,12 +26,12 @@
   --font-menu: 'Fondamento', Georgia, serif;
 
   /* textures used by the book cover */
-  --desk-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.011' numOctaves='5' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.25 0 0 0 0 0.16 0 0 0 0.55 -0.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  --desk-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.011' numOctaves='5' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.25 0 0 0 0 0.16 0 0 0 0.55 -0.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
   --leather-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018 0.024' numOctaves='4' seed='21'/%3E%3CfeColorMatrix values='0 0 0 0 0.48 0 0 0 0 0.27 0 0 0 0 0.16 0 0 0 0.55 -0.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
   --leather-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='700'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.01 0 0 0 0.9 -0.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)'/%3E%3C/svg%3E");
-  --desk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.06 0 0 0 0 0.03 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --leather-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.01 0 0 0 0.6 -0.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
-  --leather-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.01 0 0 0 0.35 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
+  --desk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.06 0 0 0 0 0.03 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --leather-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.01 0 0 0 0.6 -0.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
+  --leather-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.01 0 0 0 0.35 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
   /* grain in relief on the leather cover: lit noise, split into shadows and warm highlights,
      so the grain catches the light without bleaching the leather */
   --leather-relief: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='r' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.11' numOctaves='3' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='1.8' lighting-color='white' result='l'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' values='0 0 0 0 0.03  0 0 0 0 0.01  0 0 0 0 0  -1.7 0 0 0 1.393'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23r)'/%3E%3C/svg%3E"),
@@ -49,13 +50,21 @@
     radial-gradient(circle 2px at 66% 23%, rgba(120, 70, 30, 0.30), transparent),
     radial-gradient(circle 4px at 9% 41%, rgba(120, 70, 30, 0.22), transparent),
     radial-gradient(circle 2px at 91% 12%, rgba(120, 70, 30, 0.30), transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.28 0 0 0 0 0.12 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.15 0 0 0 0.35 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.28 0 0 0 0 0.12 0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.15 0 0 0 0.35 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
   /* old brass fittings for the book cover, drawn as SVG files in public/brass so the edges stay crisp;
      the colours are kept close to the worn gold of the title */
   --brass-corner: url('/brass/corner.svg');
   --brass-boss: url('/brass/boss.svg');
   --brass-catch: url('/brass/catch.svg');
+  /* paper rubbed a shade darker, with soft uneven edges, where you write */
+  --paper-rub: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cfilter id='e' x='-5%25' y='-10%25' width='110%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03 0.08' numOctaves='3' seed='6'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='7'/%3E%3CfeGaussianBlur stdDeviation='1.2'/%3E%3C/filter%3E%3Cpath filter='url(%23e)' d='M5 5 H395 V95 H5 Z' fill='%23704a20' fill-opacity='.09'/%3E%3C/svg%3E");
+  /* the same line in red, for the field you are writing in */
+  --ink-rule-red: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.2 C80 2.4 160 3.9 240 3 S360 2.5 399 3.4' fill='none' stroke='%23a8361c' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* a pale wash of vermilion with soft, uneven edges, like watercolour laid on the page */
+  --ink-wash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cfilter id='e' x='-5%25' y='-20%25' width='110%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.05 0.2' numOctaves='3' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='6'/%3E%3CfeGaussianBlur stdDeviation='0.6'/%3E%3C/filter%3E%3Cpath filter='url(%23e)' d='M6 6 C60 3 140 7 194 5 L195 35 C140 37 60 33 5 35 Z' fill='%23a8361c' fill-opacity='.16'/%3E%3C/svg%3E");
+  /* a hand-drawn red underline, a little uneven */
+  --ink-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'%3E%3Cpath d='M2 3.4 C40 2.2 80 4.4 120 3 S180 2.6 198 3.6' fill='none' stroke='%23a8361c' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
 
 }
 
@@ -163,7 +172,7 @@ input:focus, textarea:focus {
   background:
     linear-gradient(90deg, transparent 47%, rgba(95, 60, 25, 0.10) 49.2%, rgba(70, 42, 15, 0.22) 49.9%, rgba(95, 60, 25, 0.10) 50.6%, transparent 53%),
     radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(110, 70, 28, 0.28) 85%, rgba(70, 40, 12, 0.55) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.05' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.3 0 0 0 0 0.12 0 0 0 0.13 -0.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.05' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.3 0 0 0 0 0.12 0 0 0 0.13 -0.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 }
 
 /*
@@ -174,7 +183,7 @@ input:focus, textarea:focus {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(120, 80, 35, 0.3) transparent;
+  scrollbar-color: rgba(120, 80, 35, 0.38) rgba(120, 80, 35, 0.07);
   /* the mask makes the page its own layer, so the map's ink blending needs the vellum under it here;
      fixed to the window, it lines up with the vellum around the page without a seam */
   background-color: var(--vellum);
@@ -188,7 +197,7 @@ input:focus, textarea:focus {
 .page.right { padding: 14px 20px 64px 56px; display: flex; flex-direction: column; }
 
 /* the outer margin of the right page holds the notes (see app-margin-notes) */
-.page.right.with-margin { position: relative; padding-right: 220px; }
+.page.right.with-margin { position: relative; padding-right: 172px; }
 
 .rubric {
   font-family: var(--font-caps);
@@ -293,4 +302,76 @@ a.toc-row:hover { color: var(--vermilion); }
 
 @media print {
   html, body { background: none; min-height: 0; }
+}
+
+/* ---------- inside a book (html.in-book, set by app.ts) ---------- */
+
+/*
+ * The main buttons (sačuvaj, upiši, dodaj mapu...) as a pale wash of vermilion under the word,
+ * like watercolour on the page: still the strongest thing in a row, without a glossy red pill
+ * that stands out from the book. The desk and the PDF bar keep the seal, on their dark ground.
+ */
+html.in-book button.seal {
+  padding: 0.4rem 1.1rem;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--vermilion);
+  background: var(--ink-wash) center / 100% 100% no-repeat;
+}
+
+html.in-book button.seal:hover:not(:disabled) { filter: saturate(1.6) brightness(0.92); color: var(--ink); }
+
+/*
+ * Fields to write in: the paper rubbed a shade darker where you write, with soft edges, instead of
+ * a rounded glossy box; the field you are in gets a red line under it. A text area starts at a few
+ * lines and grows with the text, so it doesn't open huge and need its own scrolling.
+ */
+html.in-book :is(input:not([type='checkbox']), textarea, select) {
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0.3rem 0.4rem;
+  background: var(--paper-rub) center / 100% 100% no-repeat;
+}
+
+html.in-book :is(input, textarea, select):focus {
+  box-shadow: none;
+  background: var(--paper-rub) center / 100% 100% no-repeat, var(--ink-rule-red) 0 100% / 100% 5px no-repeat;
+}
+
+html.in-book textarea { field-sizing: content; min-height: 5em; resize: none; }
+
+/*
+ * Page titles in the same blackletter as the title stamped on the cover, so the inside of the book
+ * speaks with the cover's voice; the first letter is red, as a scribe would mark the opening.
+ */
+html.in-book .title { font-family: var(--font-blackletter); font-weight: 400; font-size: 58px; line-height: 1; letter-spacing: 0.01em; }
+html.in-book .title::first-letter { color: var(--vermilion); }
+
+/*
+ * Red is for what a scribe would rubricate: headings, the names of facts, the title's first letter and
+ * the main button. Small actions (uredi, dodaj vezu...) are in ink and turn red only under the pointer.
+ * :where keeps this as weak as the plain button rule, so components that style their own buttons win.
+ */
+:where(html.in-book) button:not(.seal) { color: var(--ink-soft); background-image: linear-gradient(rgba(91, 69, 50, 0.32), rgba(91, 69, 50, 0.32)); }
+:where(html.in-book) button:not(.seal):hover { color: var(--vermilion); }
+
+/* room in the top margin for book-bar (close the book, PDF, search) */
+html.in-book .spread { padding-top: 46px; }
+
+/*
+ * The pages reach the left and right edge of the window, with the same room inside them as before.
+ * A page carries its own copy of the paper (for its fading edges and the map's ink); some graphics
+ * cards draw that copy a shade off the paper around it, which showed as a line where a page ended.
+ */
+@media (min-width: 961px) {
+  html.in-book .spread { grid-template-columns: 0 minmax(0, 1fr) minmax(0, 1fr); padding-right: 0; }
+  html.in-book .page.left { padding-left: 70px; }
+  html.in-book .page.right { padding-right: 60px; }
+  html.in-book .page.right.with-margin { padding-right: 212px; }
+  html.in-book app-margin-notes { right: 54px; }
+}
+
+/* a narrow window: the same room, scrolling away with the page */
+@media (max-width: 960px) {
+  html.in-book .spread { padding-top: 58px; }
 }

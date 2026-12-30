@@ -11,25 +11,30 @@
 
 .intro::after { content: ''; display: block; clear: both; }
 
-.close-book {
-  position: absolute;
-  left: 70px;
-  bottom: 20px;
-  font-family: var(--font-caps);
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  color: var(--vermilion);
-  text-decoration: none;
-  border-bottom: 1px solid rgba(168, 54, 28, 0.35);
+/*
+ * The first page holds the title, the introduction and the contents. A long introduction scrolls by
+ * itself, so the contents always stay in view under it, whatever the window's height.
+ */
+.page.first { display: flex; flex-direction: column; align-items: flex-start; overflow: hidden; }
+.page.first > * { flex: none; max-width: 100%; }
+.page.first > .intro, .page.first > .edit-form, .page.first > .toc { align-self: stretch; }
+
+.page.first > .intro, .page.first > .edit-form {
+  flex: 0 1 auto;
+  min-height: 5em;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 80, 35, 0.38) rgba(120, 80, 35, 0.07);
+  /* the last lines fade out instead of being cut, only inside the padding, so a short text is untouched */
+  padding: 4px 8px 1.2em 4px;
+  margin-left: -4px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.2em), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.2em), transparent);
 }
 
-.close-book:hover { color: var(--ink); }
-
-.close-book.pdf-link { left: 220px; }
-
 @media (max-width: 960px) {
-  .close-book { left: 24px; }
-  .close-book.pdf-link { left: 170px; }
+  .page.first { overflow: visible; }
+  .intro, .page.first .edit-form { overflow: visible; -webkit-mask-image: none; mask-image: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

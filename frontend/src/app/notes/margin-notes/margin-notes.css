@@ -1,9 +1,8 @@
 :host {
   position: absolute;
-  /* below the search glass in the corner */
-  top: 70px;
-  right: 22px;
-  width: 168px;
+  top: 18px;
+  right: 14px;
+  width: 140px;
   z-index: 2;
   display: flex;
   flex-direction: column;

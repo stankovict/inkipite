@@ -291,4 +291,5 @@ export const EN: Record<string, string> = {
   "Vraćeno. Stanje od pre vraćanja je sačuvano kao {name}.": "Restored. How things were before is saved as {name}.",
   "vrati": "restore",
   "vraćam...": "restoring...",
+  "pretraži": "search",
 };

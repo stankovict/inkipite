@@ -1,7 +1,7 @@
 :host { display: flex; flex-direction: column; align-items: center; margin-top: 14px; }
 
-/* on the first page the map spreads under the margin too; the notes stay above it */
-:host(.wide) { margin-right: -190px; }
+/* the map keeps to its column: under the margin it ran into the notes */
+:host(.wide) { margin-right: 0; }
 @media (max-width: 960px) { :host(.wide) { margin-right: 0; } }
 
 /* the picture is laid on the vellum: ink darkens it, white paper vanishes, edges fade out */
@@ -61,7 +61,7 @@ app-place-picker.flip { transform: translate(calc(-100% - 12px), -12px); }
 app-place-picker.up { transform: translate(12px, calc(-100% + 12px)); }
 app-place-picker.flip.up { transform: translate(calc(-100% - 12px), calc(-100% + 12px)); }
 
-.tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.2rem; margin-top: 8px; font-size: 12px; }
+.tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 0.8rem; margin-top: 8px; font-size: 12px; }
 
 .hint { font-style: italic; font-size: 14px; color: var(--faded); }
 

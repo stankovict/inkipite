@@ -30,4 +30,4 @@
 
 .add { align-self: flex-start; font-size: 13px; }
 
-.right textarea { min-height: 380px; }
+.right textarea { min-height: 8em; }
