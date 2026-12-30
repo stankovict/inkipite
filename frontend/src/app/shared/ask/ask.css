@@ -1,0 +1,47 @@
+/* the book or the desk stays in view, a little dimmed, as with the search */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 26vh;
+  background: rgba(60, 38, 18, 0.28);
+}
+
+.slip {
+  width: min(460px, 90vw);
+  padding: 1.7rem 2.2rem 1.2rem;
+  transform: rotate(-0.5deg);
+  background: var(--slip) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 10px 18px rgba(40, 24, 10, 0.4)) drop-shadow(0 2px 3px rgba(40, 24, 10, 0.3));
+  font-family: var(--font-text);
+  color: var(--ink);
+}
+
+.text { margin: 0; font-size: 20px; line-height: 1.4; white-space: pre-line; }
+.detail { margin: 0.5rem 0 0; font-size: 16px; font-style: italic; color: var(--ink-soft); }
+
+.row { display: flex; gap: 1.6rem; margin-top: 1.3rem; }
+
+/* written in ink like the other links in the book, not a grey system button */
+.row button {
+  padding: 0.15rem 0.2rem;
+  font-family: var(--font-caps);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.row .yes { color: var(--vermilion); }
+
+.row button:hover, .row button:focus-visible {
+  outline: none;
+  color: var(--vermilion);
+  background: var(--ink-underline) 0 100% / 100% 6px no-repeat;
+}

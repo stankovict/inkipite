@@ -2,6 +2,7 @@ import { Component, HostListener, inject, input, output, signal } from '@angular
 import { concatMap, from, last } from 'rxjs';
 import { WorldEntityService } from '../world-entity.service';
 import { EntityImage, WorldEntity } from '../world-entity.model';
+import { Ask } from '../../shared/ask/ask';
 import { I18n, TPipe } from '../../i18n/i18n';
 
 /** Pictures kept with an entry (maps, sketches...), each with an optional caption. */
@@ -14,6 +15,7 @@ import { I18n, TPipe } from '../../i18n/i18n';
 export class EntityGallery {
   private readonly entityService = inject(WorldEntityService);
   private readonly i18n = inject(I18n);
+  private readonly ask = inject(Ask);
 
   readonly entity = input.required<WorldEntity>();
   readonly title = input('Slike');
@@ -67,8 +69,8 @@ export class EntityGallery {
     });
   }
 
-  protected remove(image: EntityImage): void {
-    if (!confirm(this.i18n.t('Ukloniti ovu sliku?'))) {
+  protected async remove(image: EntityImage): Promise<void> {
+    if (!(await this.ask.ask({ text: this.i18n.t('Ukloniti ovu sliku?'), yes: 'ukloni' }))) {
       return;
     }
     this.viewing.set(null);

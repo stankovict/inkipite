@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { CanDeactivateFn } from '@angular/router';
 import { I18n } from '../i18n/i18n';
+import { Ask } from './ask/ask';
 
 /** a page with a form that may hold text that is not saved yet */
 export interface HasUnsavedChanges {
@@ -14,4 +15,8 @@ export interface HasUnsavedChanges {
  */
 export const confirmLeave: CanDeactivateFn<HasUnsavedChanges> = (page) =>
   !page.hasUnsavedChanges() ||
-  confirm(inject(I18n).t('Imaš izmene koje nisu sačuvane. Da li ipak da napustiš stranicu?'));
+  inject(Ask).ask({
+    text: inject(I18n).t('Imaš izmene koje nisu sačuvane. Da li ipak da napustiš stranicu?'),
+    yes: 'napusti',
+    careful: true,
+  });

@@ -10,6 +10,7 @@ import { CandleLight } from '../../codex/candle-light/candle-light';
 import { LangSwitch } from '../../i18n/lang-switch';
 import { BookPicker } from '../book-picker/book-picker';
 import { BackupRestore } from '../backup-restore/backup-restore';
+import { Ask } from '../../shared/ask/ask';
 import { I18n, TPipe } from '../../i18n/i18n';
 
 /**
@@ -25,6 +26,7 @@ import { I18n, TPipe } from '../../i18n/i18n';
 export class LibraryPage {
   private readonly projectService = inject(ProjectService);
   private readonly i18n = inject(I18n);
+  private readonly ask = inject(Ask);
   private readonly backupService = inject(BackupService);
   private readonly system = inject(SystemService);
   private readonly router = inject(Router);
@@ -109,9 +111,9 @@ export class LibraryPage {
     });
   }
 
-  removeCover(): void {
+  async removeCover(): Promise<void> {
     const book = this.store.world();
-    if (!book || !confirm(this.i18n.t('Ukloniti sliku sa korica?'))) {
+    if (!book || !(await this.ask.ask({ text: this.i18n.t('Ukloniti sliku sa korica?'), yes: 'ukloni' }))) {
       return;
     }
     this.projectService.deleteCover(book.id).subscribe({
@@ -120,14 +122,17 @@ export class LibraryPage {
     });
   }
 
-  deleteBook(): void {
+  async deleteBook(): Promise<void> {
     const book = this.store.world();
     if (!book) {
       return;
     }
-    const sure = confirm(
-      `Izbrisati knjigu „${book.name}” zajedno sa svim likovima, mestima i slikama u njoj?\n\nOvo ne može da se vrati (osim iz kopije).`,
-    );
+    const sure = await this.ask.ask({
+      text: this.i18n.t('Izbrisati knjigu „{name}” zajedno sa svim likovima, mestima i slikama u njoj?', { name: book.name }),
+      detail: this.i18n.t('Ovo ne može da se vrati, osim iz kopije.'),
+      yes: 'izbriši knjigu',
+      careful: true,
+    });
     if (!sure) {
       return;
     }
@@ -216,8 +221,8 @@ export class LibraryPage {
   }
 
   /** stops InkLite from inside the app, so nobody has to look for the stop shortcut */
-  stop(): void {
-    if (!confirm(this.i18n.t('Ugasiti InkLite? Sve je već sačuvano.'))) {
+  async stop(): Promise<void> {
+    if (!(await this.ask.ask({ text: this.i18n.t('Ugasiti InkLite?'), detail: this.i18n.t('Sve je već sačuvano.'), yes: 'ugasi' }))) {
       return;
     }
     this.system.shutdown().subscribe({

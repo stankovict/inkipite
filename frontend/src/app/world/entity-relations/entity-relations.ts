@@ -6,6 +6,7 @@ import { WorldEntityService } from '../world-entity.service';
 import { CUSTOM_KIND, RELATION_KINDS, RelationView } from '../relation.model';
 import { TYPES, WorldEntity, WorldEntitySummary } from '../world-entity.model';
 import { I18n, TPipe } from '../../i18n/i18n';
+import { Ask } from '../../shared/ask/ask';
 import { fold } from '../../shared/fold';
 
 /** The links of one entry, written like a sentence ("neprijatelj · Kael"), with adding and removing. */
@@ -18,6 +19,7 @@ import { fold } from '../../shared/fold';
 export class EntityRelations {
   private readonly relationService = inject(RelationService);
   private readonly i18n = inject(I18n);
+  private readonly ask = inject(Ask);
   private readonly entityService = inject(WorldEntityService);
 
   readonly entity = input.required<WorldEntity>();
@@ -137,10 +139,10 @@ export class EntityRelations {
     });
   }
 
-  protected remove(relation: RelationView): void {
+  protected async remove(relation: RelationView): Promise<void> {
     const question = this.i18n.t('Ukloniti vezu „{link}”?', { link: `${relation.label} · ${relation.otherName}` });
-    const where = relation.oneWay ? '' : ' ' + this.i18n.t('Nestaće sa obe strane.');
-    if (!confirm(question + where)) {
+    const where = relation.oneWay ? undefined : this.i18n.t('Nestaće sa obe strane.');
+    if (!(await this.ask.ask({ text: question, detail: where, yes: 'ukloni' }))) {
       return;
     }
     this.relationService.delete(relation.id).subscribe({
