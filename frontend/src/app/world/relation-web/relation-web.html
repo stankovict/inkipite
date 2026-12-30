@@ -37,10 +37,6 @@
             <path d="M0 0 H8 M0 0 V8" stroke="#7f97d0" stroke-opacity=".3" stroke-width=".6" />
             <circle cx="4" cy="4" r=".7" fill="#e9cf86" fill-opacity=".55" />
           </pattern>
-          <filter id="web-pen" x="-2%" y="-2%" width="104%" height="104%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="8" />
-            <feDisplacementMap in="SourceGraphic" scale="2" />
-          </filter>
           <filter id="web-ring" x="-10%" y="-10%" width="120%" height="120%">
             <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="5" />
             <feDisplacementMap in="SourceGraphic" scale="2.4" />
@@ -53,11 +49,9 @@
           }
         </defs>
 
-        <g filter="url(#web-pen)">
-          @for (l of lines(); track l.key) {
-            <line [attr.x1]="l.from.x" [attr.y1]="l.from.y" [attr.x2]="l.to.x" [attr.y2]="l.to.y" [attr.class]="l.state" />
-          }
-        </g>
+        @for (l of lines(); track l.key) {
+          <line [attr.x1]="l.from.x" [attr.y1]="l.from.y" [attr.x2]="l.to.x" [attr.y2]="l.to.y" [attr.class]="l.state" />
+        }
         @for (l of lines(); track l.key) {
           @if (l.label) {
             <text class="label" [class.hot]="l.state === 'hot'" dy="-6">
@@ -91,6 +85,6 @@
         }
       </svg>
     </div>
-    <p class="hint">{{ 'klik stavlja lika u sredinu · dvoklik otvara unos · prevuci lika da ga pomeriš' | t }}</p>
+    <p class="hint">{{ 'klik stavlja lika u sredinu · dvoklik otvara stranicu lika · prevuci lika da ga pomeriš' | t }}</p>
   </div>
 </div>

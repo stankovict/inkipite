@@ -7,7 +7,6 @@ import { BackupInfo, BackupService } from '../../backup/backup.service';
 import { SystemService } from '../../system/system.service';
 import { BookCover } from '../../codex/book-cover/book-cover';
 import { CandleLight } from '../../codex/candle-light/candle-light';
-import { LangSwitch } from '../../i18n/lang-switch';
 import { BookPicker } from '../book-picker/book-picker';
 import { BackupRestore } from '../backup-restore/backup-restore';
 import { Ask } from '../../shared/ask/ask';
@@ -19,13 +18,13 @@ import { I18n, TPipe } from '../../i18n/i18n';
  */
 @Component({
   selector: 'app-library-page',
-  imports: [TPipe, LangSwitch, ReactiveFormsModule, BookCover, CandleLight, BookPicker, BackupRestore],
+  imports: [TPipe, ReactiveFormsModule, BookCover, CandleLight, BookPicker, BackupRestore],
   templateUrl: './library-page.html',
   styleUrl: './library-page.css',
 })
 export class LibraryPage {
   private readonly projectService = inject(ProjectService);
-  private readonly i18n = inject(I18n);
+  protected readonly i18n = inject(I18n);
   private readonly ask = inject(Ask);
   private readonly backupService = inject(BackupService);
   private readonly system = inject(SystemService);
@@ -44,6 +43,8 @@ export class LibraryPage {
   /** set once the server has been asked to stop; the desk then only says so */
   readonly stopped = signal(false);
   readonly restoring = signal(false);
+  /** making and bringing back copies, folded away until needed */
+  readonly copiesOpen = signal(false);
 
   // a form needs a FormGroup, otherwise (ngSubmit) never fires and the browser reloads the page instead
   readonly newBook = new FormGroup({

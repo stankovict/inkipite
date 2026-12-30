@@ -67,8 +67,10 @@
   --brass-corner: url('/brass/corner.svg');
   --brass-boss: url('/brass/boss.svg');
   --brass-catch: url('/brass/catch.svg');
-  /* a loose slip of parchment: uneven edges, a little darker toward them */
-  --slip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300' preserveAspectRatio='none'%3E%3Cfilter id='e' x='-3%25' y='-6%25' width='106%25' height='112%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.03' numOctaves='3' seed='12'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='5'/%3E%3C/filter%3E%3CradialGradient id='g' cx='45%25' cy='40%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23f5e9cb'/%3E%3Cstop offset='.7' stop-color='%23e6d3a8'/%3E%3Cstop offset='1' stop-color='%23cfb47e'/%3E%3C/radialGradient%3E%3Cpath filter='url(%23e)' d='M8 10 C150 4 450 12 592 7 L594 290 C450 296 150 288 6 294 Z' fill='url(%23g)'/%3E%3C/svg%3E");
+  /* the outline of a big loose sheet (the web, the open map): sides a little uneven, but smooth */
+  --sheet-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 600' preserveAspectRatio='none'%3E%3Cpath d='M6 9 C180 3 420 12 620 6 S880 11 994 5 C998 120 993 260 997 420 S992 560 995 594 C820 599 600 591 400 597 S120 592 5 596 C2 470 8 320 3 180 S7 40 6 9 Z' fill='%23000'/%3E%3C/svg%3E");
+  /* a loose slip of parchment: gently uneven but smooth edges, a little darker toward them */
+  --slip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300' preserveAspectRatio='none'%3E%3CradialGradient id='g' cx='45%25' cy='40%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23f5e9cb'/%3E%3Cstop offset='.7' stop-color='%23e6d3a8'/%3E%3Cstop offset='1' stop-color='%23cfb47e'/%3E%3C/radialGradient%3E%3Cpath d='M8 10 C150 5 300 12 450 7 S580 10 592 8 C595 90 590 200 594 290 C450 295 300 288 150 294 S20 291 6 293 C3 200 9 100 8 10 Z' fill='url(%23g)'/%3E%3C/svg%3E");
   /* paper rubbed a shade darker, with soft uneven edges, where you write */
   --paper-rub: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cfilter id='e' x='-5%25' y='-10%25' width='110%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03 0.08' numOctaves='3' seed='6'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='7'/%3E%3CfeGaussianBlur stdDeviation='1.2'/%3E%3C/filter%3E%3Cpath filter='url(%23e)' d='M5 5 H395 V95 H5 Z' fill='%23704a20' fill-opacity='.09'/%3E%3C/svg%3E");
   /* the same line in red, for the field you are writing in */
@@ -435,3 +437,41 @@ html.in-book select optgroup {
 }
 html.in-book select optgroup option { font-weight: 400; letter-spacing: 0; color: var(--ink); padding-left: 1rem; }
 html.in-book select optgroup option:checked { color: var(--vermilion); }
+
+/* the search over the open list of books: no box, only a thin line of gold ink to write on */
+.book-find {
+  display: block;
+  width: min(13rem, 70%);
+  margin: 0.1rem auto 0.5rem;
+  padding: 0.2rem 0.4rem 0.35rem;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: var(--font-menu);
+  font-size: 18px;
+  font-style: italic;
+  text-align: center;
+  color: #f0dcae;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'%3E%3Cpath d='M2 3.4 C40 2.2 80 4.4 120 3 S180 2.6 198 3.6' fill='none' stroke='%23d8b878' stroke-width='1.4'/%3E%3C/svg%3E") 0 100% / 100% 6px no-repeat;
+}
+.book-find::placeholder { color: rgba(240, 220, 174, 0.45); }
+.book-find:focus { outline: none; box-shadow: none; border: none; }
+app-book-picker .none { list-style: none; padding: 0.4rem 0; font-style: italic; opacity: 0.75; text-align: center; }
+
+/* the library: what can be done with the chosen book, in a quiet line under it (library-page) */
+.desk .book-actions { display: flex; align-items: baseline; gap: 0.7rem; margin-top: 0.2rem; color: rgba(234, 217, 180, 0.45); }
+/* kopije · English · ugasi: what is rarely needed, small, in the same capitals the language switch had */
+.desk .extras { display: flex; align-items: baseline; gap: 0.6rem; color: rgba(211, 154, 95, 0.7); }
+.desk .extras button { font-family: var(--font-caps); font-size: 14px; letter-spacing: 0.1em; color: rgba(234, 217, 180, 0.6); background: none; box-shadow: none; }
+.desk .extras button:hover, .desk .extras button:focus-visible, .desk .extras button[aria-expanded='true'] { outline: none; color: #fff1cf; }
+.desk .book-actions button {
+  font-family: var(--font-menu);
+  font-size: 17px;
+  color: rgba(234, 217, 180, 0.6);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  background: none;
+  box-shadow: none;
+}
+.desk .book-actions button:hover, .desk .book-actions button:focus-visible { outline: none; color: #fff1cf; }
+.desk .copies { display: flex; flex-direction: column; align-items: center; }
+.desk .menu-link.small { font-size: 18px; color: rgba(244, 236, 218, 0.75); }

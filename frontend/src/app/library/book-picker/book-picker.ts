@@ -1,4 +1,5 @@
-import { Component, ElementRef, afterRenderEffect, inject, signal } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, computed, inject, signal } from '@angular/core';
+import { fold } from '../../shared/fold';
 import { WorldStore } from '../../world/world-store';
 import { TPipe } from '../../i18n/i18n';
 
@@ -18,6 +19,24 @@ export class BookPicker {
   private readonly host = inject(ElementRef<HTMLElement>);
 
   readonly listOpen = signal(false);
+  /** from this many books on, the open list can be searched by name */
+  readonly findFrom = 6;
+  readonly query = signal('');
+  /** the books in their order on the desk, numbered as there, narrowed to the name being typed */
+  readonly shown = computed(() => {
+    const q = fold(this.query().trim());
+    return this.store.books().map((b, i) => ({ book: b, no: i + 1 })).filter((x) => !q || fold(x.book.name).includes(q));
+  });
+
+  /** Enter takes the first book found; Esc empties the field before it closes anything */
+  onFind(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && this.shown().length) {
+      this.choose(this.shown()[0].book.id);
+    } else if (event.key === 'Escape' && this.query()) {
+      event.stopPropagation();
+      this.query.set('');
+    }
+  }
 
   constructor() {
     // the list opens at its top and scrolls only as far as needed to keep the chosen book in sight,

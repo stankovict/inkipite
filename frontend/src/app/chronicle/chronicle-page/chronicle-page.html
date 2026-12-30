@@ -22,20 +22,20 @@
           <h2 class="era inked">{{ ch.era?.name ?? ('Bez ere' | t) }}</h2>
           <ol class="events">
             @for (e of ch.events; track e.id) {
-              <li class="event" [id]="'d-' + e.id" [class.chosen]="selected()?.id === e.id"
-                  (click)="select(e)" [title]="'Klikni da izmeniš' | t">
+              <li class="event" [id]="'d-' + e.id" [class.chosen]="selected()?.id === e.id">
                 <span class="year inked">{{ yearOf(e) }}</span>
                 <span class="mark" aria-hidden="true"></span>
                 <div class="body inked">
                   <span class="what">{{ e.title }}</span>
+                  <!-- editing has its own small word, so a click meant for a name never opens the form -->
+                  <button type="button" class="edit" (click)="select(e)">{{ 'uredi' | t }}</button>
                   @if (e.description) {
-                    <!-- a link opens its entry; only a click elsewhere on the event opens it for editing -->
-                    <p class="desc" (click)="$any($event.target).closest('a') && $event.stopPropagation()"><app-linked-text [text]="e.description" [entries]="entryIndex.byName()" /></p>
+                    <p class="desc"><app-linked-text [text]="e.description" [entries]="entryIndex.byName()" /></p>
                   }
                   @if (e.entities.length) {
                     <p class="who">
                       @for (p of e.entities; track p.id; let last = $last) {
-                        <a [routerLink]="['/unos', p.id]" (click)="$event.stopPropagation()">{{ p.name }}</a>@if (!last) {<span>, </span>}
+                        <a [routerLink]="['/unos', p.id]">{{ p.name }}</a>@if (!last) {<span>, </span>}
                       }
                     </p>
                   }

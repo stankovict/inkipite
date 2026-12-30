@@ -6,6 +6,9 @@
 
     <app-book-picker />
 
+    @if (store.world()) {
+      <button type="button" class="menu-link" (click)="openBook()">{{ 'otvori knjigu' | t }}</button>
+    }
     @if (adding()) {
       <form class="new-book" [formGroup]="newBook" (ngSubmit)="createBook()">
         <input formControlName="title" [placeholder]="'naslov nove knjige' | t" />
@@ -15,42 +18,43 @@
         </div>
       </form>
     } @else {
-      <button type="button" class="menu-link" (click)="adding.set(true)">{{ '+ nova knjiga' | t }}</button>
+      <button type="button" class="menu-link" (click)="adding.set(true)">{{ 'nova knjiga' | t }}</button>
       <button type="button" class="menu-link" (click)="importInput.click()" [disabled]="busy()">{{ 'uvezi knjigu' | t }}</button>
     }
 
-    @if (store.world(); as book) {
-      <div class="sep" aria-hidden="true">· · ❧ · ·</div>
-      <button type="button" class="menu-link" (click)="openBook()">{{ 'otvori knjigu' | t }}</button>
-      <button type="button" class="menu-link" (click)="coverInput.click()" [disabled]="busy()">
-        {{ (coverUrl() ? 'promeni korice' : 'dodaj sliku na korice') | t }}
-      </button>
-      @if (coverUrl()) {
-        <button type="button" class="menu-link" (click)="removeCover()">{{ 'skini sliku sa korica' | t }}</button>
-      }
-      <button type="button" class="menu-link" (click)="exportBook()" [disabled]="busy()">{{ 'izvezi ovu knjigu' | t }}</button>
-      <button type="button" class="menu-link quiet" (click)="deleteBook()">{{ 'izbriši ovu knjigu' | t }}</button>
-    }
-
     <div class="sep" aria-hidden="true">· · ❧ · ·</div>
-    <button type="button" class="menu-link" (click)="backup()" [disabled]="busy()">
-      {{ (busy() ? 'radim...' : 'napravi kopiju svega') | t }}
-    </button>
-    @if (restoring()) {
-      <app-backup-restore (closed)="restoring.set(false)" (restored)="onRestored($event)" />
-    } @else {
-      <button type="button" class="menu-link" (click)="restoring.set(true)" [disabled]="busy()">{{ 'vrati iz kopije' | t }}</button>
+    <!-- what is rarely needed, in one small line -->
+    <div class="extras">
+      <button type="button" (click)="copiesOpen.set(!copiesOpen())" [attr.aria-expanded]="copiesOpen()">{{ 'kopije' | t }}</button>
+      <span aria-hidden="true">·</span>
+      @if (i18n.lang() === 'sr') {
+        <button type="button" lang="en" (click)="i18n.use('en')">English</button>
+      } @else {
+        <button type="button" lang="sr" (click)="i18n.use('sr')">srpski</button>
+      }
+      <span aria-hidden="true">·</span>
+      <button type="button" (click)="stop()">{{ 'ugasi' | t }}</button>
+    </div>
+    @if (copiesOpen()) {
+      <div class="copies">
+        <button type="button" class="menu-link small" (click)="backup()" [disabled]="busy()">
+          {{ (busy() ? 'radim...' : 'napravi kopiju svega') | t }}
+        </button>
+        @if (restoring()) {
+          <app-backup-restore (closed)="restoring.set(false)" (restored)="onRestored($event)" />
+        } @else {
+          <button type="button" class="menu-link small" (click)="restoring.set(true)" [disabled]="busy()">{{ 'vrati iz kopije' | t }}</button>
+        }
+        @if (lastBackup(); as info) {
+          <p class="note">
+            {{ 'Sačuvano u' | t }} {{ info.folder }}/{{ info.fileName }}
+            · <a [href]="downloadUrl(info)" download>{{ 'preuzmi' | t }}</a>
+          </p>
+        } @else {
+          <p class="note">{{ 'Kopija se pravi i sama, jednom dnevno, kad pokreneš aplikaciju.' | t }}</p>
+        }
+      </div>
     }
-    @if (lastBackup(); as info) {
-      <p class="note">
-        {{ 'Sačuvano u' | t }} {{ info.folder }}/{{ info.fileName }}
-        · <a [href]="downloadUrl(info)" download>{{ 'preuzmi' | t }}</a>
-      </p>
-    } @else {
-      <p class="note">{{ 'Kopija se pravi i sama, jednom dnevno, kad pokreneš aplikaciju.' | t }}</p>
-    }
-
-    <button type="button" class="menu-link quiet" (click)="stop()">{{ 'ugasi Inkipite' | t }}</button>
 
     @if (message(); as m) {
       <p class="note">{{ m }}</p>
@@ -59,7 +63,6 @@
       <p class="error-note">{{ e }}</p>
     }
 
-    <app-lang-switch />
   </aside>
 
   <section class="stage">
@@ -67,6 +70,18 @@
       <app-book-cover [title]="book.name" [coverUrl]="coverUrl()"
                       (openingStarted)="onOpeningStarted()" (opened)="onOpened()" />
       <p class="hint">{{ 'klikni na knjigu da je otvoriš' | t }}</p>
+      <!-- what can be done with this one book, under it, quietly -->
+      <nav class="book-actions">
+        <button type="button" (click)="coverInput.click()" [disabled]="busy()">{{ (coverUrl() ? 'promeni korice' : 'slika na koricama') | t }}</button>
+        @if (coverUrl()) {
+          <span aria-hidden="true">·</span>
+          <button type="button" (click)="removeCover()">{{ 'skini sliku' | t }}</button>
+        }
+        <span aria-hidden="true">·</span>
+        <button type="button" (click)="exportBook()" [disabled]="busy()">{{ 'izvezi' | t }}</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" (click)="deleteBook()">{{ 'izbriši' | t }}</button>
+      </nav>
     }
   </section>
 

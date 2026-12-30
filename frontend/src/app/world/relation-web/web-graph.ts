@@ -166,6 +166,17 @@ export function springLayout(web: Web, pinned: Map<string, Point> = new Map()): 
       q.y = clamp(q.y + f.y * step, 50, SHEET.h - 50);
     }
   }
+  // nobody was placed by hand: the drawing sits in the middle of the sheet, not off to one side
+  if (!pinned.size && ids.length) {
+    const xs = ids.map((id) => p.get(id)!.x);
+    const ys = ids.map((id) => p.get(id)!.y);
+    const dx = SHEET.w / 2 - (Math.min(...xs) + Math.max(...xs)) / 2;
+    const dy = SHEET.h / 2 - (Math.min(...ys) + Math.max(...ys)) / 2;
+    for (const id of ids) {
+      const q = p.get(id)!;
+      p.set(id, { x: q.x + dx, y: q.y + dy });
+    }
+  }
   return p;
 }
 

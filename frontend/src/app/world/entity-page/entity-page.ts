@@ -86,14 +86,22 @@ export class EntityPage implements HasUnsavedChanges {
   }
 
   constructor() {
-    // the step back at the top left leads to this entry's chapter
+    // where this entry belongs, for a "back" when there is no earlier page (after a reload)
     const nav = inject(BookNav);
     effect(() => {
       const e = this.entity();
       const s = this.section();
       nav.entryUp.set(e && s ? { label: s.title, link: ['/knjiga', e.projectId, 'odeljak', s.slug] } : null);
+      nav.character.set(e?.type === 'CHARACTER' ? e.id : null);
+      // the next page's "back" says this entry's name
+      if (e) {
+        nav.entryName('/unos/' + e.id, e.name);
+      }
     });
-    inject(DestroyRef).onDestroy(() => nav.entryUp.set(null));
+    inject(DestroyRef).onDestroy(() => {
+      nav.entryUp.set(null);
+      nav.character.set(null);
+    });
 
     this.route.paramMap
       .pipe(

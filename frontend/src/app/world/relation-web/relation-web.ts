@@ -31,7 +31,7 @@ const MAX_ZOOM = 3;
  * The characters of a book and the links between them, on a sheet over the dimmed book.
  * Opened from an entry it shows that character and those directly linked to it; opened from
  * "Veze među njima" it shows the whole book. Names of links show where you look: around the
- * character in the middle and around the one under the pointer.
+ * character in the middle and around the one under the pointer. A double click opens the character's page.
  */
 @Component({
   selector: 'app-relation-web',
@@ -159,7 +159,7 @@ export class RelationWeb {
     return `/api/v1/entities/${p.id}/portrait?v=${encodeURIComponent(p.updatedAt)}`;
   }
 
-  /** one click puts a character in the middle; a double click opens its entry */
+  /** one click puts a character in the middle; a double click opens its page */
   protected center(id: string): void {
     if (this.drag?.moved || id === this.focus()) {
       return;

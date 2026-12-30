@@ -3,9 +3,7 @@
 /* no box around a button after a click or a key: each one shows focus with its own light instead */
 button { outline: none; }
 
-.head { margin: 0; }
-
-/* "Knjige · 9 ▾", between two fine lines; it opens the whole list */
+/* "sve knjige · 9 ▾" under the chosen book; it opens the whole list */
 .toggle {
   font-family: var(--font-menu);
   font-size: 17px;
@@ -15,17 +13,7 @@ button { outline: none; }
   background: none;
 }
 
-.toggle::before, .toggle::after {
-  content: '';
-  display: inline-block;
-  width: 3rem;
-  height: 1px;
-  margin: 0 0.7rem;
-  vertical-align: middle;
-  background: linear-gradient(90deg, transparent, rgba(230, 200, 150, 0.6));
-}
-
-.toggle::after { transform: scaleX(-1); }
+.toggle.all { font-size: 15px; margin: -0.2rem 0 0.4rem; }
 .toggle:hover:not(:disabled), .toggle:focus-visible { color: #fff1cf; }
 .toggle:disabled { cursor: var(--cur-pen); }
 .count { opacity: 0.7; }
@@ -73,7 +61,7 @@ button { outline: none; }
 .arrow:last-child::before { transform: translateX(-15%) rotate(-135deg); }
 .arrow:hover, .arrow:focus-visible { color: #fff1cf; filter: drop-shadow(0 0 5px rgba(255, 210, 120, 0.7)); }
 
-/* the whole list, set like a small table: number, name, a fine rule between rows */
+/* the whole list as quiet menu lines: just the names, centred, the chosen one in gold */
 .books {
   /* positioned, so a row's offsetTop is measured from the top of the list (book-picker.ts) */
   position: relative;
@@ -85,38 +73,34 @@ button { outline: none; }
   padding: 0;
   overflow-y: auto;
   scrollbar-width: none;
-  text-align: left;
+  text-align: center;
 }
 
 .books.long {
-  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
-  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 80%, transparent);
 }
 
-.books li { border-bottom: 1px solid rgba(230, 200, 150, 0.14); }
 
 .books button {
-  display: flex;
-  gap: 0.8rem;
+  display: block;
   width: 100%;
-  padding: 0.25rem 0.6rem;
+  padding: 0.18rem 0.6rem;
   font-family: var(--font-menu);
   font-size: 18px;
   letter-spacing: 0;
-  text-align: left;
-  color: rgba(244, 236, 218, 0.78);
+  text-align: center;
+  color: rgba(244, 236, 218, 0.62);
   text-shadow: var(--menu-shadow);
   background: none;
 }
 
 .books button:hover, .books button:focus-visible {
   color: #fff1cf;
-  background: linear-gradient(90deg, transparent, rgba(243, 234, 212, 0.12) 20%, rgba(243, 234, 212, 0.12) 80%, transparent);
 }
 
 .books .current { color: #f0cf7f; }
-.no { min-width: 1.4rem; text-align: right; font-size: 14px; line-height: 1.9; opacity: 0.55; }
-.name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 .empty { margin: 0.2rem 0; font-size: 15px; font-style: italic; color: rgba(240, 225, 195, 0.7); }
 
