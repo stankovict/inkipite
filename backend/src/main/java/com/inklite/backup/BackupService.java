@@ -3,6 +3,7 @@ package com.inklite.backup;
 import com.inklite.shared.exception.BadRequestException;
 import com.inklite.shared.exception.NotFoundException;
 import com.inklite.shared.media.SafeFiles;
+import org.flywaydb.core.Flyway;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -12,10 +13,12 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -26,6 +29,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipException;
+import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
@@ -34,6 +39,9 @@ import java.util.zip.ZipOutputStream;
  * and all pictures.
  * database.zip is the quick way back, but only the same H2 version can open it;
  * database.sql can be read by any H2 version, so a backup still works after an upgrade.
+ *
+ * Restoring uses database.sql for the same reason, and first makes a fresh copy of the current state,
+ * so a restore can itself be undone.
  */
 @Service
 public class BackupService {
@@ -43,17 +51,20 @@ public class BackupService {
     private static final String PREFIX = "inklite-";
 
     private final JdbcTemplate jdbc;
+    private final Flyway flyway;
     private final Path backupDir;
     private final Path mediaDir;
     private final int toKeep;
     private final int weeklyToKeep;
 
     public BackupService(JdbcTemplate jdbc,
+                         Flyway flyway,
                          @Value("${inklite.backup-dir}") String backupDir,
                          @Value("${inklite.media-dir}") String mediaDir,
                          @Value("${inklite.backups-to-keep:10}") int toKeep,
                          @Value("${inklite.weekly-backups-to-keep:8}") int weeklyToKeep) {
         this.jdbc = jdbc;
+        this.flyway = flyway;
         this.backupDir = Path.of(backupDir).toAbsolutePath().normalize();
         this.mediaDir = Path.of(mediaDir).toAbsolutePath().normalize();
         this.toKeep = Math.max(1, toKeep);
@@ -64,6 +75,11 @@ public class BackupService {
         try {
             Files.createDirectories(backupDir);
             String stamp = LocalDateTime.now().format(STAMP);
+            // two copies in the same second (a restore makes one right away) must not share a name;
+            // "_2" sorts after the plain name, so the second one still counts as the newer
+            for (int n = 2; Files.exists(backupDir.resolve(PREFIX + stamp + ".zip")); n++) {
+                stamp = LocalDateTime.now().format(STAMP) + "_" + n;
+            }
             Path databaseCopy = backupDir.resolve("database-" + stamp + ".tmp.zip");
             Path sqlCopy = backupDir.resolve("database-" + stamp + ".tmp.sql");
             Path target = backupDir.resolve(PREFIX + stamp + ".zip");
@@ -119,6 +135,129 @@ public class BackupService {
     }
 
     public Resource load(String fileName) {
+        return new FileSystemResource(backupFile(fileName));
+    }
+
+    /**
+     * Brings every book back to how it was in the given copy. Returns the copy of the state
+     * just before, made first, so the restore can be undone.
+     */
+    public synchronized BackupInfo restore(String fileName) {
+        return restoreFrom(backupFile(fileName));
+    }
+
+    /** the same, from a copy brought from elsewhere (another computer, a USB stick) */
+    public synchronized BackupInfo restoreUpload(InputStream upload) {
+        try {
+            Files.createDirectories(backupDir);
+            // .zip.part, so a copy cut short is cleaned up like an unfinished backup
+            Path uploaded = backupDir.resolve("upload-" + LocalDateTime.now().format(STAMP) + ".zip.part");
+            try {
+                Files.copy(upload, uploaded, StandardCopyOption.REPLACE_EXISTING);
+                return restoreFrom(uploaded);
+            } finally {
+                SafeFiles.deleteQuietly(uploaded);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read the uploaded copy", e);
+        }
+    }
+
+    private BackupInfo restoreFrom(Path zipFile) {
+        Path staging = mediaDir.resolveSibling("restore-staging");
+        Path stagedMedia = staging.resolve("media");
+        Path stagedSql = staging.resolve("database.sql");
+        try {
+            deleteTree(staging);
+            Files.createDirectories(stagedMedia);
+            // unpacked before the safety copy is made: making it may rotate out the very copy being restored
+            unpack(zipFile, stagedSql, stagedMedia);
+
+            BackupInfo before = create();
+            try {
+                loadDatabase(stagedSql);
+            } catch (RuntimeException e) {
+                log.warn("Restore failed, putting back the state from {}", before.fileName(), e);
+                putBack(before);
+                throw new BadRequestException("This copy could not be restored; nothing was changed");
+            }
+            replaceMedia(stagedMedia);
+            log.info("Restored from {}; the state before is in {}", zipFile.getFileName(), before.fileName());
+            return before;
+        } catch (IOException e) {
+            throw new UncheckedIOException("Restore failed", e);
+        } finally {
+            deleteTreeQuietly(staging);
+        }
+    }
+
+    /** database.sql to one file, media/ to a folder (or skipped if null); anything else in the zip is ignored */
+    private static void unpack(Path zipFile, Path sqlTarget, Path mediaTarget) throws IOException {
+        boolean foundSql = false;
+        try (ZipInputStream zip = new ZipInputStream(Files.newInputStream(zipFile))) {
+            for (ZipEntry entry; (entry = zip.getNextEntry()) != null; ) {
+                String name = entry.getName().replace('\\', '/');
+                if (entry.isDirectory()) {
+                    continue;
+                }
+                if (name.equals("database.sql")) {
+                    Files.copy(zip, sqlTarget, StandardCopyOption.REPLACE_EXISTING);
+                    foundSql = true;
+                } else if (mediaTarget != null && name.startsWith("media/")) {
+                    Path target = mediaTarget.resolve(name.substring("media/".length())).normalize();
+                    // a crafted name like media/../../x must never write outside the folder
+                    if (!target.startsWith(mediaTarget)) {
+                        throw new BadRequestException("Not a valid InkLite copy");
+                    }
+                    Files.createDirectories(target.getParent());
+                    Files.copy(zip, target, StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+        } catch (ZipException e) {
+            throw new BadRequestException("Not a valid InkLite copy");
+        }
+        if (!foundSql) {
+            throw new BadRequestException("Not a valid InkLite copy");
+        }
+    }
+
+    /**
+     * Empties the database and runs the copy's SQL; Flyway then brings an older copy up to the
+     * current tables, and refuses a copy made by a newer InkLite than this one.
+     */
+    private void loadDatabase(Path sql) {
+        jdbc.execute("DROP ALL OBJECTS");
+        jdbc.execute("RUNSCRIPT FROM " + sqlString(sql) + " CHARSET 'UTF-8'");
+        flyway.migrate();
+    }
+
+    /** after a failed restore: the database as it was just before, from the safety copy */
+    private void putBack(BackupInfo before) {
+        Path sql = mediaDir.resolveSibling("restore-putback.sql");
+        try {
+            unpack(backupDir.resolve(before.fileName()), sql, null);
+            loadDatabase(sql);
+        } catch (IOException | RuntimeException e) {
+            // very unlikely, but then the safety copy is the way back, so the message names it
+            log.error("Could not put back the state from {}", before.fileName(), e);
+            throw new IllegalStateException("Restore failed; the previous state is in " + before.fileName(), e);
+        } finally {
+            SafeFiles.deleteQuietly(sql);
+        }
+    }
+
+    /** swaps the pictures folder for the restored one; the old folder is removed only after the swap */
+    private void replaceMedia(Path restored) throws IOException {
+        Path old = mediaDir.resolveSibling("media-before-restore");
+        deleteTree(old);
+        if (Files.exists(mediaDir)) {
+            Files.move(mediaDir, old);
+        }
+        Files.move(restored, mediaDir);
+        deleteTreeQuietly(old);
+    }
+
+    private Path backupFile(String fileName) {
         Path file = backupDir.resolve(fileName).normalize();
         if (!file.startsWith(backupDir) || !isBackup(file)) {
             throw new BadRequestException("Not a backup file: " + fileName);
@@ -126,7 +265,26 @@ public class BackupService {
         if (!Files.isRegularFile(file)) {
             throw new NotFoundException("Backup not found: " + fileName);
         }
-        return new FileSystemResource(file);
+        return file;
+    }
+
+    private static void deleteTree(Path root) throws IOException {
+        if (!Files.exists(root)) {
+            return;
+        }
+        try (Stream<Path> files = Files.walk(root)) {
+            for (Path file : files.sorted(Comparator.reverseOrder()).toList()) {
+                Files.delete(file);
+            }
+        }
+    }
+
+    private static void deleteTreeQuietly(Path root) {
+        try {
+            deleteTree(root);
+        } catch (IOException e) {
+            log.warn("Could not remove {}", root, e);
+        }
     }
 
     /** true if the newest copy is older than the given number of hours (or there is none) */

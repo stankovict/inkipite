@@ -26,10 +26,9 @@ export class WorldStore {
         this.books.set(books);
         this.booksLoaded.set(true);
         this.error.set(null);
+        // the fresh copy of the chosen book, not the old object: after a restore its name or cover may differ
         const current = this.world();
-        if (!current || !books.some((b) => b.id === current.id)) {
-          this.world.set(books[0] ?? null);
-        }
+        this.world.set(books.find((b) => b.id === current?.id) ?? books[0] ?? null);
       },
       error: () => this.error.set(this.i18n.t('Biblioteka ne može da se otvori. Da li backend radi?')),
     });

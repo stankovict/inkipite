@@ -9,15 +9,16 @@ import { BookCover } from '../../codex/book-cover/book-cover';
 import { CandleLight } from '../../codex/candle-light/candle-light';
 import { LangSwitch } from '../../i18n/lang-switch';
 import { BookPicker } from '../book-picker/book-picker';
+import { BackupRestore } from '../backup-restore/backup-restore';
 import { I18n, TPipe } from '../../i18n/i18n';
 
 /**
- * The desk: the main menu on the left (your books, a new book, covers, backup)
+ * The desk: the main menu on the left (your books, a new book, covers, backup and restore)
  * and the chosen book on the right. Clicking the book opens it.
  */
 @Component({
   selector: 'app-library-page',
-  imports: [TPipe, LangSwitch, ReactiveFormsModule, BookCover, CandleLight, BookPicker],
+  imports: [TPipe, LangSwitch, ReactiveFormsModule, BookCover, CandleLight, BookPicker, BackupRestore],
   templateUrl: './library-page.html',
   styleUrl: './library-page.css',
 })
@@ -39,6 +40,7 @@ export class LibraryPage {
   readonly lastBackup = signal<BackupInfo | null>(null);
   /** set once the server has been asked to stop; the desk then only says so */
   readonly stopped = signal(false);
+  readonly restoring = signal(false);
 
   // a form needs a FormGroup, otherwise (ngSubmit) never fires and the browser reloads the page instead
   readonly newBook = new FormGroup({
@@ -147,6 +149,14 @@ export class LibraryPage {
       },
       error: () => this.fail(this.i18n.t('Kopija nije napravljena.')),
     });
+  }
+
+  /** every book may have changed, so the desk reads them all again */
+  onRestored(before: BackupInfo): void {
+    this.restoring.set(false);
+    this.lastBackup.set(null);
+    this.store.loadBooks();
+    this.done(this.i18n.t('Vraćeno. Stanje od pre vraćanja je sačuvano kao {name}.', { name: before.fileName }));
   }
 
   /** stops InkLite from inside the app, so nobody has to look for the stop shortcut */

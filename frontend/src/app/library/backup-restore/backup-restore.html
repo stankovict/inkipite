@@ -1,0 +1,40 @@
+@if (pending(); as p) {
+  <p class="ask">
+    @if (p.kind === 'saved') {
+      {{ 'Sve knjige vraćam na stanje od {when}.' | t: { when: long(p.backup) } }}
+    } @else {
+      {{ 'Sve knjige vraćam na stanje iz fajla {name}.' | t: { name: p.file.name } }}
+    }
+    <span>{{ 'Pre toga pravim kopiju sadašnjeg stanja, pa i ovo može da se poništi.' | t }}</span>
+  </p>
+  <div class="row">
+    <button type="button" class="link" (click)="confirm()" [disabled]="working()">
+      {{ (working() ? 'vraćam...' : 'vrati') | t }}
+    </button>
+    <button type="button" class="link quiet" (click)="pending.set(null)" [disabled]="working()">{{ 'odustani' | t }}</button>
+  </div>
+} @else {
+  @if (current(); as b) {
+    <div class="switcher">
+      @if (list().length > 1) {
+        <button type="button" class="arrow" (click)="step(-1)" [attr.aria-label]="'novija kopija' | t">‹</button>
+      }
+      <span class="chosen">{{ when(b) }}</span>
+      @if (list().length > 1) {
+        <button type="button" class="arrow" (click)="step(1)" [attr.aria-label]="'starija kopija' | t">›</button>
+      }
+    </div>
+    <p class="meta">{{ index() + 1 }} / {{ list().length }} · {{ size(b.sizeBytes) }}</p>
+    <button type="button" class="link" (click)="pending.set({ kind: 'saved', backup: b })">{{ 'vrati ovu kopiju' | t }}</button>
+  } @else if (loaded()) {
+    <p class="meta">{{ 'Još nema nijedne sačuvane kopije.' | t }}</p>
+  }
+  <div class="row small">
+    <button type="button" class="link" (click)="fileInput.click()">{{ 'učitaj sa diska' | t }}</button>
+    <button type="button" class="link quiet" (click)="closed.emit()">{{ 'odustani' | t }}</button>
+  </div>
+}
+@if (error(); as e) {
+  <p class="error">{{ e }}</p>
+}
+<input #fileInput type="file" hidden accept=".zip,application/zip" (change)="chooseFile($event)" />

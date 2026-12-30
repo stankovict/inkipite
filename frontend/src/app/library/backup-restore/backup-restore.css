@@ -1,0 +1,28 @@
+:host { display: flex; flex-direction: column; align-items: center; width: 100%; margin: 0.1rem 0 0.3rem; }
+button { outline: none; background: none; font-family: var(--font-menu); text-shadow: var(--menu-shadow); }
+
+/* the same torn strip as the menu items, so these read as part of the menu */
+.link { padding: 0.3rem 1.3rem; font-size: 20px; color: inherit; }
+.link:not(:disabled):hover, .link:focus-visible { color: var(--ink); text-shadow: none; background: var(--ribbon-band) center / 100% 100% no-repeat; }
+.link::first-letter { text-transform: uppercase; }
+.quiet:not(:hover, :focus-visible) { color: #e8cdb8; }
+.row { display: flex; gap: 0.2rem; }
+.small .link { font-size: 17px; }
+.link:disabled { opacity: 0.6; cursor: default; }
+
+/* ‹ one copy ›, the same drawn arrows as the book picker */
+.switcher { display: flex; align-items: center; gap: 0.4rem; }
+.chosen { font-family: var(--font-menu); font-size: 21px; color: #f0cf7f; text-shadow: var(--menu-shadow); }
+.arrow { position: relative; width: 2.2rem; height: 2.2rem; padding: 0; font-size: 0; color: rgba(244, 236, 218, 0.8); }
+.arrow::before {
+  content: ''; position: absolute; inset: 0; width: 0.55rem; height: 0.55rem; margin: auto;
+  border-left: 2px solid; border-bottom: 2px solid; transform: translateX(15%) rotate(45deg);
+}
+.arrow:last-child::before { transform: translateX(-15%) rotate(-135deg); }
+.arrow:hover, .arrow:focus-visible { color: #fff1cf; filter: drop-shadow(0 0 5px rgba(255, 210, 120, 0.7)); }
+.meta { margin: 0 0 0.2rem; font-size: 14px; font-style: italic; color: rgba(240, 225, 195, 0.6); }
+
+/* the question before anything is replaced */
+.ask { max-width: 21rem; margin: 0.2rem 0 0.3rem; font-size: 17px; line-height: 1.35; color: #f0dfb8; text-shadow: var(--menu-shadow); }
+.ask span { display: block; margin-top: 0.3rem; font-size: 15px; font-style: italic; color: rgba(240, 225, 195, 0.7); }
+.error { margin: 0.3rem 0 0; font-size: 16px; font-style: italic; color: #f0a28c; }

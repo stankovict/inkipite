@@ -8,6 +8,11 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpServletRequest;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+
 import java.util.List;
 
 @RestController
@@ -38,5 +43,24 @@ public class BackupController {
                 .contentType(MediaType.parseMediaType("application/zip"))
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(fileName).build().toString())
                 .body(file);
+    }
+
+    /** answers with the copy of the state just before, so the page can say where it went */
+    @PostMapping("/{fileName}/restore")
+    public BackupInfo restore(@PathVariable String fileName) {
+        return service.restore(fileName);
+    }
+
+    /**
+     * A copy from elsewhere, sent as the raw zip rather than a form upload: a copy with many
+     * pictures is easily larger than the 20 MB limit that guards picture uploads.
+     */
+    @PostMapping(path = "/restore", consumes = "application/zip")
+    public BackupInfo restoreUpload(HttpServletRequest request) {
+        try {
+            return service.restoreUpload(request.getInputStream());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read the uploaded copy", e);
+        }
     }
 }

@@ -34,6 +34,11 @@
     <button type="button" class="menu-link" (click)="backup()" [disabled]="busy()">
       {{ (busy() ? 'radim...' : 'napravi kopiju svega') | t }}
     </button>
+    @if (restoring()) {
+      <app-backup-restore (closed)="restoring.set(false)" (restored)="onRestored($event)" />
+    } @else {
+      <button type="button" class="menu-link" (click)="restoring.set(true)" [disabled]="busy()">{{ 'vrati iz kopije' | t }}</button>
+    }
     @if (lastBackup(); as info) {
       <p class="note">
         {{ 'Sačuvano u' | t }} {{ info.folder }}/{{ info.fileName }}
