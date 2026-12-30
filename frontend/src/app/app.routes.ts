@@ -1,23 +1,34 @@
 import { Routes } from '@angular/router';
 import { LibraryPage } from './library/library-page/library-page';
-import { CodexPage } from './codex/codex-page/codex-page';
-import { SectionPage } from './world/section-page/section-page';
-import { EntityPage } from './world/entity-page/entity-page';
-import { RelationsPage } from './world/relations-page/relations-page';
 import { confirmLeave } from './shared/unsaved-changes';
 
+// Only the desk is in the main bundle; every page inside a book is loaded when it is
+// opened, so the start is fast and new book features don't push the main bundle over 500 kB.
 export const routes: Routes = [
   { path: '', component: LibraryPage },
   // pages with a form ask before you leave them with unsaved text
-  { path: 'knjiga/:bookId', component: CodexPage, canDeactivate: [confirmLeave] },
-  { path: 'knjiga/:bookId/odeljak/:slug', component: SectionPage },
-  { path: 'knjiga/:bookId/veze', component: RelationsPage },
-  // the chronicle and the printed book are loaded only when they are opened
+  {
+    path: 'knjiga/:bookId',
+    loadComponent: () => import('./codex/codex-page/codex-page').then((m) => m.CodexPage),
+    canDeactivate: [confirmLeave],
+  },
+  {
+    path: 'knjiga/:bookId/odeljak/:slug',
+    loadComponent: () => import('./world/section-page/section-page').then((m) => m.SectionPage),
+  },
+  {
+    path: 'knjiga/:bookId/veze',
+    loadComponent: () => import('./world/relations-page/relations-page').then((m) => m.RelationsPage),
+  },
   {
     path: 'knjiga/:bookId/hronika',
     loadComponent: () => import('./chronicle/chronicle-page/chronicle-page').then((m) => m.ChroniclePage),
   },
   { path: 'knjiga/:bookId/pdf', loadComponent: () => import('./pdf/pdf-page/pdf-page').then((m) => m.PdfPage) },
-  { path: 'unos/:id', component: EntityPage, canDeactivate: [confirmLeave] },
+  {
+    path: 'unos/:id',
+    loadComponent: () => import('./world/entity-page/entity-page').then((m) => m.EntityPage),
+    canDeactivate: [confirmLeave],
+  },
   { path: '**', redirectTo: '' },
 ];
