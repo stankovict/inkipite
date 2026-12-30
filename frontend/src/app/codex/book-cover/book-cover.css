@@ -71,7 +71,7 @@
   border-radius: 4px 12px 12px 4px;
   backface-visibility: hidden;
   background:
-    var(--leather-mottle),
+    var(--leather-relief),
     var(--leather-dark),
     radial-gradient(ellipse at 70% 85%, rgba(0, 0, 0, 0.18), transparent 60%),
     var(--leather-grain),
@@ -102,22 +102,6 @@
     linear-gradient(90deg, rgba(40, 18, 8, 0.55) 0, rgba(40, 18, 8, 0.15) 7%, transparent 14%),
     radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(40, 20, 8, 0.55) 100%),
     var(--leather-grain-soft);
-}
-
-/* gold tooling pressed into the leather, a little worn */
-.tooling {
-  position: absolute;
-  inset: 18px 16px 18px 26px;
-  z-index: 1;
-  pointer-events: none;
-  border: 2px solid rgba(214, 178, 96, 0.75);
-  border-radius: 14px;
-  box-shadow:
-    0 0 0 6px transparent,
-    inset 0 0 0 6px transparent,
-    inset 0 0 0 7px rgba(214, 178, 96, 0.4),
-    0 1px 0 rgba(0, 0, 0, 0.4);
-  filter: url(#ink);
 }
 
 /* opening: the cover swings away, the book comes closer, the desk fades */

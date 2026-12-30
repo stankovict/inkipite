@@ -7,110 +7,72 @@
   align-items: center;
   justify-content: center;
   gap: clamp(3rem, 7vw, 9rem);
+  /* warm and soft all over: the edges darken to deep brown, never to black */
   background:
-    radial-gradient(ellipse at 50% 50%, transparent 35%, rgba(0, 0, 0, 0.7) 100%),
+    radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(32, 22, 14, 0.5) 100%),
     var(--desk-grain),
-    var(--desk-mottle) center / cover no-repeat,
-    radial-gradient(ellipse 55% 50% at 32% 30%, #5a3e28, #2c1e14 70%, #160e09);
+    var(--desk-smoke) center / cover no-repeat,
+    radial-gradient(ellipse 85% 80% at 35% 35%, #4d3827, #36281c 70%, #2c2017);
 }
 
 .menu {
   position: relative;
   z-index: 1;
-  width: min(460px, 38vw);
+  width: min(480px, 40vw);
   max-height: 100vh;
   overflow-y: auto;
   padding: 2rem 0;
   scrollbar-width: none;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
-  color: #e9d9b6;
+  align-items: center;
+  gap: 0.15rem;
+  text-align: center;
+  /* light letters over the dark desk, with a shadow so they read like a title over a picture */
+  color: #f4ecda;
+  --menu-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 2px 5px rgba(0, 0, 0, 0.75);
 }
 
 .brand {
-  margin: 0;
-  font-family: var(--font-blackletter);
+  margin: 0 0 0.6rem;
+  font-family: var(--font-menu);
   font-weight: 400;
-  font-size: 5.6rem;
+  font-size: 3.1rem;
   line-height: 1;
-  color: #e3c47c;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-  filter: url(#ink);
 }
 
-.tagline { margin: 0 0 1.8rem; font-size: 22px; font-style: italic; color: rgba(234, 217, 180, 0.75); }
-
-.menu-head {
-  margin: 0 0 0.3rem;
-  font-family: var(--font-caps);
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: 0.16em;
-  color: #d39a5f;
+/* the item under the pointer (or reached with Tab) lies on a torn strip of paper, in ink */
+.menu-link:hover, .menu-link:focus-visible {
+  outline: none;
+  color: var(--ink);
+  text-shadow: none;
+  background: var(--ribbon-band) center / 100% 100% no-repeat;
 }
 
-.books {
-  position: relative;
-  list-style: none;
-  margin: 0 0 0.4rem;
-  padding: 0 0.6rem 0 0;
-  width: 100%;
-  /* with many books the list scrolls instead of pushing the menu off the screen */
-  max-height: min(36vh, 300px);
-  /* a short list keeps its size; a longer one gives way in a short window, but keeps 3 rows */
-  flex-shrink: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(201, 146, 90, 0.5) transparent;
+.menu-link {
+  color: inherit;
+  text-shadow: var(--menu-shadow);
+  background: none;
+  padding: 0.4rem 1.6rem;
 }
 
-.books:has(> li:nth-child(4)) { flex-shrink: 1; min-height: 8.5rem; }
+.menu-link { font-family: var(--font-menu); font-size: 22px; letter-spacing: 0.02em; }
 
-.books.long {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 82%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 82%, transparent);
-  padding-top: 0.6rem;
-  padding-bottom: 1.6rem;
-}
+/* "otvori knjigu" reads as "Otvori knjigu": a title, while the texts stay as they are written */
+.menu-link::first-letter { text-transform: uppercase; }
+.menu-link.quiet:not(:hover, :focus-visible) { color: #e8cdb8; }
 
-.menu .book-name {
-  font-family: var(--font-text);
-  font-size: 27px;
-  font-weight: 500;
-  font-style: italic;
-  letter-spacing: 0;
-  text-align: left;
-  color: rgba(234, 217, 180, 0.72);
-  background-image: none;
-  padding: 0.1rem 0;
-}
+/* the buttons of the new-book form keep the plain look */
+.new-book button { font-weight: 700; color: #ebcf8f; }
 
-.menu .book-name::before { content: '❧'; display: inline-block; width: 1.8rem; font-style: normal; color: transparent; }
-.menu .book-name:hover { color: #fff1cf; }
-.menu .book-name.current { color: #f1dca6; }
-.menu .book-name.current::before { color: #c9925a; }
+.sep { margin: 0.5rem 0 0.3rem; font-size: 18px; color: rgba(230, 200, 150, 0.7); letter-spacing: 0.4em; text-shadow: 0 1px 3px #000; }
 
-.menu-link, .menu button {
-  font-weight: 700;
-  font-size: 17px;
-  letter-spacing: 0.12em;
-  color: #ebcf8f;
-  background-image: linear-gradient(rgba(227, 201, 140, 0.4), rgba(227, 201, 140, 0.4));
-}
-
-.menu-link:hover, .menu button:hover { color: #fff1cf; }
-.menu-link.quiet { color: rgba(227, 160, 130, 0.75); }
-
-.sep { margin: 1rem 0 0.5rem; font-size: 18px; color: rgba(211, 154, 95, 0.8); letter-spacing: 0.4em; }
-
-.note { margin: 0.2rem 0 0; font-size: 16px; font-style: italic; color: rgba(234, 217, 180, 0.6); max-width: 100%; overflow-wrap: anywhere; }
+.note { margin: 0.2rem 0 0; font-size: 15px; font-style: italic; color: rgba(240, 225, 195, 0.7); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); max-width: 22rem; overflow-wrap: anywhere; }
 .note a { color: #e3c98c; }
 .error-note { margin: 0.4rem 0 0; font-size: 16px; font-style: italic; color: #f0a28c; }
 
-.new-book { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; margin: 0.2rem 0; }
-.new-book input { font-size: 20px;  background: rgba(255, 240, 210, 0.12); color: #f3e6c4; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5); }
+.new-book { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 100%; margin: 0.2rem 0; }
+.new-book input { width: 100%; text-align: center; font-size: 20px;  background: rgba(255, 240, 210, 0.12); color: #f3e6c4; box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5); }
 .new-book .row { display: flex; gap: 1rem; align-items: center; }
 
 .stage {
@@ -137,10 +99,10 @@
 
 /* a short window (the app window, a laptop): the same menu, packed closer */
 @media (max-height: 860px) {
-  .menu { padding: 0.6rem 0; gap: 0.25rem; }
-  .brand { font-size: 3.6rem; }
-  .tagline { margin-bottom: 0.5rem; }
-  .sep { margin: 0.2rem 0 0; font-size: 14px; }
+  .menu { padding: 0.6rem 0; gap: 0; }
+  .brand { font-size: 2.5rem; }
+    .menu-link { font-size: 20px; padding: 0.25rem 1.5rem; }
+  .sep { margin: 0.1rem 0 0; font-size: 14px; }
   app-lang-switch { margin-top: 0.5rem; }
 }
 
@@ -156,4 +118,4 @@
 
 /* after "ugasi InkLite": the desk dims and only says that it is safe to close the window */
 .stopped { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; gap: 0.6rem; text-align: center; background: rgba(12, 8, 5, 0.84); color: #e3c98c; font-style: italic; font-size: 18px; }
-.stopped strong { font-family: 'Alegreya SC', serif; font-style: normal; font-size: 26px; letter-spacing: 0.12em; }
+.stopped strong { font-family: var(--font-caps); font-style: normal; font-size: 26px; letter-spacing: 0.12em; }

@@ -1,4 +1,4 @@
-import { Component, ElementRef, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ProjectService } from '../../projects/project.service';
@@ -8,6 +8,7 @@ import { SystemService } from '../../system/system.service';
 import { BookCover } from '../../codex/book-cover/book-cover';
 import { CandleLight } from '../../codex/candle-light/candle-light';
 import { LangSwitch } from '../../i18n/lang-switch';
+import { BookPicker } from '../book-picker/book-picker';
 import { I18n, TPipe } from '../../i18n/i18n';
 
 /**
@@ -16,7 +17,7 @@ import { I18n, TPipe } from '../../i18n/i18n';
  */
 @Component({
   selector: 'app-library-page',
-  imports: [TPipe, LangSwitch, ReactiveFormsModule, BookCover, CandleLight],
+  imports: [TPipe, LangSwitch, ReactiveFormsModule, BookCover, CandleLight, BookPicker],
   templateUrl: './library-page.html',
   styleUrl: './library-page.css',
 })
@@ -49,20 +50,8 @@ export class LibraryPage {
     return book ? this.projectService.coverUrl(book) : null;
   });
 
-  private readonly host = inject(ElementRef<HTMLElement>);
-
   constructor() {
     this.store.loadBooks();
-    // keep the chosen book visible in a long, scrolling list (e.g. right after adding one)
-    afterRenderEffect(() => {
-      this.store.world();
-      const list = this.host.nativeElement.querySelector('.books') as HTMLElement | null;
-      const current = list?.querySelector('.book-name.current') as HTMLElement | null;
-      if (list && current) {
-        // only the list scrolls, never the desk; the book lands in the middle, clear of the faded bottom edge
-        list.scrollTop = current.offsetTop - list.clientHeight / 2 + current.offsetHeight / 2;
-      }
-    });
   }
 
   openBook(): void {

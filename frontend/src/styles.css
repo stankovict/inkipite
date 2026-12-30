@@ -6,6 +6,7 @@
 @import '@fontsource/alegreya-sc/700.css';
 @import '@fontsource/uncial-antiqua/400.css';
 @import '@fontsource/pirata-one/400.css';
+@import '@fontsource/fondamento/400.css';
 
 :root {
   --vellum: #ead9b4;
@@ -21,6 +22,7 @@
   --font-caps: 'Alegreya SC', Georgia, serif;
   --font-initial: 'Uncial Antiqua', Georgia, serif;
   --font-blackletter: 'Pirata One', Georgia, serif;
+  --font-menu: 'Fondamento', Georgia, serif;
 
   /* textures used by the book cover */
   --desk-mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' preserveAspectRatio='none'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.011' numOctaves='5' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.25 0 0 0 0 0.16 0 0 0 0.55 -0.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
@@ -29,6 +31,15 @@
   --desk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.06 0 0 0 0 0.03 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --leather-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.01 0 0 0 0.6 -0.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
   --leather-grain-soft: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 0 0.01 0 0 0 0.35 -0.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
+  /* grain in relief on the leather cover: lit noise, split into shadows and warm highlights,
+     so the grain catches the light without bleaching the leather */
+  --leather-relief: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='r' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.11' numOctaves='3' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='1.8' lighting-color='white' result='l'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' values='0 0 0 0 0.03  0 0 0 0 0.01  0 0 0 0 0  -1.7 0 0 0 1.393'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23r)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='r' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.11' numOctaves='3' seed='7' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' surfaceScale='1.8' lighting-color='white' result='l'%3E%3CfeDistantLight azimuth='225' elevation='55'/%3E%3C/feDiffuseLighting%3E%3CfeColorMatrix in='l' values='0 0 0 0 0.62  0 0 0 0 0.32  0 0 0 0 0.2  0.59 0 0 0 -0.487'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23r)'/%3E%3C/svg%3E");
+  /* the torn strip of old parchment behind a menu item under the pointer, stretched to the item's
+     width; its edges wander, its ends are torn and it carries faint stains, so it never reads as a rectangle */
+  --ribbon-band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cfilter id='t' x='-5%25' y='-25%25' width='110%25' height='150%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.12 0.3' numOctaves='3' seed='9'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='8' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.08' numOctaves='3' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.12  0 0 0 0.9 -0.3'/%3E%3CfeComposite in2='SourceGraphic' operator='in'/%3E%3C/filter%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23dcc594'/%3E%3Cstop offset='.35' stop-color='%23e8d6ae'/%3E%3Cstop offset='1' stop-color='%23cdb27c'/%3E%3C/linearGradient%3E%3Cg filter='url(%23t)'%3E%3Cpath id='p' fill='url(%23a)' d='M2 14 C40 9, 85 17, 140 12 C190 8, 230 15, 280 10 C330 6, 370 13, 398 12 L393 21 L399 29 L394 37 L398 47 C372 50, 335 44, 290 49 C240 54, 200 45, 150 50 C100 54, 60 46, 3 50 L8 42 L2 34 L7 25 Z'/%3E%3Cpath filter='url(%23s)' fill='white' d='M2 14 C40 9, 85 17, 140 12 C190 8, 230 15, 280 10 C330 6, 370 13, 398 12 L393 21 L399 29 L394 37 L398 47 C372 50, 335 44, 290 49 C240 54, 200 45, 150 50 C100 54, 60 46, 3 50 L8 42 L2 34 L7 25 Z'/%3E%3C/g%3E%3C/svg%3E");
+  /* the smoke on the library desk, gentler than --desk-mottle (which the PDF also uses for its pages) */
+  --desk-smoke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000'%3E%3Cfilter id='r' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.008 0.011' numOctaves='5' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.40  0 0 0 0 0.29  0 0 0 0 0.19  0 0 0 0.32 -0.1'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23r)'/%3E%3C/svg%3E");
 
   /* the vellum of the open book: stains, specks and fibres (body, and every page over it) */
   --vellum-paper:
@@ -62,6 +73,15 @@ body {
 
 /* text that looks printed: slightly uneven, ink fading here and there */
 .inked { filter: url(#ink); }
+
+/* gilded letters: the light runs across them, with a dark edge under them instead of a glow */
+.gilded {
+  color: transparent;
+  background: linear-gradient(180deg, #fff3c4 0%, #f0cf7a 28%, #b8862f 52%, #f3d68a 70%, #9c6c22 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: url(#ink) drop-shadow(0 2px 1px rgba(0, 0, 0, 0.85));
+}
 
 a { color: inherit; }
 

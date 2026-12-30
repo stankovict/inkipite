@@ -1,0 +1,36 @@
+<h2 class="head">
+  <button type="button" class="toggle" (click)="listOpen.set(!listOpen())" [attr.aria-expanded]="listOpen()"
+          [disabled]="store.books().length < 2">
+    {{ 'Knjige' | t }}
+    @if (store.books().length > 1) {
+      <span class="count">· {{ store.books().length }}</span>
+      <span class="chevron" aria-hidden="true" [class.up]="listOpen()">▾</span>
+    }
+  </button>
+</h2>
+
+@if (store.world(); as book) {
+  <div class="switcher">
+    @if (store.books().length > 1) {
+      <button type="button" class="arrow" (click)="step(-1)" [attr.aria-label]="'prethodna knjiga' | t">‹</button>
+    }
+    <span class="chosen" [title]="book.name">{{ book.name }}</span>
+    @if (store.books().length > 1) {
+      <button type="button" class="arrow" (click)="step(1)" [attr.aria-label]="'sledeća knjiga' | t">›</button>
+    }
+  </div>
+} @else if (store.booksLoaded()) {
+  <p class="empty">{{ 'Na stolu još nema nijedne knjige.' | t }}</p>
+}
+
+@if (listOpen()) {
+  <ol class="books" [class.long]="store.books().length > 3">
+    @for (b of store.books(); track b.id; let i = $index) {
+      <li>
+        <button type="button" [class.current]="b.id === store.world()?.id" (click)="choose(b.id)">
+          <span class="no">{{ i + 1 }}</span><span class="name">{{ b.name }}</span>
+        </button>
+      </li>
+    }
+  </ol>
+}

@@ -20,6 +20,7 @@
     "@angular/router": "^22.3.0",
     "@fontsource/alegreya": "^6.0.0",
     "@fontsource/alegreya-sc": "^6.0.0",
+    "@fontsource/fondamento": "^6.0.0",
     "@fontsource/pirata-one": "^6.0.0",
     "@fontsource/uncial-antiqua": "^6.0.0",
     "rxjs": "~7.8.0",

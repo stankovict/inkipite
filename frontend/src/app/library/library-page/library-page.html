@@ -2,22 +2,9 @@
   <app-candle-light />
 
   <aside class="menu">
-    <h1 class="brand">InkLite</h1>
-    <p class="tagline">{{ 'biblioteka tvojih svetova' | t }}</p>
+    <h1 class="brand gilded">InkLite</h1>
 
-    <h2 class="menu-head">{{ 'Knjige' | t }}</h2>
-    @if (store.books().length) {
-      <ul class="books" [class.long]="store.books().length > 6">
-        @for (b of store.books(); track b.id) {
-          <li>
-            <button type="button" class="book-name" [class.current]="b.id === store.world()?.id"
-                    (click)="store.select(b.id)">{{ b.name }}</button>
-          </li>
-        }
-      </ul>
-    } @else if (store.booksLoaded()) {
-      <p class="note">{{ 'Na stolu još nema nijedne knjige.' | t }}</p>
-    }
+    <app-book-picker />
 
     @if (adding()) {
       <form class="new-book" [formGroup]="newBook" (ngSubmit)="createBook()">

@@ -1,0 +1,126 @@
+:host { display: flex; flex-direction: column; align-items: center; width: 100%; }
+
+/* no box around a button after a click or a key: each one shows focus with its own light instead */
+button { outline: none; }
+
+.head { margin: 0; }
+
+/* "Knjige · 9 ▾", between two fine lines; it opens the whole list */
+.toggle {
+  font-family: var(--font-menu);
+  font-size: 17px;
+  letter-spacing: 0.08em;
+  color: rgba(230, 200, 150, 0.85);
+  text-shadow: var(--menu-shadow);
+  background: none;
+}
+
+.toggle::before, .toggle::after {
+  content: '';
+  display: inline-block;
+  width: 3rem;
+  height: 1px;
+  margin: 0 0.7rem;
+  vertical-align: middle;
+  background: linear-gradient(90deg, transparent, rgba(230, 200, 150, 0.6));
+}
+
+.toggle::after { transform: scaleX(-1); }
+.toggle:hover:not(:disabled), .toggle:focus-visible { color: #fff1cf; }
+.toggle:disabled { cursor: default; }
+.count { opacity: 0.7; }
+.chevron { display: inline-block; margin-left: 0.2rem; font-size: 13px; transition: transform 0.2s ease; }
+.chevron.up { transform: rotate(180deg); }
+
+/* ‹ the chosen book › */
+.switcher { display: flex; align-items: center; justify-content: center; gap: 0.4rem; max-width: 100%; margin: 0.1rem 0 0.3rem; }
+
+.chosen {
+  overflow: hidden;
+  max-width: 17rem;
+  font-family: var(--font-menu);
+  font-size: 24px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #f0cf7f;
+  text-shadow: var(--menu-shadow);
+}
+
+/* the arrows are drawn, so they stay crisp and easy to hit; the ‹ › in the markup is for reading aloud */
+.arrow {
+  position: relative;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  font-size: 0;
+  color: rgba(244, 236, 218, 0.8);
+  background: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
+}
+
+.arrow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin: auto;
+  border-left: 2px solid;
+  border-bottom: 2px solid;
+  transform: translateX(15%) rotate(45deg);
+}
+
+.arrow:last-child::before { transform: translateX(-15%) rotate(-135deg); }
+.arrow:hover, .arrow:focus-visible { color: #fff1cf; filter: drop-shadow(0 0 5px rgba(255, 210, 120, 0.7)); }
+
+/* the whole list, set like a small table: number, name, a fine rule between rows */
+.books {
+  /* positioned, so a row's offsetTop is measured from the top of the list (book-picker.ts) */
+  position: relative;
+  list-style: none;
+  width: min(20rem, 100%);
+  /* three books in view; the rest scroll */
+  max-height: 7.3rem;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  text-align: left;
+}
+
+.books.long {
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+}
+
+.books li { border-bottom: 1px solid rgba(230, 200, 150, 0.14); }
+
+.books button {
+  display: flex;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.25rem 0.6rem;
+  font-family: var(--font-menu);
+  font-size: 18px;
+  letter-spacing: 0;
+  text-align: left;
+  color: rgba(244, 236, 218, 0.78);
+  text-shadow: var(--menu-shadow);
+  background: none;
+}
+
+.books button:hover, .books button:focus-visible {
+  color: #fff1cf;
+  background: linear-gradient(90deg, transparent, rgba(243, 234, 212, 0.12) 20%, rgba(243, 234, 212, 0.12) 80%, transparent);
+}
+
+.books .current { color: #f0cf7f; }
+.no { min-width: 1.4rem; text-align: right; font-size: 14px; line-height: 1.9; opacity: 0.55; }
+.name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.empty { margin: 0.2rem 0; font-size: 15px; font-style: italic; color: rgba(240, 225, 195, 0.7); }
+
+/* a short window: the open list stays small enough for the whole menu to fit */
+@media (max-height: 860px) {
+  .chosen { font-size: 21px; }
+}
