@@ -40,3 +40,8 @@
 @media (prefers-reduced-motion: reduce) {
   .spread.fade-in { animation: none; }
 }
+
+/* "čitaj dalje": the whole introduction, the contents under it, and the page scrolls instead */
+.page.first.open { overflow-y: auto; }
+.page.first > .intro.open { flex: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.more { margin: -0.6em 0 0.8em; font-size: 14px; font-style: italic; }

@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -13,23 +13,35 @@ import { WorldStore } from '../../world/world-store';
 import { WorldEntityService } from '../../world/world-entity.service';
 import { EntityType, SECTIONS } from '../../world/world-entity.model';
 import { RelationService } from '../../world/relation.service';
-import { BookSearch } from '../../search/book-search/book-search';
 import { MarginNotes } from '../../notes/margin-notes/margin-notes';
 import { BookMap } from '../../map/book-map/book-map';
 import { ChronicleService } from '../../chronicle/chronicle.service';
 import { I18n, TPipe } from '../../i18n/i18n';
 import { Ask } from '../../shared/ask/ask';
+import { watchSize } from '../../shared/watch-size';
 import { HasUnsavedChanges } from '../../shared/unsaved-changes';
 
 /** The first spread of a book: title, introduction and contents on the left, map on the right. */
 @Component({
   selector: 'app-codex-page',
-  imports: [LinkedText, InkLinks, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, BookSearch, MarginNotes, BookMap],
+  imports: [LinkedText, InkLinks, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, MarginNotes, BookMap],
   templateUrl: './codex-page.html',
   styleUrl: './codex-page.css',
   host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
 })
 export class CodexPage implements HasUnsavedChanges {
+  /** the introduction, to tell whether all of it fits above the contents */
+  private readonly intro = viewChild<ElementRef<HTMLElement>>('intro');
+  private readonly introSize = watchSize(() => this.intro()?.nativeElement);
+  /** a long introduction shows what fits and a "čitaj dalje"; opened, it reads whole and the page scrolls */
+  readonly introOpen = signal(false);
+  readonly introLong = computed(() => {
+    this.introSize();
+    this.world();
+    const el = this.intro()?.nativeElement;
+    return !!el && el.scrollHeight > el.clientHeight + 4;
+  });
+
   private readonly route = inject(ActivatedRoute);
   private readonly i18n = inject(I18n);
   private readonly ask = inject(Ask);

@@ -1,7 +1,7 @@
 <div class="spread" [class.fade-in]="fadeIn">
   <aside class="margin inked" aria-hidden="true"></aside>
 
-  <section class="page left first">
+  <section class="page left first" [class.open]="introOpen()">
     <div class="rubric inked">{{ 'Liber mundi · knjiga sveta' | t }}</div>
 
     @if (shownError(); as message) {
@@ -13,7 +13,7 @@
         <h1 class="title inked">{{ w.name }}</h1>
         <button type="button" class="edit" (click)="startEditing()">{{ 'uredi' | t }}</button>
 
-        <div class="intro inked">
+        <div class="intro inked" #intro [class.open]="introOpen()">
           @if (firstLetter()) {
             <app-illuminated-initial [letter]="firstLetter()" />
             <p><app-linked-text [text]="firstParagraph()" [entries]="entryIndex.byName()" dropFirst /></p>
@@ -24,6 +24,9 @@
             <p class="empty">{{ 'Ovde ide uvod u tvoj svet. Klikni „uredi” i napiši ga.' | t }}</p>
           }
         </div>
+        @if (introLong() || introOpen()) {
+          <button type="button" class="more" (click)="introOpen.set(!introOpen())">{{ (introOpen() ? 'skupi' : 'čitaj dalje') | t }}</button>
+        }
       } @else {
         <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
           <label>
@@ -58,6 +61,10 @@
         <a class="toc-row" [routerLink]="['/knjiga', w.id, 'hronika']">
           <span class="pil">¶</span>{{ 'Hronika' | t }}<span class="dots"></span><span class="num">{{ eventCount() }}</span>
         </a>
+        <!-- a reader's list of what does not add up; no number (nor dots to one), it is worked out only when opened -->
+        <a class="toc-row" [routerLink]="['/knjiga', w.id, 'nedoumice']">
+          <span class="pil">¶</span>{{ 'Nedoumice' | t }}
+        </a>
       </nav>
     }
   </section>
@@ -73,7 +80,3 @@
   </section>
   <div class="folio inked">fol. i</div>
 </div>
-
-@if (world(); as w) {
-  <app-book-search [bookId]="w.id" />
-}
