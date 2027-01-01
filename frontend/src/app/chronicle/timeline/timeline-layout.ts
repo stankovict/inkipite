@@ -4,8 +4,11 @@ import { ChronicleEvent, EraChapter } from '../chronicle.model';
 export const STEP = 160;
 /** the least room an event gets when the strip is squeezed to fit the sheet */
 export const MIN_STEP = 128;
-/** a little more air where one era ends and the next begins */
-export const ERA_GAP = 130;
+/**
+ * A little more air where one era ends and the next begins. Kept small enough that the next
+ * era's wash and first mark reach into the faded edge, so a strip cut there still shows it goes on.
+ */
+export const ERA_GAP = 70;
 const PAD = 90;
 /** how far an era's band reaches past its first and last event */
 const BAND_REACH = 62;
