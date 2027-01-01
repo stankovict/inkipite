@@ -1,0 +1,17 @@
+.kind-title { margin: 22px 0 2px; font-family: var(--font-caps); font-weight: 700; font-size: 18px; letter-spacing: 0.04em; color: var(--lapis); }
+.group { margin: 10px 0 0; padding-left: 1.4rem; }
+.who { margin: 0; font-family: var(--font-caps); font-weight: 400; font-size: 16px; letter-spacing: 0.04em; }
+
+/* the same hand-drawn underline as the links on the page of links */
+a { color: var(--ink); text-decoration: none; background: linear-gradient(rgba(168, 54, 28, 0.45), rgba(168, 54, 28, 0.45)) 0 92% / 100% 1px no-repeat; }
+a:hover, a:focus-visible { color: var(--vermilion); outline: none; }
+
+/* the notes in the same red italic hand as in the margin */
+.note { margin: 2px 0 0; font-size: 15.5px; font-style: italic; line-height: 1.4; color: var(--vermilion); white-space: pre-line; }
+
+.right { padding-top: 100px; }
+.latest { list-style: none; margin: 0; padding: 0; }
+.latest li { padding: 7px 0; }
+.latest .note { display: block; }
+.when { display: block; font-size: 14px; font-style: italic; color: var(--faded); }
+.hint { margin-top: 1.6rem; font-size: 15px; font-style: italic; color: var(--faded); }

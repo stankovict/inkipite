@@ -1,0 +1,59 @@
+<div class="spread">
+  <aside class="margin" aria-hidden="true"></aside>
+
+  <section class="page left">
+    <div class="rubric inked">
+      <a [routerLink]="['/knjiga', bookId()]">{{ store.world()?.name ?? ('Knjiga' | t) }}</a> · {{ 'Beleške sa margina' | t }}
+    </div>
+    <h1 class="title inked">{{ 'Beleške sa margina' | t }}</h1>
+    <p class="subtitle inked">{{ 'sve što je zapisano pored teksta, na jednom mestu' | t }}</p>
+
+    @if (loading()) {
+      <p class="empty">{{ 'Čitam knjigu...' | t }}</p>
+    } @else if (failed()) {
+      <p class="empty">{{ 'Knjiga ne može da se pročita. Da li backend radi?' | t }}</p>
+    } @else if (!chapter().total) {
+      <p class="empty">{{ 'Na marginama još nema beležaka.' | t }}</p>
+    } @else {
+      <div class="inked">
+        @if (chapter().book.length) {
+          <section class="group">
+            <h3 class="who"><a [routerLink]="['/knjiga', bookId()]">{{ 'prva strana knjige' | t }}</a></h3>
+            @for (n of chapter().book; track n.id) { <p class="note">{{ n.text }}</p> }
+          </section>
+        }
+        @for (s of chapter().sections; track s.title) {
+          <h2 class="kind-title">{{ s.title | t }}</h2>
+          @for (e of s.entries; track e.entry.id) {
+            <section class="group">
+              <h3 class="who"><a [routerLink]="['/unos', e.entry.id]">{{ e.entry.name }}</a></h3>
+              @for (n of e.notes; track n.id) { <p class="note">{{ n.text }}</p> }
+            </section>
+          }
+        }
+      </div>
+    }
+  </section>
+
+  <section class="page right">
+    @if (latest().length) {
+      <div class="inked">
+        <h2 class="heading">{{ 'Poslednje zapisano' | t }}</h2>
+        <ul class="latest">
+          @for (l of latest(); track l.note.id) {
+            <li>
+              <span class="when">{{ day(l.note.createdAt) }}</span>
+              @if (l.entry) {
+                <a [routerLink]="['/unos', l.entry.id]">{{ l.entry.name }}</a>
+              } @else {
+                <a [routerLink]="['/knjiga', bookId()]">{{ 'prva strana knjige' | t }}</a>
+              }
+              <span class="note">{{ l.note.text }}</span>
+            </li>
+          }
+        </ul>
+        <p class="hint">{{ 'Beleška se piše i menja na margini svoje strane.' | t }}</p>
+      </div>
+    }
+  </section>
+</div>

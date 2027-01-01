@@ -61,9 +61,11 @@
         <a class="toc-row" [routerLink]="['/knjiga', w.id, 'hronika']">
           <span class="pil">¶</span>{{ 'Hronika' | t }}<span class="dots"></span><span class="num">{{ eventCount() }}</span>
         </a>
-        <!-- a reader's list of what does not add up; no number (nor dots to one), it is worked out only when opened -->
         <a class="toc-row" [routerLink]="['/knjiga', w.id, 'nedoumice']">
-          <span class="pil">¶</span>{{ 'Nedoumice' | t }}
+          <span class="pil">¶</span>{{ 'Nedoumice' | t }}<span class="dots"></span><span class="num">{{ issueCount() }}</span>
+        </a>
+        <a class="toc-row" [routerLink]="['/knjiga', w.id, 'beleske']">
+          <span class="pil">¶</span>{{ 'Beleške sa margina' | t }}<span class="dots"></span><span class="num">{{ noteCount() }}</span>
         </a>
       </nav>
     }
@@ -71,7 +73,7 @@
 
   <section class="page right with-margin">
     @if (world(); as w) {
-      <app-margin-notes owner="book" [ownerId]="w.id" />
+      <app-margin-notes owner="book" [ownerId]="w.id" (changed)="countNotes()" />
     }
     <div class="rubric inked">Mappa mundi</div>
     @if (world(); as w) {

@@ -8,6 +8,11 @@ export interface Note {
   createdAt: string;
 }
 
+/** a note with whose margin it is in: an entry, or the book's first page (entityId null) */
+export interface BookNote extends Note {
+  entityId: string | null;
+}
+
 /** whose margin: an entry's page or the book's first page */
 export type NoteOwner = 'entity' | 'book';
 
@@ -17,6 +22,11 @@ export class NoteService {
 
   list(owner: NoteOwner, id: string): Observable<Note[]> {
     return this.http.get<Note[]>(this.base(owner, id));
+  }
+
+  /** every note in the book at once, for the chapter of margin notes */
+  allInBook(bookId: string): Observable<BookNote[]> {
+    return this.http.get<BookNote[]>(`/api/v1/projects/${bookId}/notes/all`);
   }
 
   add(owner: NoteOwner, id: string, text: string): Observable<Note> {

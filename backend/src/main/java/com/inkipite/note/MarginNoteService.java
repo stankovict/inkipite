@@ -36,6 +36,12 @@ public class MarginNoteService {
         return repository.findByProjectIdAndEntityIdIsNullOrderByCreatedAtAsc(projectId).stream().map(NoteDto::from).toList();
     }
 
+    /** every note in the book, for the chapter of margin notes: one read instead of one per entry */
+    public List<BookNoteDto> allInBook(UUID projectId) {
+        requireProject(projectId);
+        return repository.findByProjectIdOrderByCreatedAtAsc(projectId).stream().map(BookNoteDto::from).toList();
+    }
+
     @Transactional
     public NoteDto addToEntity(UUID entityId, String text) {
         WorldEntity entity = requireEntity(entityId);

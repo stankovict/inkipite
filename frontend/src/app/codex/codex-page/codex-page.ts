@@ -16,6 +16,8 @@ import { RelationService } from '../../world/relation.service';
 import { MarginNotes } from '../../notes/margin-notes/margin-notes';
 import { BookMap } from '../../map/book-map/book-map';
 import { ChronicleService } from '../../chronicle/chronicle.service';
+import { NoteService } from '../../notes/note.service';
+import { BookChecks } from '../../world/book-checks';
 import { I18n, TPipe } from '../../i18n/i18n';
 import { Ask } from '../../shared/ask/ask';
 import { watchSize } from '../../shared/watch-size';
@@ -65,6 +67,13 @@ export class CodexPage implements HasUnsavedChanges {
   readonly relationCount = computed(() => toRoman(this.relationTotal()));
   private readonly eventTotal = signal(0);
   readonly eventCount = computed(() => toRoman(this.eventTotal()));
+  /** null until known: the row keeps its dots and the number comes in when it is read */
+  private readonly issueTotal = signal<number | null>(null);
+  readonly issueCount = computed(() => { const n = this.issueTotal(); return n === null ? '' : toRoman(n); });
+  private readonly noteTotal = signal<number | null>(null);
+  readonly noteCount = computed(() => { const n = this.noteTotal(); return n === null ? '' : toRoman(n); });
+  private readonly bookChecks = inject(BookChecks);
+  private readonly notes = inject(NoteService);
 
   readonly paragraphs = computed(() => paragraphsOf(this.world()?.description));
   // the initial is the first letter as the text reads, even when it opens with a [[link]]
@@ -102,6 +111,21 @@ export class CodexPage implements HasUnsavedChanges {
       if (id) {
         untracked(() => this.loadCounts(id));
       }
+    });
+    // the checks read the whole book, so they wait until the page is up (and run again after the
+    // description is saved, since a new [[link]] in it can be one more loose thread)
+    effect((onCleanup) => {
+      const book = this.world();
+      if (!book) {
+        return;
+      }
+      const wait = setTimeout(() => {
+        untracked(() => this.bookChecks.issues(book).subscribe({
+          next: (issues) => this.world()?.id === book.id && this.issueTotal.set(issues.length),
+          error: () => this.issueTotal.set(null),
+        }));
+      }, 400);
+      onCleanup(() => clearTimeout(wait));
     });
   }
 
@@ -187,6 +211,7 @@ export class CodexPage implements HasUnsavedChanges {
         }
       },
     });
+    this.countNotes();
     this.chronicleService.count(projectId).subscribe({
       next: (n) => {
         if (stillHere()) {
@@ -199,6 +224,17 @@ export class CodexPage implements HasUnsavedChanges {
         }
       },
     });
+  }
+
+  /** also after a note is written or deleted in the margin of this page */
+  protected countNotes(): void {
+    const id = this.world()?.id;
+    if (id) {
+      this.notes.allInBook(id).subscribe({
+        next: (list) => this.world()?.id === id && this.noteTotal.set(list.length),
+        error: () => this.noteTotal.set(null),
+      });
+    }
   }
 }
 

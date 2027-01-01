@@ -28,6 +28,10 @@ export const routes: Routes = [
     path: 'knjiga/:bookId/nedoumice',
     loadComponent: () => import('./world/checks-page/checks-page').then((m) => m.ChecksPage),
   },
+  {
+    path: 'knjiga/:bookId/beleske',
+    loadComponent: () => import('./notes/notes-page/notes-page').then((m) => m.NotesPage),
+  },
   { path: 'knjiga/:bookId/pdf', loadComponent: () => import('./pdf/pdf-page/pdf-page').then((m) => m.PdfPage) },
   {
     path: 'unos/:id',

@@ -1,4 +1,4 @@
-import { Component, ElementRef, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, ElementRef, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { Note, NoteOwner, NoteService } from '../note.service';
 import { Ask } from '../../shared/ask/ask';
 import { I18n, TPipe } from '../../i18n/i18n';
@@ -18,6 +18,8 @@ export class MarginNotes {
 
   readonly owner = input.required<NoteOwner>();
   readonly ownerId = input.required<string>();
+  /** a note was written or deleted, for a count shown elsewhere on the page */
+  readonly changed = output<void>();
 
   protected readonly notes = signal<Note[]>([]);
   protected readonly writing = signal(false);
@@ -66,7 +68,10 @@ export class MarginNotes {
       return;
     }
     this.noteService.add(this.owner(), this.ownerId(), text).subscribe({
-      next: (note) => this.notes.update((list) => [...list, note]),
+      next: (note) => {
+        this.notes.update((list) => [...list, note]);
+        this.changed.emit();
+      },
       error: () => this.failed.set(true),
     });
   }
@@ -95,7 +100,10 @@ export class MarginNotes {
       return;
     }
     this.noteService.delete(note.id).subscribe({
-      next: () => this.notes.update((list) => list.filter((n) => n.id !== note.id)),
+      next: () => {
+        this.notes.update((list) => list.filter((n) => n.id !== note.id));
+        this.changed.emit();
+      },
       error: () => this.failed.set(true),
     });
   }

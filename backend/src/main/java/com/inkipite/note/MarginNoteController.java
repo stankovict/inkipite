@@ -33,6 +33,11 @@ public class MarginNoteController {
         return service.forBook(id);
     }
 
+    @GetMapping("/projects/{id}/notes/all")
+    public List<BookNoteDto> allInBook(@PathVariable UUID id) {
+        return service.allInBook(id);
+    }
+
     @PostMapping("/projects/{id}/notes")
     @ResponseStatus(HttpStatus.CREATED)
     public NoteDto addToBook(@PathVariable UUID id, @Valid @RequestBody NoteRequest request) {

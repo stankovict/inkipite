@@ -10,4 +10,6 @@ public interface MarginNoteRepository extends JpaRepository<MarginNote, UUID> {
     List<MarginNote> findByEntityIdOrderByCreatedAtAsc(UUID entityId);
 
     List<MarginNote> findByProjectIdAndEntityIdIsNullOrderByCreatedAtAsc(UUID projectId);
+
+    List<MarginNote> findByProjectIdOrderByCreatedAtAsc(UUID projectId);
 }
