@@ -189,6 +189,45 @@ export function springLayout(web: Web, pinned: Map<string, Point> = new Map()): 
       force.get(t.b)!.x -= (f * dx) / d;
       force.get(t.b)!.y -= (f * dy) / d;
     }
+    // a medallion sitting on a line between two others looks as if that line ended at it
+    // (Bogdan–Ilka behind Radoje): it is pushed off the line, the line's ends a little the other way
+    if (it > rounds / 3) {
+      for (const t of web.ties) {
+        const a = p.get(t.a)!;
+        const b = p.get(t.b)!;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len2 = dx * dx + dy * dy || 1;
+        for (const id of ids) {
+          if (id === t.a || id === t.b) {
+            continue;
+          }
+          const o = p.get(id)!;
+          const k = ((o.x - a.x) * dx + (o.y - a.y) * dy) / len2;
+          if (k < 0.05 || k > 0.95) {
+            continue;
+          }
+          const px = a.x + k * dx;
+          const py = a.y + k * dy;
+          const ox = o.x - px;
+          const oy = o.y - py;
+          const d = Math.hypot(ox, oy);
+          const clear = 46;
+          if (d >= clear) {
+            continue;
+          }
+          // exactly on the line: push to one side, the same every time
+          const [ux, uy] = d > 0.01 ? [ox / d, oy / d] : [-dy / Math.sqrt(len2), dx / Math.sqrt(len2)];
+          const f = (clear - d) * 0.6;
+          force.get(id)!.x += ux * f;
+          force.get(id)!.y += uy * f;
+          force.get(t.a)!.x -= ux * f * 0.25;
+          force.get(t.a)!.y -= uy * f * 0.25;
+          force.get(t.b)!.x -= ux * f * 0.25;
+          force.get(t.b)!.y -= uy * f * 0.25;
+        }
+      }
+    }
     const step = 0.5 * (1 - it / rounds) + 0.03;
     for (const id of ids) {
       if (pinned.has(id)) {
