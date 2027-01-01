@@ -1,6 +1,7 @@
 import { Component, ElementRef, computed, effect, input, signal, viewChild } from '@angular/core';
 import { Block } from '../pdf-blocks';
-import { labelSides, watchSize } from '../../map/label-sides';
+import { labelSides } from '../../map/label-sides';
+import { watchSize } from '../../shared/watch-size';
 
 /** Whole-sheet pages of the printed book: the cover and the map. */
 @Component({

@@ -24,6 +24,10 @@ export const routes: Routes = [
     path: 'knjiga/:bookId/hronika',
     loadComponent: () => import('./chronicle/chronicle-page/chronicle-page').then((m) => m.ChroniclePage),
   },
+  {
+    path: 'knjiga/:bookId/nedoumice',
+    loadComponent: () => import('./world/checks-page/checks-page').then((m) => m.ChecksPage),
+  },
   { path: 'knjiga/:bookId/pdf', loadComponent: () => import('./pdf/pdf-page/pdf-page').then((m) => m.PdfPage) },
   {
     path: 'unos/:id',

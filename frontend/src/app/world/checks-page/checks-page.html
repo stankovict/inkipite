@@ -1,0 +1,64 @@
+<div class="spread">
+  <aside class="margin" aria-hidden="true"></aside>
+
+  <section class="page left">
+    <div class="rubric inked">
+      <a [routerLink]="['/knjiga', bookId()]">{{ store.world()?.name ?? ('Knjiga' | t) }}</a> · {{ 'Nedoumice' | t }}
+    </div>
+    <h1 class="title inked">{{ 'Nedoumice' | t }}</h1>
+    <p class="subtitle inked">{{ 'šta se u knjizi ne slaže, ili još čeka odluku' | t }}</p>
+
+    @if (loading()) {
+      <p class="empty">{{ 'Čitam knjigu...' | t }}</p>
+    } @else if (failed()) {
+      <p class="empty">{{ 'Knjiga ne može da se pročita. Da li backend radi?' | t }}</p>
+    } @else if (!total()) {
+      <p class="empty">{{ 'Sve se slaže. Nema nedoumica.' | t }}</p>
+    } @else {
+      <div class="inked">
+        @for (g of groups(); track g.kind) {
+          @if (g.found.length) {
+            <section class="group">
+              <h3 class="kind-title">{{ g.title | t }}</h3>
+              <ul>
+                @for (i of g.found; track $index) {
+                  @let to = link(i, g.kind);
+                  <li>
+                    <a [routerLink]="to.path" [queryParams]="to.query">{{ i.name === 'opis knjige' ? ('opis knjige' | t) : i.name }}</a>
+                    @if (i.detail) { <span class="detail">{{ i.detail }}</span> }
+                    @if (i.events) {
+                      <ul class="events">
+                        @for (v of i.events; track v.id) {
+                          <li>
+                            <a [routerLink]="['/knjiga', bookId(), 'hronika']" [queryParams]="{ dogadjaj: v.id }">{{ v.title }}</a>
+                            <span class="detail">{{ v.when }}</span>
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        }
+      </div>
+    }
+  </section>
+
+  <section class="page right">
+    <div class="inked">
+      <h2 class="heading">{{ 'Šta se proverava' | t }}</h2>
+      <ul class="checks">
+        @for (g of groups(); track g.kind) {
+          <li [class.clean]="!loading() && !g.found.length">
+            <span class="mark" aria-hidden="true">{{ loading() ? '·' : g.found.length ? g.found.length : '✓' }}</span>
+            <span class="what">{{ g.title | t }}</span>
+            <span class="about">{{ g.about | t }}</span>
+          </li>
+        }
+      </ul>
+      <p class="note">{{ 'Ništa se ne menja samo od sebe: ovo je spisak za pregled, a nešto na njemu može biti i namerno.' | t }}</p>
+    </div>
+  </section>
+</div>

@@ -3,7 +3,8 @@ import { RouterLink } from '@angular/router';
 import { Marker } from '../map.service';
 import { TPipe } from '../../i18n/i18n';
 import { MAX_ZOOM, PanZoom } from '../../shared/pan-zoom';
-import { labelSides, watchSize } from '../label-sides';
+import { labelSides } from '../label-sides';
+import { watchSize } from '../../shared/watch-size';
 
 /**
  * The map opened large, on a loose sheet laid over the dimmed book. The wheel brings it closer

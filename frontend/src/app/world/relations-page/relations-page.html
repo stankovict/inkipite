@@ -46,10 +46,6 @@
   </section>
 </div>
 
-@if (bookId()) {
-  <app-book-search [bookId]="bookId()" />
-}
-
 @if (webOpen()) {
   <app-relation-web [bookId]="bookId()" (closed)="webOpen.set(false)" />
 }

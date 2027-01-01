@@ -12,10 +12,10 @@ export interface UpLink {
 /** the name of a page known from its address; an entry tells its own name (see entryName) */
 function labelOf(url: string): string {
   if (/^\/knjiga\/[^/]+$/.test(url)) return 'Sadržaj';
-  const m = url.match(/^\/knjiga\/[^/]+\/(hronika|veze|pdf|odeljak\/(.+))$/);
+  const m = url.match(/^\/knjiga\/[^/]+\/(hronika|veze|nedoumice|pdf|odeljak\/(.+))$/);
   if (!m) return '';
   if (m[2]) return SECTIONS.find((s) => s.slug === m[2])?.title ?? '';
-  return { hronika: 'Hronika', veze: 'Veze', pdf: 'izvoz u PDF' }[m[1]] ?? '';
+  return { hronika: 'Hronika', veze: 'Veze', nedoumice: 'Nedoumice', pdf: 'izvoz u PDF' }[m[1]] ?? '';
 }
 
 const inBook = (url: string) => /^\/(knjiga|unos)\//.test(url);

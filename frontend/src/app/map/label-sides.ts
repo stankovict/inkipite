@@ -1,5 +1,3 @@
-import { Signal, effect, signal } from '@angular/core';
-
 /** where a mark's name is written, seen from its dot */
 export type Side = 'east' | 'west' | 'north' | 'south';
 
@@ -123,23 +121,4 @@ function overlap(a: Box, b: Box): number {
   const x = Math.min(a.r, b.r) - Math.max(a.l, b.l);
   const y = Math.min(a.b, b.b) - Math.max(a.t, b.t);
   return x > 0 && y > 0 ? x * y : 0;
-}
-
-/**
- * The size of an element on screen, kept current while the window changes. Its transform is left
- * out, so a map brought closer in the viewer still reports its size as first opened.
- */
-export function watchSize(target: () => HTMLElement | undefined): Signal<{ w: number; h: number }> {
-  const size = signal({ w: 0, h: 0 });
-  effect((onCleanup) => {
-    const el = target();
-    // tests run without a layout engine
-    if (!el || typeof ResizeObserver === 'undefined') {
-      return;
-    }
-    const watcher = new ResizeObserver(([e]) => size.set({ w: e.contentRect.width, h: e.contentRect.height }));
-    watcher.observe(el);
-    onCleanup(() => watcher.disconnect());
-  });
-  return size.asReadonly();
 }

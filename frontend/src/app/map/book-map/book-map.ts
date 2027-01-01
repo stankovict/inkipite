@@ -8,7 +8,8 @@ import { WorldEntitySummary } from '../../world/world-entity.model';
 import { MapService, Marker } from '../map.service';
 import { PlacePicker } from '../place-picker/place-picker';
 import { MapViewer } from '../map-viewer/map-viewer';
-import { labelSides, watchSize } from '../label-sides';
+import { labelSides } from '../label-sides';
+import { watchSize } from '../../shared/watch-size';
 import { I18n, TPipe } from '../../i18n/i18n';
 
 /** The book's own map on the first page, with marks that lead to entries. */
@@ -91,7 +92,22 @@ export class BookMap {
     }
   }
 
-  place(entry: WorldEntitySummary): void {
+  /** the map opens from the keyboard as well; a mark inside it keeps its own Enter */
+  openFromKeys(event: Event): void {
+    if (this.editing() || (event.target as HTMLElement).closest('.pin')) {
+      return;
+    }
+    event.preventDefault();
+    this.viewing.set(true);
+  }
+
+  /** after the large map closes, the keyboard is back on the map it was opened from */
+  closeViewer(): void {
+    this.viewing.set(false);
+    this.sheet()?.nativeElement.focus({ preventScroll: true });
+  }
+
+    place(entry: WorldEntitySummary): void {
     const point = this.pending();
     if (!point) {
       return;
