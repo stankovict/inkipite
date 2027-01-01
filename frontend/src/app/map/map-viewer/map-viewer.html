@@ -1,8 +1,8 @@
 <div class="veil" (click)="closed.emit()">
   <div class="sheet" (click)="$event.stopPropagation()">
-    <div class="frame" #frame [class.zoomed]="zoom() > 1" (wheel)="onWheel($event, frame)"
-         (pointerdown)="down($event)" (pointermove)="move($event, frame)" (pointerup)="up()" (pointercancel)="up()">
-      <div class="inner" [style.transform]="transform()" [style.--z]="zoom()">
+    <div class="frame" #frame [class.zoomed]="pz.zoom() > 1" (wheel)="pz.wheel($event, frame)"
+         (pointerdown)="pz.down($event)" (pointermove)="pz.move($event, frame)" (pointerup)="pz.up()" (pointercancel)="pz.up()" (dblclick)="pz.toggle($event, frame)">
+      <div class="inner" [style.transform]="pz.transform()" [style.--z]="pz.zoom()">
         <img class="drawing" [src]="url()" [alt]="'Mapa sveta' | t" draggable="false" />
         @for (m of markers(); track m.id) {
           <a class="pin" [class.west]="m.x > 0.78" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100" [routerLink]="['/unos', m.entityId]" (click)="closed.emit()">
@@ -12,8 +12,8 @@
       </div>
     </div>
     <div class="tools">
-      <button type="button" (click)="step(1.4, frame)" [disabled]="zoom() >= 4" [attr.aria-label]="'približi' | t">+</button>
-      <button type="button" (click)="step(1 / 1.4, frame)" [disabled]="zoom() <= 1" [attr.aria-label]="'udalji' | t">−</button>
+      <button type="button" (click)="pz.step(1.4, frame)" [disabled]="pz.zoom() >= maxZoom" [attr.aria-label]="'približi' | t">+</button>
+      <button type="button" (click)="pz.step(1 / 1.4, frame)" [disabled]="pz.zoom() <= 1" [attr.aria-label]="'udalji' | t">−</button>
       <span class="hint">{{ 'točkić približava, prevlačenjem pomeraš' | t }}</span>
       <button type="button" class="close" (click)="closed.emit()">{{ 'zatvori' | t }}</button>
     </div>
