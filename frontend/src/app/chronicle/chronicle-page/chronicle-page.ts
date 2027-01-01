@@ -5,7 +5,6 @@ import { map } from 'rxjs';
 import { WorldStore } from '../../world/world-store';
 import { WorldEntityService } from '../../world/world-entity.service';
 import { WorldEntitySummary } from '../../world/world-entity.model';
-import { BookSearch } from '../../search/book-search/book-search';
 import { ChronicleService } from '../chronicle.service';
 import { ChronicleEvent, Era, chaptersOf } from '../chronicle.model';
 import { EventForm } from '../event-form/event-form';
@@ -18,7 +17,7 @@ import { I18n, TPipe } from '../../i18n/i18n';
 /** The chronicle of a book: the timeline on the left, writing events and eras on the right. */
 @Component({
   selector: 'app-chronicle-page',
-  imports: [TPipe, RouterLink, LinkedText, BookSearch, EventForm, EraList, Timeline],
+  imports: [TPipe, RouterLink, LinkedText, EventForm, EraList, Timeline],
   templateUrl: './chronicle-page.html',
   styleUrl: './chronicle-page.css',
 })
@@ -102,8 +101,13 @@ export class ChroniclePage {
   /** from the strip: close it and show that event in the chronicle, lit up for a moment */
   showOnPage(id: string): void {
     this.stripOpen.set(false);
+    this.light(id, 'smooth');
+  }
+
+  /** the event brought into sight and lit up for a moment; reading it is not changing it */
+  private light(id: string, behavior: ScrollBehavior): void {
     const el = document.getElementById('d-' + id);
-    el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    el?.scrollIntoView({ block: 'center', behavior });
     el?.classList.add('flash');
     setTimeout(() => el?.classList.remove('flash'), 1600);
   }
@@ -112,13 +116,19 @@ export class ChroniclePage {
     return event.year === null ? '' : `${event.year}.`;
   }
 
+  /** the event a link pointed to (from an entry, the search, the checks), shown once */
+  private shown: string | null = null;
+
+  /**
+   * An event opened from a link is shown, not opened for editing: someone reading an entry who
+   * follows "U hronici" wants to see where it stands, and "uredi" is one click away.
+   */
   private showWanted(): void {
     const id = this.wanted();
-    const event = id ? this.events().find((e) => e.id === id) : undefined;
-    if (!event || this.selected()?.id === event.id) {
+    if (!id || id === this.shown || !this.events().some((e) => e.id === id)) {
       return;
     }
-    this.selected.set(event);
-    setTimeout(() => document.getElementById('d-' + id)?.scrollIntoView({ block: 'center' }));
+    this.shown = id;
+    setTimeout(() => this.light(id, 'auto'));
   }
 }
