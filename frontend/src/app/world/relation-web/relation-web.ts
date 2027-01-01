@@ -6,15 +6,33 @@ import { forkJoin } from 'rxjs';
 import { TPipe } from '../../i18n/i18n';
 import { RelationService } from '../relation.service';
 import { WorldEntityService } from '../world-entity.service';
-import { Person, Point, SHEET, Tie, Web, buildWeb, labelFrom, moreThan, ringLayout, springLayout } from './web-graph';
+import {
+  LABEL_GAP,
+  Person,
+  Point,
+  SHEET,
+  Tie,
+  Web,
+  buildWeb,
+  clearOfName,
+  labelFrom,
+  labelWidth,
+  moreThan,
+  ringLayout,
+  springLayout,
+} from './web-graph';
 
 interface Line {
   key: string;
   tie: Tie;
   from: Point;
   to: Point;
+  /** straight, or bowed around the character in the middle */
+  d: string;
   /** the label, when it is shown, and from whose side it is read */
   label: string | null;
+  /** font size of the label */
+  size: number;
   state: 'hot' | 'near' | 'dim' | '';
 }
 
@@ -124,7 +142,10 @@ export class RelationWeb {
     }
     const f = this.focus();
     const h = this.hover();
-    const radius = (id: string) => (id === f ? 46 : 27) + 8;
+    const middle = f ? at.get(f)! : null;
+    // a line starts past the medallion and past the name written under it
+    const start = (id: string, p: Point, toward: Point) =>
+      clearOfName({ x: toward.x - p.x, y: toward.y - p.y }, id === f ? 46 : 27, web.people.get(id)!.name, id === f ? 17 : 13);
     return web.ties
       .filter((t) => at.has(t.a) && at.has(t.b))
       .map((t) => {
@@ -132,20 +153,29 @@ export class RelationWeb {
         const near = f !== null && (t.a === f || t.b === f);
         // the label names the other one, seen from the character you are looking at
         const seenFrom = hot ? h : near ? f : null;
-        let from = at.get(t.a)!;
-        let to = at.get(t.b)!;
+        let [ia, ib] = [t.a, t.b];
         // text always runs left to right
-        if (from.x > to.x) {
-          [from, to] = [to, from];
+        if (at.get(ia)!.x > at.get(ib)!.x) {
+          [ia, ib] = [ib, ia];
         }
-        const ra = radius(from === at.get(t.a) ? t.a : t.b);
-        const rb = radius(from === at.get(t.a) ? t.b : t.a);
+        const pa = at.get(ia)!;
+        const pb = at.get(ib)!;
+        // two characters around the one in the middle: the line between them bows outward
+        // instead of running straight through the middle medallion and its name
+        const bend = middle && !near ? bow(pa, pb, middle) : null;
+        const from = toward(pa, bend ?? pb, start(ia, pa, bend ?? pb));
+        const to = toward(pb, bend ?? pa, start(ib, pb, bend ?? pa));
+        const label = seenFrom ? labelFrom(t, seenFrom) : null;
+        const length = Math.hypot(to.x - from.x, to.y - from.y);
         return {
           key: t.a + t.b,
           tie: t,
-          from: toward(from, to, ra),
-          to: toward(to, from, rb),
-          label: seenFrom ? labelFrom(t, seenFrom) : null,
+          from,
+          to,
+          d: bend ? `M${from.x} ${from.y} Q${bend.x} ${bend.y} ${to.x} ${to.y}` : `M${from.x} ${from.y} L${to.x} ${to.y}`,
+          label,
+          // a label a little too long for its line is set a size smaller rather than cut
+          size: label && labelWidth(label) > length - 2 * LABEL_GAP ? 13 : 15,
           state: hot ? 'hot' : h !== null ? 'dim' : near ? 'near' : '',
         } satisfies Line;
       });
@@ -307,6 +337,22 @@ function centredView(at: Map<string, Point>): Point {
 
 function clampTo(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
+}
+
+/** the bend of a line that would pass too close to `middle`; null when a straight line is clear */
+function bow(a: Point, b: Point, middle: Point): Point | null {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len = Math.hypot(dx, dy) || 1;
+  // distance from the middle to the straight line
+  const off = ((middle.x - a.x) * dy - (middle.y - a.y) * dx) / len;
+  if (Math.abs(off) > 90) {
+    return null;
+  }
+  // push away from the middle, on the side the line already leans to
+  const side = off === 0 ? 1 : -Math.sign(off);
+  const push = 140 - Math.abs(off);
+  return { x: (a.x + b.x) / 2 + (dy / len) * side * push * 2, y: (a.y + b.y) / 2 - (dx / len) * side * push * 2 };
 }
 
 function toward(a: Point, b: Point, r: number): Point {

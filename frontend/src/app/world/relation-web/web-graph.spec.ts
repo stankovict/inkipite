@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWeb, labelFrom, moreThan, ringLayout, springLayout, tiesOf } from './web-graph';
+import { LABEL_GAP, SHEET, buildWeb, clearOfName, labelFrom, labelWidth, moreThan, ringLayout, springLayout, tiesOf } from './web-graph';
 import { BookRelation } from '../relation.model';
 import { WorldEntitySummary } from '../world-entity.model';
 
@@ -50,5 +50,23 @@ describe('the web of characters', () => {
     const one = springLayout(web, pinned);
     expect(one).toEqual(springLayout(web, pinned));
     expect(one.get('bran')).toEqual({ x: 100, y: 100 });
+  });
+
+  it('moves a character out far enough for a long label, but never off the sheet', () => {
+    const long = buildWeb([link('aurelia', 'bran', 'prijateljica iz detinjstva koja je otišla', 'prijateljica')], entries);
+    const at = ringLayout(long, 'aurelia');
+    const mid = at.get('aurelia')!;
+    const p = at.get('bran')!;
+    const label = labelFrom(long.ties[0], 'aurelia');
+    // bran sits straight above, where the room is smallest: as far as the sheet allows
+    expect(Math.hypot(p.x - mid.x, p.y - mid.y)).toBeGreaterThan(215);
+    expect(p.y).toBeGreaterThanOrEqual(0);
+    expect(p.x).toBeLessThanOrEqual(SHEET.w);
+    expect(labelWidth(label)).toBeGreaterThan(2 * LABEL_GAP);
+  });
+
+  it('starts a line going down below the name, and one going up right at the medallion', () => {
+    expect(clearOfName({ x: 0, y: -1 }, 27, 'Bogdan Crni', 13)).toBe(35);
+    expect(clearOfName({ x: 0, y: 1 }, 27, 'Bogdan Crni', 13)).toBeGreaterThan(27 + 13);
   });
 });

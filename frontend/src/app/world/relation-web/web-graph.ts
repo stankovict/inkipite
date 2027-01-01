@@ -107,9 +107,45 @@ export function ringLayout(web: Web, focus: string): Map<string, Point> {
     const a = -Math.PI / 2 + (2 * Math.PI * (i % perRing)) / inRing + ring * 0.26;
     const rx = 300 + ring * 120;
     const ry = 215 + ring * 70;
-    at.set(p.id, { x: SHEET.w / 2 + Math.cos(a) * rx, y: SHEET.h / 2 + Math.sin(a) * ry });
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    // a long label needs a longer line, or it is cut at both medallions; stays inside the sheet
+    const room = Math.hypot(ux * rx, uy * ry);
+    const need = 46 + 27 + 2 * LABEL_GAP + labelWidth(p.label) + (uy > 0.3 ? 20 : 0);
+    const fit = Math.min(Math.max(room, need), ux ? 480 / Math.abs(ux) : Infinity, uy ? 250 / Math.abs(uy) : Infinity);
+    const d = room < need ? fit : room;
+    at.set(p.id, { x: SHEET.w / 2 + ux * d, y: SHEET.h / 2 + uy * d });
   });
   return at;
+}
+
+/** space left free around a medallion before a line starts */
+export const LABEL_GAP = 12;
+
+/** a close guess of how wide a label is, in sheet units, at 15px italic Alegreya */
+export function labelWidth(label: string, size = 15): number {
+  return label.length * size * 0.46;
+}
+
+/**
+ * How far from a medallion's centre a line must start so it does not run through the name
+ * written under it. `dir` is the line's direction away from the medallion.
+ */
+export function clearOfName(dir: Point, r: number, name: string, nameSize: number): number {
+  const d = Math.hypot(dir.x, dir.y) || 1;
+  const ux = dir.x / d;
+  const uy = dir.y / d;
+  let t = r + 8;
+  if (uy > 0) {
+    // the name sits in a band below the medallion; leave that band before drawing
+    const half = (name.length * nameSize * 0.62) / 2 + 4;
+    const bottom = r + nameSize + 10;
+    const out = Math.min(bottom / uy, Math.abs(ux) > 0.01 ? half / Math.abs(ux) : Infinity);
+    if (out > t) {
+      t = out + 3;
+    }
+  }
+  return t;
 }
 
 /**

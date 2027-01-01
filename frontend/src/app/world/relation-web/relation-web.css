@@ -28,10 +28,10 @@ header { display: flex; align-items: baseline; gap: 1.2rem; }
 .frame { overflow: hidden; touch-action: none; }
 svg { display: block; width: 100%; height: auto; max-height: 66vh; transform-origin: center; }
 
-line { stroke: #3a2312; stroke-width: 1.1; opacity: 0.32; stroke-linecap: round; }
-line.near { stroke-width: 1.5; opacity: 0.75; }
-line.hot { stroke: var(--vermilion); stroke-width: 1.6; opacity: 0.9; }
-line.dim { opacity: 0.14; }
+path.tie { fill: none; stroke: #3a2312; stroke-width: 1.1; opacity: 0.32; stroke-linecap: round; }
+path.near { stroke-width: 1.5; opacity: 0.75; }
+path.hot { stroke: var(--vermilion); stroke-width: 1.6; opacity: 0.9; }
+path.dim { opacity: 0.14; }
 
 .label {
   font-family: var(--font-text);

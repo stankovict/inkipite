@@ -42,7 +42,7 @@
             <feDisplacementMap in="SourceGraphic" scale="2.4" />
           </filter>
           @for (l of lines(); track l.key) {
-            <path [attr.id]="'web-l' + l.key" [attr.d]="'M' + l.from.x + ' ' + l.from.y + ' L' + l.to.x + ' ' + l.to.y" />
+            <path [attr.id]="'web-l' + l.key" [attr.d]="l.d" />
           }
           @for (m of marks(); track m.person.id) {
             <clipPath [attr.id]="'web-c' + m.person.id"><circle [attr.cx]="m.at.x" [attr.cy]="m.at.y" [attr.r]="m.r - 6" /></clipPath>
@@ -50,11 +50,11 @@
         </defs>
 
         @for (l of lines(); track l.key) {
-          <line [attr.x1]="l.from.x" [attr.y1]="l.from.y" [attr.x2]="l.to.x" [attr.y2]="l.to.y" [attr.class]="l.state" />
+          <path [attr.d]="l.d" [attr.class]="'tie ' + l.state" />
         }
         @for (l of lines(); track l.key) {
           @if (l.label) {
-            <text class="label" [class.hot]="l.state === 'hot'" dy="-6">
+            <text class="label" [class.hot]="l.state === 'hot'" [style.font-size.px]="l.size" dy="-6">
               <textPath [attr.href]="'#web-l' + l.key" startOffset="50%" text-anchor="middle">{{ l.label }}</textPath>
             </text>
           }
