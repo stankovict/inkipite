@@ -27,6 +27,8 @@
   /* placing a pin on the map */
   --cur-mark: url('/cursors/nisan.svg') 16 16, crosshair;
   --vellum: #ead9b4;
+  /* the dimmed desk everything opens on (pictures, map, web, timeline, cropper) */
+  --desk-dim: radial-gradient(ellipse at center, rgba(40, 26, 14, 0.82), rgba(15, 9, 5, 0.94));
   --ink: #2a1c12;
   --ink-soft: #5b4532;
   --faded: #8a7357;
@@ -500,3 +502,16 @@ app-book-picker .none { list-style: none; padding: 0.4rem 0; font-style: italic;
 .desk .book-actions button:hover, .desk .book-actions button:focus-visible { outline: none; color: #fff1cf; }
 .desk .copies { display: flex; flex-direction: column; align-items: center; }
 .desk .menu-link.small { font-size: 18px; color: rgba(244, 236, 218, 0.75); }
+
+/* after "ugasi Inkipite" on the desk: the whole window dims and only says it can be closed;
+   here and not in library-page.css because it covers everything, not just the desk */
+.stopped { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; gap: 0.6rem; text-align: center; background: rgba(12, 8, 5, 0.84); color: #e3c98c; font-style: italic; font-size: 18px; }
+.stopped strong { font-family: var(--font-caps); font-style: normal; font-size: 26px; letter-spacing: 0.12em; }
+
+/* a loose sheet laid on the dimmed desk, with a blackletter title: the web of characters and the
+   timeline; each sets its own width */
+.desk-sheet { padding: 1.6rem 2.4rem 1.1rem; background: var(--vellum-paper), var(--vellum); border-radius: 6px; box-shadow: inset 0 0 40px rgba(120, 80, 30, 0.28), 0 20px 50px rgba(0, 0, 0, 0.6); filter: sepia(0.12); }
+.desk-sheet > header { display: flex; align-items: baseline; gap: 1.2rem; }
+.desk-sheet .web-title { margin: 0; font-family: var(--font-blackletter); font-weight: 400; font-size: 34px; color: var(--lapis); }
+.desk-sheet .web-title::first-letter { color: var(--vermilion); }
+.desk-sheet .sub { margin: 0; font-style: italic; color: var(--ink-soft); }

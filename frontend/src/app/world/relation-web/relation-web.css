@@ -5,23 +5,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(ellipse at center, rgba(40, 26, 14, 0.82), rgba(15, 9, 5, 0.94));
+  background: var(--desk-dim);
 }
 
-.sheet {
-  width: min(94vw, 1260px);
-  padding: 1.6rem 2.4rem 1.1rem;
-  /* the same paper as the pages, laid on the dimmed desk like an opened picture */
-  background: var(--vellum-paper), var(--vellum);
-  border-radius: 6px;
-  box-shadow: inset 0 0 40px rgba(120, 80, 30, 0.28), 0 20px 50px rgba(0, 0, 0, 0.6);
-  filter: sepia(0.12);
-}
+/* the sheet and its title: .desk-sheet in styles.css, shared with the timeline */
+.sheet { width: min(94vw, 1260px); }
 
-header { display: flex; align-items: baseline; gap: 1.2rem; }
-.web-title { margin: 0; font-family: var(--font-blackletter); font-weight: 400; font-size: 34px; color: var(--lapis); }
-.web-title::first-letter { color: var(--vermilion); }
-.sub { margin: 0; font-style: italic; color: var(--ink-soft); }
 .tools { margin-left: auto; display: flex; gap: 1.1rem; }
 .empty { margin: 3rem auto; max-width: 30rem; text-align: center; font-style: italic; color: var(--ink-soft); }
 

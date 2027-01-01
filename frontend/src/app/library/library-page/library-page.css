@@ -1,13 +1,7 @@
 .desk {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(3rem, 7vw, 9rem);
-  /* warm and soft all over: the edges darken to deep brown, never to black */
+  position: fixed; inset: 0; z-index: 20; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; gap: clamp(3rem, 7vw, 9rem);
+  /* warm all over: the edges darken to deep brown, never to black */
   background:
     radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(32, 22, 14, 0.5) 100%),
     var(--desk-grain),
@@ -16,56 +10,24 @@
 }
 
 .menu {
-  position: relative;
-  z-index: 1;
-  width: min(480px, 40vw);
-  max-height: 100vh;
-  overflow-y: auto;
-  padding: 2rem 0;
-  scrollbar-width: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.15rem;
-  text-align: center;
-  /* light letters over the dark desk, with a shadow so they read like a title over a picture */
+  position: relative; z-index: 1; width: min(480px, 40vw); max-height: 100vh; overflow-y: auto; padding: 2rem 0; scrollbar-width: none;
+  display: flex; flex-direction: column; align-items: center; gap: 0.15rem; text-align: center;
+  /* light letters on the dark desk, shadowed like a title over a picture */
   color: #f4ecda;
   --menu-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 2px 5px rgba(0, 0, 0, 0.75);
+  --strip: var(--ribbon-band) center / 100% 100% no-repeat;
 }
 
-.brand {
-  margin: 0 0 0.6rem;
-  font-family: var(--font-menu);
-  font-weight: 400;
-  font-size: 3.1rem;
-  line-height: 1;
-}
+.brand { margin: 0 0 0.6rem; font-family: var(--font-menu); font-weight: 400; font-size: 3.1rem; line-height: 1; }
 
-/* the item under the pointer (or reached with Tab) lies on a torn strip of paper, in ink */
-.menu-link:hover, .menu-link:focus-visible {
-  outline: none;
-  color: var(--ink);
-  text-shadow: none;
-  background: var(--ribbon-band) center / 100% 100% no-repeat;
-}
-
-.menu-link {
-  color: inherit;
-  text-shadow: var(--menu-shadow);
-  background: none;
-  padding: 0.4rem 1.6rem;
-}
-
-.menu-link { font-family: var(--font-menu); font-size: 22px; letter-spacing: 0.02em; }
-
-/* "otvori knjigu" reads as "Otvori knjigu": a title, while the texts stay as they are written */
-.menu-link::first-letter { text-transform: uppercase; }
+/* menu items and new-book buttons read alike; hovered or reached with Tab, they lie on a torn strip */
+.menu-link, .new-book button { font-family: var(--font-menu); letter-spacing: 0.02em; color: inherit; text-shadow: var(--menu-shadow); background: none; }
+.menu-link:hover, .menu-link:focus-visible, .new-book button:hover, .new-book button:focus-visible { outline: none; color: var(--ink); text-shadow: none; filter: none; background: var(--strip); }
+.menu-link { font-size: 22px; padding: 0.4rem 1.6rem; }
+.new-book button { font-size: 20px; box-shadow: none; border-radius: 0; padding: 0.25rem 1.2rem; }
+/* "otvori knjigu" shows as "Otvori knjigu"; the text itself stays as written */
+.menu-link::first-letter, .new-book button::first-letter { text-transform: uppercase; }
 .menu-link.quiet:not(:hover, :focus-visible) { color: #e8cdb8; }
-
-/* new book: the title is written on a strip of parchment; the buttons read like the menu */
-.new-book button { font-family: var(--font-menu); font-size: 20px; letter-spacing: 0.02em; color: inherit; text-shadow: var(--menu-shadow); background: none; box-shadow: none; border-radius: 0; padding: 0.25rem 1.2rem; }
-.new-book button::first-letter { text-transform: uppercase; }
-.new-book button:hover, .new-book button:focus-visible { outline: none; color: var(--ink); text-shadow: none; filter: none; background: var(--ribbon-band) center / 100% 100% no-repeat; }
 
 .sep { margin: 0.5rem 0 0.3rem; font-size: 18px; color: rgba(230, 200, 150, 0.7); letter-spacing: 0.4em; text-shadow: 0 1px 3px #000; }
 
@@ -74,52 +36,29 @@
 .error-note { margin: 0.4rem 0 0; font-size: 16px; font-style: italic; color: #f0a28c; }
 
 .new-book { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: 100%; margin: 0.2rem 0; }
-.new-book input { width: min(22rem, 100%); text-align: center; font-family: var(--font-menu); font-size: 21px; color: var(--ink); padding: 0.55rem 1.4rem; border-radius: 0; box-shadow: none; background: var(--ribbon-band) center / 100% 100% no-repeat; }
+.new-book input { width: min(22rem, 100%); text-align: center; font-family: var(--font-menu); font-size: 21px; color: var(--ink); padding: 0.55rem 1.4rem; border-radius: 0; box-shadow: none; background: var(--strip); }
 .new-book input::placeholder { color: rgba(60, 40, 20, 0.55); }
 .new-book input:focus { box-shadow: none; }
 .new-book .row { display: flex; gap: 1rem; align-items: center; }
 
-.stage {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.2rem;
-}
+.stage { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 1.2rem; }
 
 .hint { margin: 0; font-style: italic; font-size: 17px; color: rgba(234, 217, 180, 0.6); }
 
-/* opening: everything but the book steps back, then the whole desk fades */
-.desk.opening .menu,
-.desk.opening .hint,
-.desk.opening .book-actions,
-.desk.opening app-candle-light { opacity: 0; transition: opacity 0.3s ease; }
+/* opening: all but the book steps back, then the desk fades */
+.desk.opening .menu, .desk.opening .hint, .desk.opening .book-actions, .desk.opening app-candle-light { opacity: 0; transition: opacity 0.3s ease; }
 .desk.opening { animation: desk-fade 1.6s ease-in forwards; }
 
-@keyframes desk-fade {
-  0%, 70% { opacity: 1; }
-  100% { opacity: 0; }
-}
+@keyframes desk-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
 
-/* a short window (the app window, a laptop): the same menu, packed closer */
+/* a short window (the app, a laptop): the same menu, closer together */
 @media (max-height: 860px) {
   .menu { padding: 0.6rem 0; gap: 0; }
   .brand { font-size: 2.5rem; }
-    .menu-link { font-size: 20px; padding: 0.25rem 1.5rem; }
+  .menu-link { font-size: 20px; padding: 0.25rem 1.5rem; }
   .sep { margin: 0.1rem 0 0; font-size: 14px; }
 }
 
-@media (max-width: 860px) {
-  .desk { flex-direction: column; overflow-y: auto; }
-  .menu { width: auto; margin: 2rem 1.5rem 0; }
-  .stage { padding: 2rem 0; }
-}
+@media (max-width: 860px) { .desk { flex-direction: column; overflow-y: auto; } .menu { width: auto; margin: 2rem 1.5rem 0; } .stage { padding: 2rem 0; } }
 
-@media (prefers-reduced-motion: reduce) {
-  .desk.opening { animation: none; }
-}
-
-/* after "ugasi Inkipite": the desk dims and only says that it is safe to close the window */
-.stopped { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; gap: 0.6rem; text-align: center; background: rgba(12, 8, 5, 0.84); color: #e3c98c; font-style: italic; font-size: 18px; }
-.stopped strong { font-family: var(--font-caps); font-style: normal; font-size: 26px; letter-spacing: 0.12em; }
+@media (prefers-reduced-motion: reduce) { .desk.opening { animation: none; } }

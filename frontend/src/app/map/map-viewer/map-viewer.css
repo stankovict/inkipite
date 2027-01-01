@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   padding: 3vh 3vw;
-  background: radial-gradient(ellipse at center, rgba(40, 26, 14, 0.82), rgba(15, 9, 5, 0.94));
+  background: var(--desk-dim);
 }
 
 .sheet { text-align: center; }
