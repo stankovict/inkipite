@@ -12,7 +12,7 @@
              [placeholder]="'Traži po knjizi...' | t" autocomplete="off" spellcheck="false" />
 
       @if (results().length) {
-        <ul class="results">
+        <ul class="results" #list [class.above]="more().above" [class.below]="more().below" (scroll)="readEdges()">
           @for (r of results(); track r.kind + r.id + r.field; let i = $index) {
             <li>
               <button type="button" [class.active]="i === active()" (click)="go(r)" (mouseenter)="active.set(i)">

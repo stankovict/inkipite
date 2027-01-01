@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, inject, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, Injector, afterNextRender, effect, inject, input, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { Subject, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
@@ -38,6 +38,15 @@ export class BookSearch {
   protected readonly active = signal(0);
 
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
+  private readonly list = viewChild<ElementRef<HTMLElement>>('list');
+  /** whether more results lie above or below what is in sight; only that edge fades */
+  protected readonly more = signal({ above: false, below: false });
+  private readonly injector = inject(Injector);
+  private readonly edges = effect(() => {
+    this.results();
+    // new results: look again once they are drawn
+    afterNextRender(() => this.readEdges(), { injector: this.injector });
+  });
   private readonly typed$ = new Subject<string>();
 
   constructor() {
@@ -117,5 +126,17 @@ export class BookSearch {
       ...readableSnippet(r.snippet ?? '', r.matchStart, r.matchLength),
       typeLabel: this.i18n.t(r.kind === 'BOOK' ? 'knjiga' : r.kind === 'EVENT' ? 'događaj' : (TYPES[r.kind as EntityType]?.label ?? '')),
     };
+  }
+
+  protected readEdges(): void {
+    const el = this.list()?.nativeElement;
+    if (!el) {
+      return;
+    }
+    const above = el.scrollTop > 2;
+    const below = el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+    if (above !== this.more().above || below !== this.more().below) {
+      this.more.set({ above, below });
+    }
   }
 }
