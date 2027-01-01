@@ -214,9 +214,13 @@ input:focus, textarea:focus {
   background-color: var(--vellum);
   background-image: var(--vellum-paper);
   background-attachment: fixed;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 60px), transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 60px), transparent 100%);
+  /* the scrollbar on the right never fades, as in the search and on the timeline */
+  --ft: 0px;
+  -webkit-mask: linear-gradient(transparent, #000 var(--ft), #000 calc(100% - 60px), transparent) left / calc(100% - 10px) 100% no-repeat, linear-gradient(#000, #000) right / 10px 100% no-repeat;
+  mask: linear-gradient(transparent, #000 var(--ft), #000 calc(100% - 60px), transparent) left / calc(100% - 10px) 100% no-repeat, linear-gradient(#000, #000) right / 10px 100% no-repeat;
 }
+/* scrolled down: the text above goes into the paper softly (set by app.ts) */
+.page.scrolled { --ft: 44px; }
 
 .page.left { padding: 14px 56px 64px 22px; }
 .page.right { padding: 14px 20px 64px 56px; display: flex; flex-direction: column; }
@@ -313,7 +317,7 @@ a.toc-row:hover { color: var(--vermilion); }
 
 @media (max-width: 960px) {
   .spread { height: auto; min-height: 100vh; grid-template-columns: 1fr; grid-template-rows: none; padding: 32px 24px 70px; }
-  .page { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .page { overflow: visible; -webkit-mask: none; mask: none; }
   .spread::before {
     background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(110, 70, 28, 0.28) 85%, rgba(70, 40, 12, 0.55) 100%);
   }

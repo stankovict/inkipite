@@ -28,5 +28,15 @@ export class App {
   constructor() {
     // on <html>, so styles.css can style the pages inside a book without touching the desk or the PDF
     effect(() => document.documentElement.classList.toggle('in-book', this.inBook()));
+    // a page scrolled down fades its text out at the top edge instead of cutting it (styles.css
+    // .scrolled); at the top it does not, so the first line is never faded. One listener for all.
+    document.addEventListener('scroll', markScrolled, { capture: true, passive: true });
+  }
+}
+
+function markScrolled(event: Event): void {
+  const el = event.target;
+  if (el instanceof HTMLElement && el.matches('.page, .intro, .edit-form')) {
+    el.classList.toggle('scrolled', el.scrollTop > 2);
   }
 }

@@ -28,13 +28,15 @@
   /* the last lines fade out instead of being cut, only inside the padding, so a short text is untouched */
   padding: 4px 8px 1.2em 4px;
   margin-left: -4px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.2em), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.2em), transparent);
+  --ft: 0px;
+  -webkit-mask: linear-gradient(transparent, #000 var(--ft), #000 calc(100% - 1.2em), transparent) left / calc(100% - 8px) 100% no-repeat, linear-gradient(#000, #000) right / 8px 100% no-repeat;
+  mask: linear-gradient(transparent, #000 var(--ft), #000 calc(100% - 1.2em), transparent) left / calc(100% - 8px) 100% no-repeat, linear-gradient(#000, #000) right / 8px 100% no-repeat;
 }
+.page.first > .scrolled { --ft: 2.2em; }
 
 @media (max-width: 960px) {
   .page.first { overflow: visible; }
-  .intro, .page.first .edit-form { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .intro, .page.first .edit-form { overflow: visible; -webkit-mask: none; mask: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -43,5 +45,5 @@
 
 /* "čitaj dalje": the whole introduction, the contents under it, and the page scrolls instead */
 .page.first.open { overflow-y: auto; }
-.page.first > .intro.open { flex: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.page.first > .intro.open { flex: none; overflow: visible; -webkit-mask: none; mask: none; }
 .more { margin: -0.6em 0 0.8em; font-size: 14px; font-style: italic; }
