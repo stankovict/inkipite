@@ -2,10 +2,10 @@
   <div class="sheet" (click)="$event.stopPropagation()">
     <div class="frame" #frame [class.zoomed]="pz.zoom() > 1" (wheel)="pz.wheel($event, frame)"
          (pointerdown)="pz.down($event)" (pointermove)="pz.move($event, frame)" (pointerup)="pz.up()" (pointercancel)="pz.up()" (dblclick)="pz.toggle($event, frame)">
-      <div class="inner" [style.transform]="pz.transform()" [style.--z]="pz.zoom()">
+      <div class="inner" #inner [style.transform]="pz.transform()" [style.--z]="pz.zoom()">
         <img class="drawing" [src]="url()" [alt]="'Mapa sveta' | t" draggable="false" />
         @for (m of markers(); track m.id) {
-          <a class="pin" [class.west]="m.x > 0.78" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100" [routerLink]="['/unos', m.entityId]" (click)="closed.emit()">
+          <a class="pin" [class.west]="sides().get(m.id) === 'west'" [class.north]="sides().get(m.id) === 'north'" [class.south]="sides().get(m.id) === 'south'" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100" [routerLink]="['/unos', m.entityId]" (click)="closed.emit()">
             <span class="dot"></span><span class="name">{{ m.entityName }}</span>
           </a>
         }

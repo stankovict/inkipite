@@ -8,6 +8,7 @@ import { WorldEntitySummary } from '../../world/world-entity.model';
 import { MapService, Marker } from '../map.service';
 import { PlacePicker } from '../place-picker/place-picker';
 import { MapViewer } from '../map-viewer/map-viewer';
+import { labelSides, watchSize } from '../label-sides';
 import { I18n, TPipe } from '../../i18n/i18n';
 
 /** The book's own map on the first page, with marks that lead to entries. */
@@ -30,6 +31,9 @@ export class BookMap {
 
   readonly mapUrl = computed(() => this.projectService.mapUrl(this.book()));
   readonly markers = signal<Marker[]>([]);
+  private readonly size = watchSize(() => this.sheet()?.nativeElement);
+  /** which side of its dot each name is written on, so close places do not print over each other */
+  readonly sides = computed(() => labelSides(this.markers(), this.size().w, this.size().h, 13, 9));
   readonly entries = signal<WorldEntitySummary[]>([]);
   /** marking mode: click to add, drag to move, × to remove */
   readonly editing = signal(false);

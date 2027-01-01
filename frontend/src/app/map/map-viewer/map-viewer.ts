@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, output, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Marker } from '../map.service';
 import { TPipe } from '../../i18n/i18n';
 import { MAX_ZOOM, PanZoom } from '../../shared/pan-zoom';
+import { labelSides, watchSize } from '../label-sides';
 
 /**
  * The map opened large, on a loose sheet laid over the dimmed book. The wheel brings it closer
@@ -23,6 +24,11 @@ export class MapViewer {
   protected readonly maxZoom = MAX_ZOOM;
 
   protected readonly pz = new PanZoom();
+
+  private readonly inner = viewChild<ElementRef<HTMLElement>>('inner');
+  private readonly size = watchSize(() => this.inner()?.nativeElement);
+  /** sides worked out at the size the map first opens; closer in there is only more room */
+  protected readonly sides = computed(() => labelSides(this.markers(), this.size().w, this.size().h, 16, 11));
 
   constructor() {
     // the book's pages stack in layers of their own, so the left page would lie over this one;
