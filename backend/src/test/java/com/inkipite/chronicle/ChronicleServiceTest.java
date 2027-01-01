@@ -8,8 +8,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
+import jakarta.persistence.EntityManager;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,6 +27,9 @@ class ChronicleServiceTest {
 
     @Autowired
     private ProjectService projects;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private UUID book;
     private EraDto beforeAsh;
@@ -55,6 +60,30 @@ class ChronicleServiceTest {
     void followsTheNewOrderOfEras() {
         chronicle.reorderEras(book, List.of(afterAsh.id(), beforeAsh.id()));
         assertEquals(List.of("B0", "B", "C", "A1", "A2", "D"), titles());
+    }
+
+    @Test
+    void putsAnEventWithoutEraAndYearAtTheVeryEnd() {
+        event(null, null, "E");
+        assertEquals(List.of("A1", "A2", "B0", "B", "C", "D", "E"), titles());
+    }
+
+    @Test
+    void turnsTheOrderAroundWhenAnEraStartsCountingDown() {
+        chronicle.updateEra(afterAsh.id(), new EraRequest("Posle Pepela", true));
+        assertEquals(List.of("A1", "A2", "B", "B0", "C", "D"), titles());
+    }
+
+    @Test
+    void keepsTheEventsOfARemovedEraAfterTheOthers() {
+        chronicle.deleteEra(beforeAsh.id());
+        // the database empties the era of its events; a new request reads them fresh, as here
+        entityManager.flush();
+        entityManager.clear();
+        List<String> titles = titles();
+        assertEquals(6, titles.size());
+        assertEquals(List.of("B0", "B", "C"), titles.subList(0, 3));
+        assertEquals(Set.of("A1", "A2", "D"), Set.copyOf(titles.subList(3, 6)));
     }
 
     @Test
