@@ -7,9 +7,9 @@ import { IlluminatedInitial } from '../../shared/illuminated-initial/illuminated
 import { EntityPortrait } from '../entity-portrait/entity-portrait';
 import { EntityGallery } from '../entity-gallery/entity-gallery';
 import { EntityRelations } from '../entity-relations/entity-relations';
-import { BookSearch } from '../../search/book-search/book-search';
 import { MarginNotes } from '../../notes/margin-notes/margin-notes';
 import { EntityEvents } from '../../chronicle/entity-events/entity-events';
+import { EntityMentions } from '../entity-mentions/entity-mentions';
 import { paragraphsOf } from '../../shared/paragraphs';
 import { plainText } from '../../shared/links';
 import { LinkedText } from '../../shared/linked-text';
@@ -28,7 +28,7 @@ type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<
 /** One entry of the book, laid out like a page about a character in a manuscript. */
 @Component({
   selector: 'app-entity-page',
-  imports: [LinkedText, InkLinks, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, BookSearch, MarginNotes, EntityEvents],
+  imports: [LinkedText, InkLinks, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, MarginNotes, EntityEvents, EntityMentions],
   templateUrl: './entity-page.html',
   styleUrl: './entity-page.css',
   host: { '(window:beforeunload)': 'onBeforeUnload($event)' },

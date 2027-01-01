@@ -53,6 +53,8 @@ export const EN: Record<string, string> = {
   "Mapa nije sačuvana. Probaj JPG, PNG ili WEBP do 20 MB.": "The map was not saved. Try JPG, PNG or WEBP up to 20 MB.",
   "Mapa nije uklonjena.": "The map was not removed.",
   "Mapa sveta": "Map of the world",
+  "Otvori mapu": "Open the map",
+  "Enter otvara mapu": "Enter opens the map",
   "Mape i slike": "Maps and pictures",
   "Mesta": "Places",
   "Na stolu još nema nijedne knjige.": "There are no books on the desk yet.",
@@ -307,6 +309,7 @@ export const EN: Record<string, string> = {
   "Uvozim knjigu... {done} / {total}": "Importing the book... {done} / {total}",
   "Knjiga „{name}” je na stolu.": "“{name}” is on the desk.",
   "Ovaj fajl nije knjiga izvezena iz Inkipite-a.": "This file is not a book exported from Inkipite.",
+  "Ova knjiga je iz novije verzije Inkipite-a. Ažuriraj Inkipite, pa je uvezi ponovo.": "This book comes from a newer version of Inkipite. Update Inkipite, then import it again.",
   "Knjiga nije uvezena. Ništa nije ostalo napola upisano.": "The book was not imported. Nothing was left half-written.",
   "{name} (uvezena)": "{name} (imported)",
   "↑ ↓ biraj · Enter upiši · Esc zatvori": "↑ ↓ choose · Enter write · Esc close",
@@ -352,4 +355,6 @@ export const EN: Record<string, string> = {
   "namesti": "fit",
   "uvećanje": "zoom",
   "prevuci sliku da je pomeriš · točkić ili klizač je uvećava": "drag the picture to move it · the wheel or the slider brings it closer",
+  "Pominje se u": "Mentioned in",
+  "opis knjige": "the book's description",
 };
