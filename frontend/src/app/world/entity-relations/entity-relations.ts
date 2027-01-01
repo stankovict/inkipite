@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { RelationService } from '../relation.service';
@@ -23,6 +23,8 @@ export class EntityRelations {
   private readonly i18n = inject(I18n);
   private readonly ask = inject(Ask);
   private readonly entityService = inject(WorldEntityService);
+  private readonly injector = inject(Injector);
+  private readonly formEl = viewChild<ElementRef<HTMLElement>>('formEl');
 
   readonly entity = input.required<WorldEntity>();
 
@@ -113,6 +115,8 @@ export class EntityRelations {
     this.entityService.list(this.entity().projectId).subscribe({
       next: (list) => this.candidates.set(list),
     });
+    // the form opens under the whole list, often below the page's edge; bring it into sight
+    afterNextRender(() => this.formEl()?.nativeElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), { injector: this.injector });
   }
 
   protected typed(value: string): void {

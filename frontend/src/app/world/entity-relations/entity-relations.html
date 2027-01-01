@@ -36,7 +36,7 @@
 }
 
 @if (adding()) {
-  <form class="add-form" [formGroup]="form" (ngSubmit)="save()">
+  <form class="add-form" #formEl [formGroup]="form" (ngSubmit)="save()">
     @if (editing(); as e) {
       <p class="form-title">{{ 'Izmena veze sa' | t }} <b>{{ e.otherName }}</b></p>
     }

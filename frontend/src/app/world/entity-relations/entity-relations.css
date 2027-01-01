@@ -36,7 +36,9 @@
 
 .add { font-size: 13px; }
 
-.add-form { display: flex; flex-direction: column; gap: 0.7rem; max-width: 460px; margin-top: 6px; }
+.add-form { display: flex; flex-direction: column; gap: 0.7rem; max-width: 460px; margin-top: 6px;
+  /* when scrolled into sight, stop above the faded bottom edge of the page so the buttons stay sharp */
+  scroll-margin-bottom: 90px; }
 .add-form label { display: flex; flex-direction: column; gap: 0.25rem; }
 
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
