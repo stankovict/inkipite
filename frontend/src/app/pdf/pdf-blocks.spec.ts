@@ -30,6 +30,19 @@ describe('paginate', () => {
     expect(paginate([para('a'), para('huge'), para('b')], [10, 150, 10], 100)).toEqual([[0], [1], [2]]);
   });
 
+  it('moves a short entry to the next sheet whole, instead of leaving its last lines on top of it', () => {
+    const lines: Block = { kind: 'lines', lines: [{ em: '18.', text: 'venčanje' }] };
+    const subhead: Block = { kind: 'subhead', keepNext: true, text: 'U hronici' };
+    // Jelena: name, a paragraph, "U hronici" and one event; only the first two fit after Jakov
+    const blocks = [entry('Jakov'), para('a'), entry('Jelena'), para('b'), subhead, lines, entry('Jovana'), para('c')];
+    expect(paginate(blocks, [20, 50, 10, 10, 10, 10, 20, 20], 100)).toEqual([[0, 1], [2, 3, 4, 5, 6, 7]]);
+  });
+
+  it('lets an entry longer than a sheet run on over the next one', () => {
+    // as before: the name goes with the first paragraph, the rest follows on the next sheet
+    expect(paginate([para('a'), entry('Ilka'), para('b'), para('c')], [10, 20, 60, 60], 100)).toEqual([[0, 1, 2], [3]]);
+  });
+
   it('makes no sheets for an empty book', () => {
     expect(paginate([], [], 100)).toEqual([]);
   });

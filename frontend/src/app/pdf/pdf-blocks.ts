@@ -205,8 +205,15 @@ export function paginate(blocks: Block[], heights: number[], sheetHeight: number
     current = [];
     used = 0;
   };
+  // an entry that fits on one sheet is kept whole: moved to the next sheet together instead of
+  // leaving its last lines ("U hronici", two events) on top of the next entry's page
+  const whole = entryHeights(blocks, heights);
   blocks.forEach((block, i) => {
     const page = 'page' in block ? block.page : undefined;
+    const entry = whole.get(i);
+    if (entry !== undefined && entry <= sheetHeight && current.length && used + entry > sheetHeight) {
+      close();
+    }
     if (page === 'own') {
       close();
       sheets.push([i]);
@@ -228,6 +235,28 @@ export function paginate(blocks: Block[], heights: number[], sheetHeight: number
   });
   close();
   return sheets;
+}
+
+/** for each entry heading, the height of the whole entry: from its name to the next entry or chapter */
+function entryHeights(blocks: Block[], heights: number[]): Map<number, number> {
+  const out = new Map<number, number>();
+  let start = -1;
+  const end = (i: number) => {
+    if (start >= 0) {
+      out.set(start, heights.slice(start, i).reduce((a, b) => a + b, 0));
+    }
+    start = -1;
+  };
+  blocks.forEach((b, i) => {
+    if (b.kind === 'entry' || 'page' in b || b.kind === 'era') {
+      end(i);
+    }
+    if (b.kind === 'entry') {
+      start = i;
+    }
+  });
+  end(blocks.length);
+  return out;
 }
 
 export function roman(n: number): string {
