@@ -8,11 +8,12 @@ import { piecesOf } from './links';
 /**
  * A paragraph with its [[links]] to other entries: a link reads as a rubricated word and opens the
  * entry; a name with no entry yet stays faded, with a dotted line, so it is easy to spot.
+ * A link names its entry in data-entry, so resting on it shows who it is (link-preview.ts).
  */
 @Component({
   selector: 'app-linked-text',
   imports: [RouterLink],
-  template: `@for (p of pieces(); track $index) {@if (p.target === undefined) {{{ p.text }}} @else if (p.entry) {<a class="xref" [routerLink]="['/unos', p.entry.id]">{{ p.text }}</a>} @else if (p.many.length) {<span class="xref many" [title]="manyTitle(p.target, p.many)">{{ p.text }}</span>} @else {<span class="xref missing" [title]="missingTitle(p.target)">{{ p.text }}</span>}}`,
+  template: `@for (p of pieces(); track $index) {@if (p.target === undefined) {{{ p.text }}} @else if (p.entry) {<a class="xref" [routerLink]="['/unos', p.entry.id]" [attr.data-entry]="p.entry.id">{{ p.text }}</a>} @else if (p.many.length) {<span class="xref many" [title]="manyTitle(p.target, p.many)">{{ p.text }}</span>} @else {<span class="xref missing" [title]="missingTitle(p.target)">{{ p.text }}</span>}}`,
   styles: `
     .xref { color: var(--vermilion); text-decoration: none; }
     a.xref:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }

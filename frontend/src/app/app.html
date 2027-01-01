@@ -16,3 +16,9 @@
 <router-outlet />
 <app-ask />
 <app-tips />
+<!-- the slip on resting over a [[link]]; loaded once the page is up, to keep the start light -->
+@if (inBook()) {
+  @defer (on idle) {
+    <app-link-preview />
+  }
+}

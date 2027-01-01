@@ -4,10 +4,11 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AskSlip } from './shared/ask/ask';
 import { Tips } from './shared/tips/tips';
+import { LinkPreview } from './shared/link-preview/link-preview';
 import { BookBar } from './shared/book-bar/book-bar';
 
 @Component({
-  imports: [RouterOutlet, BookBar, AskSlip, Tips],
+  imports: [RouterOutlet, BookBar, AskSlip, Tips, LinkPreview],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
