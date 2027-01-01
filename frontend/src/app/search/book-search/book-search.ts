@@ -6,6 +6,7 @@ import { SearchResult, SearchService } from '../search.service';
 import { EntityType, TYPES } from '../../world/world-entity.model';
 import { readableSnippet } from '../../shared/links';
 import { I18n, TPipe } from '../../i18n/i18n';
+import { ToBody } from '../../shared/to-body';
 
 interface Shown extends SearchResult {
   before: string;
@@ -20,7 +21,7 @@ interface Shown extends SearchResult {
  */
 @Component({
   selector: 'app-book-search',
-  imports: [TPipe],
+  imports: [TPipe, ToBody],
   templateUrl: './book-search.html',
   styleUrl: './book-search.css',
 })
@@ -39,6 +40,7 @@ export class BookSearch {
 
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
+  private readonly glass = viewChild<ElementRef<HTMLButtonElement>>('glass');
   /** whether more results lie above or below what is in sight; only that edge fades */
   protected readonly more = signal({ above: false, below: false });
   private readonly injector = inject(Injector);
@@ -101,6 +103,8 @@ export class BookSearch {
 
   protected hide(): void {
     this.open.set(false);
+    // back where you were, so Tab goes on from the search instead of from the top of the page
+    this.glass()?.nativeElement.focus({ preventScroll: true });
   }
 
   protected typed(value: string): void {

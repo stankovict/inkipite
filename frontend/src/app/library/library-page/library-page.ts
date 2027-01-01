@@ -161,7 +161,7 @@ export class LibraryPage {
   /** export and import are loaded only when used, with the services they need */
   private async transfer() {
     const module = await import('../../book-transfer/book-transfer');
-    return { service: this.injector.get(module.BookTransfer), NotABookError: module.NotABookError };
+    return { service: this.injector.get(module.BookTransfer), NotABookError: module.NotABookError, NewerBookError: module.NewerBookError };
   }
 
   /** the chosen book as one file, to send to someone or carry to another library */
@@ -198,7 +198,7 @@ export class LibraryPage {
     }
     this.busy.set(true);
     this.message.set(this.i18n.t('Uvozim knjigu...'));
-    const { service, NotABookError } = await this.transfer();
+    const { service, NotABookError, NewerBookError } = await this.transfer();
     try {
       const names = this.store.books().map((b) => b.name);
       const book = await service.importBook(file, names, (done, total) =>
@@ -207,9 +207,11 @@ export class LibraryPage {
       this.store.add(book);
       this.done(this.i18n.t('Knjiga „{name}” je na stolu.', { name: book.name }));
     } catch (e) {
-      this.fail(this.i18n.t(e instanceof NotABookError
-        ? 'Ovaj fajl nije knjiga izvezena iz Inkipite-a.'
-        : 'Knjiga nije uvezena. Ništa nije ostalo napola upisano.'));
+      this.fail(this.i18n.t(e instanceof NewerBookError
+        ? 'Ova knjiga je iz novije verzije Inkipite-a. Ažuriraj Inkipite, pa je uvezi ponovo.'
+        : e instanceof NotABookError
+          ? 'Ovaj fajl nije knjiga izvezena iz Inkipite-a.'
+          : 'Knjiga nije uvezena. Ništa nije ostalo napola upisano.'));
     }
   }
 
@@ -244,6 +246,8 @@ export class LibraryPage {
 
   private fail(message: string): void {
     this.busy.set(false);
+    // the note of what was going on ("Uvozim knjigu...") would read as if it still were
+    this.message.set(null);
     this.error.set(message);
   }
 }

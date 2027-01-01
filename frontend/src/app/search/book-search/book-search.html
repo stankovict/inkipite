@@ -1,4 +1,4 @@
-<button type="button" class="glass" (click)="show()" [title]="'Pretraga' | t" [attr.aria-label]="'Pretraga' | t">
+<button type="button" class="glass" #glass (click)="show()" [title]="'Pretraga' | t" [attr.aria-label]="'Pretraga' | t">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="10.5" cy="10.5" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6" />
     <path d="M15.2 15.2 L20.5 20.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -6,7 +6,7 @@
 </button>
 
 @if (open()) {
-  <div class="veil" (click)="hide()">
+  <div class="veil" toBody (click)="hide()">
     <div class="panel" (click)="$event.stopPropagation()" role="dialog" [attr.aria-label]="'Pretraga' | t">
       <input #field class="query" [value]="query()" (input)="typed(field.value)"
              [placeholder]="'Traži po knjizi...' | t" autocomplete="off" spellcheck="false" />

@@ -52,6 +52,12 @@ export function fileNameFor(bookName: string): string {
   return `${safe}.inkipite.zip`;
 }
 
+/** a book exported from Inkipite, but from a version newer than this one */
+export function isNewerBook(value: unknown): boolean {
+  const v = value as Partial<BookFile> | null;
+  return !!v && (v.format === BOOK_FORMAT || v.format === OLD_FORMAT) && typeof v.version === 'number' && v.version > BOOK_VERSION;
+}
+
 /** true if the parsed json looks like a book this version can read */
 export function isBookFile(value: unknown): value is BookFile {
   const v = value as Partial<BookFile> | null;

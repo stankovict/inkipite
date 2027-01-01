@@ -9,7 +9,7 @@ import { NoteService } from '../notes/note.service';
 import { MapService } from '../map/map.service';
 import { ChronicleService } from '../chronicle/chronicle.service';
 import { I18n } from '../i18n/i18n';
-import { BOOK_FORMAT, BOOK_VERSION, BookFile, extensionOf, fileNameFor, isBookFile, pictureFile } from './book-file';
+import { BOOK_FORMAT, BOOK_VERSION, BookFile, extensionOf, fileNameFor, isBookFile, isNewerBook, pictureFile } from './book-file';
 
 /**
  * Export and import of one book, through the same API the pages use. An import always makes a new
@@ -101,6 +101,10 @@ export class BookTransfer {
     } catch {
       throw new NotABookError();
     }
+    if (isNewerBook(data)) {
+      // it is a book, only this Inkipite is too old for it; saying "not a book" would mislead
+      throw new NewerBookError();
+    }
     if (!isBookFile(data)) {
       throw new NotABookError();
     }
@@ -185,5 +189,8 @@ export class BookTransfer {
   }
 }
 
-/** the chosen file is not a book exported from Inkipite (or from a newer Inkipite) */
+/** the chosen file is not a book exported from Inkipite */
 export class NotABookError extends Error {}
+
+/** a book exported from a newer Inkipite, which this one may not read whole */
+export class NewerBookError extends Error {}

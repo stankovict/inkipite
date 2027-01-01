@@ -1,7 +1,9 @@
 <input #file type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden (change)="upload(file)" />
 
 @if (mapUrl(); as url) {
-  <div class="sheet" #sheet [class.editing]="editing()" (click)="onSheetClick($event)">
+  <div class="sheet" #sheet [class.editing]="editing()" (click)="onSheetClick($event)"
+       [attr.tabindex]="editing() ? null : 0" [attr.role]="editing() ? null : 'button'" [attr.aria-label]="editing() ? null : ('Otvori mapu' | t)" [attr.data-hint]="'Enter otvara mapu' | t"
+       (keydown.enter)="openFromKeys($event)" (keydown.space)="openFromKeys($event)">
     <img class="drawing" [src]="url" [alt]="'Mapa sveta' | t" draggable="false" />
 
     @for (m of markers(); track m.id) {
@@ -27,7 +29,7 @@
   </div>
 
   @if (viewing()) {
-    <app-map-viewer [url]="url" [markers]="markers()" (closed)="viewing.set(false)" />
+    <app-map-viewer [url]="url" [markers]="markers()" (closed)="closeViewer()" />
   }
 
   <div class="tools">

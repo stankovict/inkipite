@@ -5,7 +5,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { WorldStore } from '../world-store';
 import { WorldEntityService } from '../world-entity.service';
 import { EntityType, SECTIONS, Section, TYPES, WorldEntitySummary } from '../world-entity.model';
-import { BookSearch } from '../../search/book-search/book-search';
 import { fold } from '../../shared/fold';
 import { I18n, TPipe } from '../../i18n/i18n';
 
@@ -17,7 +16,7 @@ const TOOLS_FROM = 6;
 /** One chapter of the book (e.g. Likovi): the list of its entries and a form for a new one. */
 @Component({
   selector: 'app-section-page',
-  imports: [TPipe, ReactiveFormsModule, RouterLink, BookSearch],
+  imports: [TPipe, ReactiveFormsModule, RouterLink],
   templateUrl: './section-page.html',
   styleUrl: './section-page.css',
 })

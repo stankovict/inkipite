@@ -20,6 +20,9 @@
 }
 
 .sheet:not(.editing) .drawing { cursor: var(--cur-zoom); }
+/* reached with Tab: the faded edge of the map says how to open it (a glow would be masked away) */
+.sheet:focus-visible { outline: none; }
+.sheet:focus-visible::after { content: attr(data-hint); position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-style: italic; font-size: 13px; color: var(--vermilion); }
 .sheet.editing { cursor: var(--cur-mark); }
 
 .pin {

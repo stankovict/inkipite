@@ -6,7 +6,6 @@ import { WorldStore } from '../world-store';
 import { RelationService } from '../relation.service';
 import { BookRelation } from '../relation.model';
 import { TYPES, EntityType } from '../world-entity.model';
-import { BookSearch } from '../../search/book-search/book-search';
 import { TPipe } from '../../i18n/i18n';
 import { RelationWeb } from '../relation-web/relation-web';
 
@@ -29,7 +28,7 @@ interface Group {
 /** "Veze među njima": every link in the book, grouped by the entry it starts from. */
 @Component({
   selector: 'app-relations-page',
-  imports: [TPipe, RouterLink, NgTemplateOutlet, BookSearch, RelationWeb],
+  imports: [TPipe, RouterLink, NgTemplateOutlet, RelationWeb],
   templateUrl: './relations-page.html',
   styleUrl: './relations-page.css',
 })

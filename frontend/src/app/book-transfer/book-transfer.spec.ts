@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { strToU8, zipSync } from 'fflate';
-import { BookTransfer, NotABookError } from './book-transfer';
+import { BookTransfer, NewerBookError, NotABookError } from './book-transfer';
 import { ProjectService } from '../projects/project.service';
 import { WorldEntityService } from '../world/world-entity.service';
 import { RelationService } from '../world/relation.service';
@@ -109,7 +109,8 @@ describe('importing a book', () => {
   });
 
   it('refuses a book from a newer Inkipite, whose parts this version may not know', async () => {
-    await expect(importing(withJson(book({ version: 2 })))).rejects.toBeInstanceOf(NotABookError);
+    // said as it is: a book, only newer, so the reader knows to update rather than give up on the file
+    await expect(importing(withJson(book({ version: 2 })))).rejects.toBeInstanceOf(NewerBookError);
     expect(calls).toEqual([]);
   });
 
