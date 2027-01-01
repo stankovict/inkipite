@@ -5,6 +5,10 @@
 <ol class="eras">
   @for (era of eras(); track era.id; let i = $index; let first = $first; let last = $last) {
     <li>
+      <span class="arrows">
+        <button type="button" [disabled]="first" (click)="move(i, -1)" [attr.aria-label]="'Pomeri gore' | t">↑</button>
+        <button type="button" [disabled]="last" (click)="move(i, 1)" [attr.aria-label]="'Pomeri dole' | t">↓</button>
+      </span>
       <span class="num inked">{{ i + 1 }}.</span>
       @if (renaming() === era.id) {
         <input #name class="rename" [value]="era.name" (keydown.enter)="rename(era, name.value)"
@@ -17,8 +21,6 @@
         {{ (era.countsDown ? 'unazad' : 'unapred') | t }}
       </button>
       <span class="tools">
-        <button type="button" [disabled]="first" (click)="move(i, -1)" [attr.aria-label]="'Pomeri gore' | t">↑</button>
-        <button type="button" [disabled]="last" (click)="move(i, 1)" [attr.aria-label]="'Pomeri dole' | t">↓</button>
         <button type="button" (click)="remove(era)">{{ (confirmDelete() === era.id ? 'sigurno?' : '×') | t }}</button>
       </span>
     </li>

@@ -21,6 +21,14 @@
 
 .dir { font-size: 12px; opacity: 0.8; }
 
+/* Order arrows sit before the number and always show, so the order is easy to find. */
+.arrows { display: inline-flex; margin-right: 0.3rem; opacity: 0.55; transition: opacity 0.15s ease; }
+.eras li:hover .arrows, .arrows:focus-within { opacity: 1; }
+.arrows button { font-family: var(--font-text); font-size: 17px; line-height: 1; padding: 0.05rem 0.2rem; color: var(--ink-soft); background-image: none; }
+.arrows button:hover:not(:disabled) { color: var(--vermilion); }
+/* A dead arrow stays, only fainter, so every row looks the same. */
+.arrows button:disabled { opacity: 0.3; cursor: default; }
+
 .tools { margin-left: auto; display: flex; gap: 0.5rem; opacity: 0; transition: opacity 0.15s ease; }
 .eras li:hover .tools, .tools:focus-within { opacity: 1; }
 .tools button { font-family: var(--font-text); font-size: 16px; color: var(--faded); background-image: none; }

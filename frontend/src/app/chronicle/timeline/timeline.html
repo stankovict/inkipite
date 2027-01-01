@@ -6,11 +6,11 @@
       <button type="button" class="shut" (click)="closed.emit()">{{ 'zatvori' | t }}</button>
     </header>
 
-    <div #frame class="frame" (wheel)="wheel($event, frame)">
+    <div #frame class="frame" [class.fade-l]="moreLeft()" [class.fade-r]="moreRight()" (wheel)="wheel($event, frame)" (scroll)="edges()">
       <div class="board" [style.width.px]="strip().width">
         @for (b of strip().bands; track $index) {
-          <div class="band" [class.alt]="b.tint" [style.left.px]="b.x" [style.width.px]="b.width">
-            <span class="era">{{ b.name ?? ('Bez ere' | t) }}</span>
+          <div class="band" [class]="'band t' + b.tint" [style.left.px]="b.x" [style.width.px]="b.width">
+            <span class="era" [class.start]="b.align === 'start'" [class.end]="b.align === 'end'">{{ b.name ?? ('Bez ere' | t) }}</span>
           </div>
         }
         <div class="line"></div>
