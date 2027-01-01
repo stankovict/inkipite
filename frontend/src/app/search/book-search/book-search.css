@@ -53,11 +53,16 @@
   padding: 0.6rem 0.9rem;
 }
 
-.results { list-style: none; margin: 0.8rem 0 0; padding: 0; overflow-y: auto; }
-/* like the pages: a list that goes on fades at that edge instead of cutting a result in half */
-.results.below { mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); }
-.results.above { mask-image: linear-gradient(to bottom, transparent, #000 40px); }
-.results.above.below { mask-image: linear-gradient(to bottom, transparent, #000 40px, #000 calc(100% - 56px), transparent); }
+.results {
+  list-style: none; margin: 0.8rem 0 0; padding: 0; overflow-y: auto;
+  /* the same thin ink-brown bar as the pages of the book (styles.css .page) */
+  scrollbar-width: thin; scrollbar-color: rgba(120, 80, 35, 0.38) rgba(120, 80, 35, 0.07);
+}
+/* like the pages: a list that goes on fades at that edge instead of cutting a result in half;
+   the scrollbar on the right never fades, as on the timeline */
+.results { --ft: 0px; --fb: 0px; mask: linear-gradient(transparent, #000 var(--ft), #000 calc(100% - var(--fb)), transparent) left / calc(100% - 10px) 100% no-repeat, linear-gradient(#000, #000) right / 10px 100% no-repeat; }
+.results.above { --ft: 40px; }
+.results.below { --fb: 56px; }
 
 .results button {
   display: flex;
