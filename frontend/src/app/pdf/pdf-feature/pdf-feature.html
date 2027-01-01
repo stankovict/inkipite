@@ -23,10 +23,11 @@
   <div class="map-page">
     <div class="rubric">Mappa mundi</div>
     @if (inkedMap(); as src) {
-      <div class="sheet-map">
+      <div class="sheet-map" #sheet>
         <img class="drawing" [src]="src" alt="" />
         @for (m of b.markers; track m.id) {
-          <span class="pin" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100"><i></i>{{ m.entityName }}</span>
+          <span class="pin" [class.west]="sides().get(m.id) === 'west'" [class.north]="sides().get(m.id) === 'north'"
+                [class.south]="sides().get(m.id) === 'south'" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100"><i></i>{{ m.entityName }}</span>
         }
       </div>
     }

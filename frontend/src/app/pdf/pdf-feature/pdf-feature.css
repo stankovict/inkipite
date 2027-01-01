@@ -87,6 +87,11 @@
   letter-spacing: 0.05em;
   color: var(--vermilion);
 }
+/* sides chosen in label-sides.ts, as on the book page */
+.pin.west { flex-direction: row-reverse; transform: translate(calc(-100% + 4pt), -50%); }
+.pin.north, .pin.south { gap: 1pt; }
+.pin.north { flex-direction: column-reverse; transform: translate(-50%, calc(-100% + 3pt)); }
+.pin.south { flex-direction: column; transform: translate(-50%, -3pt); }
 
 .pin i {
   width: 6pt;
