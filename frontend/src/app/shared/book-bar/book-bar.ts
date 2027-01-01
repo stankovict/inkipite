@@ -6,6 +6,7 @@ import { WorldStore } from '../../world/world-store';
 import { TPipe } from '../../i18n/i18n';
 import { BookNav, UpLink } from './book-nav';
 import { RelationWeb } from '../../world/relation-web/relation-web';
+import { BookSearch } from '../../search/book-search/book-search';
 import { Ask } from '../ask/ask';
 import { I18n } from '../../i18n/i18n';
 
@@ -17,7 +18,7 @@ import { I18n } from '../../i18n/i18n';
  */
 @Component({
   selector: 'app-book-bar',
-  imports: [RouterLink, TPipe, RelationWeb],
+  imports: [RouterLink, TPipe, RelationWeb, BookSearch],
   template: `
     @if (up(); as u) {
       <a class="link back" [routerLink]="u.link" (click)="nav.goingBack()"><span class="arrow" aria-hidden="true"></span>{{ u.label | t }}</a>
@@ -25,6 +26,10 @@ import { I18n } from '../../i18n/i18n';
     @if (store.world(); as w) {
       <!-- four ink marks of one size, the × set apart; their names show on a slip on hover -->
       <nav class="tools">
+        <!-- first in the row, so Tab reaches it first too; its code loads apart, to keep the start light -->
+        @defer (on idle) {
+          <app-book-search [bookId]="w.id" />
+        }
         <button type="button" class="tool" (click)="webOpen.set(true)" [title]="'mreža likova' | t" [attr.aria-label]="'mreža likova' | t">
           <svg viewBox="0 0 22 16" aria-hidden="true"><path class="ln" d="M4 11 L11 4 L18 10 M4 11 L18 10" /><circle cx="4" cy="11" r="2.6" /><circle cx="11" cy="4" r="2.6" /><circle cx="18" cy="10" r="2.6" /></svg>
         </button>
@@ -72,7 +77,7 @@ export class BookBar {
     if (url.startsWith('/unos/')) {
       return this.nav.cameFrom() ?? this.nav.entryUp();
     }
-    const m = url.match(/^\/knjiga\/([^/]+)\/(odeljak|veze|hronika)/);
+    const m = url.match(/^\/knjiga\/([^/]+)\/(odeljak|veze|hronika|nedoumice|beleske)/);
     return m ? { label: 'Sadržaj', link: ['/knjiga', m[1]] } : null;
   });
 }
