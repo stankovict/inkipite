@@ -1,0 +1,40 @@
+/* the same dimmed desk as an opened picture (see picture-viewer.css) */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(40, 26, 14, 0.82), rgba(15, 9, 5, 0.94));
+}
+
+.box { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+/* the portrait's own shape, 17 by 22, as large as the window allows */
+.frame {
+  position: relative;
+  height: min(70vh, 620px);
+  aspect-ratio: 17 / 22;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  cursor: var(--cur-grab);
+  touch-action: none;
+  user-select: none;
+}
+.frame:active { cursor: var(--cur-grabbing); }
+
+img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; pointer-events: none; }
+
+/* an arch cut into a dim veil: a rounded top, as on the page, and a thin gold line along it */
+.arch { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dim { fill: rgba(15, 9, 5, 0.6); }
+.line { fill: none; stroke: rgba(227, 201, 140, 0.6); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+
+.zoom { width: min(320px, 60vw); padding: 0; background: none; box-shadow: none; accent-color: #c99b3f; cursor: var(--cur-hand); }
+
+.hint { margin: 0; font-style: italic; font-size: 14px; color: rgba(234, 217, 180, 0.6); }
+
+.links { display: flex; gap: 1.6rem; }
+.links button { color: #e3c98c; background-image: linear-gradient(rgba(227, 201, 140, 0.45), rgba(227, 201, 140, 0.45)); }

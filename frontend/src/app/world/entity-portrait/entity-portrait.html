@@ -1,6 +1,6 @@
 <div class="arch" [class.empty]="!url()">
   @if (url(); as src) {
-    <img [src]="src" [alt]="'Portret' | t" />
+    <img [src]="src" [alt]="'Portret' | t" (click)="viewing.set(true)" />
   } @else {
     <button type="button" class="add" (click)="file.click()" [disabled]="busy()">
       {{ (busy() ? 'čuvam...' : 'dodaj portret') | t }}
@@ -9,6 +9,7 @@
 </div>
 @if (url()) {
   <div class="links">
+    <button type="button" (click)="refit()" [disabled]="busy()">{{ 'namesti' | t }}</button>
     <button type="button" (click)="file.click()" [disabled]="busy()">{{ 'promeni' | t }}</button>
     <button type="button" (click)="remove()">{{ 'ukloni' | t }}</button>
   </div>
@@ -17,3 +18,9 @@
   <p class="failed">{{ 'Slika nije sačuvana (JPG, PNG, WEBP ili GIF, do 20 MB).' | t }}</p>
 }
 <input #file type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" (change)="onFile($event)" />
+@if (viewing() && url(); as src) {
+  <app-picture-viewer [src]="src" (closed)="viewing.set(false)" />
+}
+@if (cropping(); as src) {
+  <app-portrait-cropper [src]="src" (saved)="cropped($event)" (cancelled)="endCrop()" />
+}

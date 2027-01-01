@@ -11,17 +11,23 @@
 @if (relations().length) {
   <ul class="links">
     @for (r of relations(); track r.id) {
-      <li>
-        <span class="kind">{{ r.label }}</span>
-        <a class="other" [routerLink]="['/unos', r.otherId]">{{ r.otherName }}</a>
-        <span class="type">{{ types[r.otherType].label | t }}</span>
-        @if (r.oneWay) {
-          <span class="one-way" [title]="'Vidi se samo ovde' | t">{{ 'jednosmerno' | t }}</span>
-        }
-        @if (r.note) {
-          <span class="note">— {{ r.note }}</span>
-        }
-        <button type="button" class="remove" (click)="remove(r)" [attr.aria-label]="'Ukloni vezu' | t">×</button>
+      <li [class.editing]="editing()?.id === r.id">
+        <!-- the words may wrap onto a second line; the two small actions stay at the end of the first -->
+        <span class="what">
+          <span class="kind">{{ r.label }}</span>
+          <a class="other" [routerLink]="['/unos', r.otherId]">{{ r.otherName }}</a>
+          <span class="type">{{ types[r.otherType].label | t }}</span>
+          @if (r.oneWay) {
+            <span class="one-way" [title]="'Vidi se samo ovde' | t">{{ 'jednosmerno' | t }}</span>
+          }
+          @if (r.note) {
+            <span class="note">— {{ r.note }}</span>
+          }
+        </span>
+        <span class="acts">
+          <button type="button" class="edit" (click)="startEditing(r)">{{ 'uredi' | t }}</button>
+          <button type="button" class="remove" (click)="remove(r)" [attr.aria-label]="'Ukloni vezu' | t">×</button>
+        </span>
       </li>
     }
   </ul>
@@ -31,6 +37,9 @@
 
 @if (adding()) {
   <form class="add-form" [formGroup]="form" (ngSubmit)="save()">
+    @if (editing(); as e) {
+      <p class="form-title">{{ 'Izmena veze sa' | t }} <b>{{ e.otherName }}</b></p>
+    }
     <label>
       <span class="label">{{ 'Veza' | t }}</span>
       <select formControlName="kind">
@@ -82,8 +91,8 @@
     </label>
 
     <div class="actions">
-      <button type="submit" class="seal" [disabled]="busy()">{{ 'poveži' | t }}</button>
-      <button type="button" (click)="adding.set(false)">{{ 'odustani' | t }}</button>
+      <button type="submit" class="seal" [disabled]="busy()">{{ (editing() ? 'sačuvaj' : 'poveži') | t }}</button>
+      <button type="button" (click)="cancel()">{{ 'odustani' | t }}</button>
     </div>
   </form>
 } @else {

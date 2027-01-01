@@ -2,7 +2,12 @@
 
 .links { list-style: none; margin: 4px 0 10px; padding: 0; }
 
-.links li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; padding: 3px 0; }
+.links li { display: flex; align-items: baseline; gap: 0.8rem; padding: 3px 0; }
+.what { flex: 1; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; min-width: 0; }
+.acts { flex: none; display: flex; align-items: baseline; gap: 0.7rem; opacity: 0; transition: opacity 0.15s ease; }
+.links li:hover .acts, .links li:focus-within .acts, .links li.editing .acts { opacity: 1; }
+.edit { font-size: 12px; }
+.form-title { margin: 0; font-style: italic; color: var(--ink-soft); }
 
 .kind { font-style: italic; color: var(--ink-soft); }
 
@@ -27,11 +32,7 @@
   line-height: 1;
   color: var(--faded);
   background-image: none;
-  opacity: 0;
-  transition: opacity 0.15s ease;
 }
-
-.links li:hover .remove { opacity: 1; }
 
 .add { font-size: 13px; }
 

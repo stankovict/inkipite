@@ -8,8 +8,9 @@
   padding: 0.7rem 0.8rem 0.5rem;
   list-style: none;
   transform: rotate(-0.4deg);
-  background: var(--slip) center / 100% 100% no-repeat;
-  filter: drop-shadow(0 6px 10px rgba(40, 24, 10, 0.35)) drop-shadow(0 1px 2px rgba(40, 24, 10, 0.3));
+  border-radius: 6px;
+  background: var(--slip);
+  box-shadow: var(--slip-edge), 0 6px 10px rgba(40, 24, 10, 0.35), 0 1px 2px rgba(40, 24, 10, 0.3);
 }
 
 li {

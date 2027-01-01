@@ -348,4 +348,8 @@ export const EN: Record<string, string> = {
   "Vremenska lenta": "Timeline",
   "cela hronika": "the whole chronicle",
   "klik na događaj ga pokazuje u hronici · točkić pomera lentu": "click an event to see it in the chronicle · the wheel moves the strip",
+  "Izmena veze sa": "Changing the link with",
+  "namesti": "fit",
+  "uvećanje": "zoom",
+  "prevuci sliku da je pomeriš · točkić ili klizač je uvećava": "drag the picture to move it · the wheel or the slider brings it closer",
 };

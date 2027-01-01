@@ -19,8 +19,8 @@
   user-select: none;
 }
 
-.sheet:not(.editing) .drawing { cursor: zoom-in; }
-.sheet.editing { cursor: crosshair; }
+.sheet:not(.editing) .drawing { cursor: var(--cur-zoom); }
+.sheet.editing { cursor: var(--cur-mark); }
 
 .pin {
   position: absolute;
@@ -31,6 +31,8 @@
   text-decoration: none;
   white-space: nowrap;
 }
+/* near the right edge the name goes to the left of the dot, so it is never cut off */
+.pin.west { flex-direction: row-reverse; transform: translate(calc(-100% + 6px), -50%); }
 
 .dot {
   width: 9px;
@@ -52,8 +54,8 @@
 a.pin:hover .name { color: var(--ink); }
 a.pin:hover .dot { transform: scale(1.25); }
 
-.editing .pin { cursor: grab; }
-.editing .pin:active { cursor: grabbing; }
+.editing .pin { cursor: var(--cur-grab); }
+.editing .pin:active { cursor: var(--cur-grabbing); }
 
 .unpin { font-family: var(--font-text); font-size: 16px; line-height: 1; color: var(--faded); background-image: none; }
 

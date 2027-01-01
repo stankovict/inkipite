@@ -19,6 +19,13 @@
   --cur-pen: url('/cursors/pero.svg') 2 2, default;
   --cur-hand: url('/cursors/ruka.svg') 11 2, pointer;
   --cur-text: url('/cursors/tekst.svg') 16 16, text;
+  /* pictures that open large: a reading glass, the hot spot in its lens */
+  --cur-zoom: url('/cursors/lupa.svg') 12 12, zoom-in;
+  /* what can be dragged, and the same hand closed while dragging */
+  --cur-grab: url('/cursors/saka.svg') 15 14, grab;
+  --cur-grabbing: url('/cursors/saka-stisnuta.svg') 16 18, grabbing;
+  /* placing a pin on the map */
+  --cur-mark: url('/cursors/nisan.svg') 16 16, crosshair;
   --vellum: #ead9b4;
   --ink: #2a1c12;
   --ink-soft: #5b4532;
@@ -67,10 +74,10 @@
   --brass-corner: url('/brass/corner.svg');
   --brass-boss: url('/brass/boss.svg');
   --brass-catch: url('/brass/catch.svg');
-  /* the outline of a big loose sheet (the web, the open map): sides a little uneven, but smooth */
-  --sheet-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 600' preserveAspectRatio='none'%3E%3Cpath d='M6 9 C180 3 420 12 620 6 S880 11 994 5 C998 120 993 260 997 420 S992 560 995 594 C820 599 600 591 400 597 S120 592 5 596 C2 470 8 320 3 180 S7 40 6 9 Z' fill='%23000'/%3E%3C/svg%3E");
-  /* a loose slip of parchment: gently uneven but smooth edges, a little darker toward them */
-  --slip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300' preserveAspectRatio='none'%3E%3CradialGradient id='g' cx='45%25' cy='40%25' r='75%25'%3E%3Cstop offset='0' stop-color='%23f5e9cb'/%3E%3Cstop offset='.7' stop-color='%23e6d3a8'/%3E%3Cstop offset='1' stop-color='%23cfb47e'/%3E%3C/radialGradient%3E%3Cpath d='M8 10 C150 5 300 12 450 7 S580 10 592 8 C595 90 590 200 594 290 C450 295 300 288 150 294 S20 291 6 293 C3 200 9 100 8 10 Z' fill='url(%23g)'/%3E%3C/svg%3E");
+  /* a slip of parchment for lists, questions and notes: plain, a little darker toward the rim */
+  --slip: radial-gradient(ellipse at 45% 38%, #f6ebcf, #e8d6ad 68%, #d8c192);
+  /* the slip's edge: a thin darker rim and a little shade inside, drawn on any rectangle */
+  --slip-edge: inset 0 0 0 1px rgba(120, 85, 40, 0.28), inset 0 0 18px rgba(150, 105, 50, 0.2);
   /* paper rubbed a shade darker, with soft uneven edges, where you write */
   --paper-rub: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100' preserveAspectRatio='none'%3E%3Cfilter id='e' x='-5%25' y='-10%25' width='110%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.03 0.08' numOctaves='3' seed='6'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='7'/%3E%3CfeGaussianBlur stdDeviation='1.2'/%3E%3C/filter%3E%3Cpath filter='url(%23e)' d='M5 5 H395 V95 H5 Z' fill='%23704a20' fill-opacity='.09'/%3E%3C/svg%3E");
   /* the same line in red, for the field you are writing in */
@@ -85,8 +92,8 @@
 * { box-sizing: border-box; }
 
 html { background: var(--vellum); cursor: var(--cur-pen); }
-:is(a[href], button, select, summary, label:has(> input[type='checkbox']), input[type='checkbox'], [role='button'], [role='option']) { cursor: var(--cur-hand); }
-:is(input:not([type='checkbox']):not([type='file']), textarea, [contenteditable='true']) { cursor: var(--cur-text); }
+:is(a[href], button, select, summary, label:has(> input[type='checkbox']), input[type='checkbox'], input[type='range'], [role='button'], [role='option']) { cursor: var(--cur-hand); }
+:is(input:not([type='checkbox']):not([type='file']):not([type='range']), textarea, [contenteditable='true']) { cursor: var(--cur-text); }
 
 body {
   margin: 0;
@@ -430,9 +437,10 @@ html.in-book ::picker(select) {
   margin-top: 6px;
   padding: 0.6rem 0.5rem;
   border: none;
+  border-radius: 6px;
   color: var(--ink);
-  background: var(--slip) center / 100% 100% no-repeat;
-  filter: drop-shadow(0 8px 14px rgba(40, 24, 10, 0.38)) drop-shadow(0 1px 2px rgba(40, 24, 10, 0.3));
+  background: var(--slip);
+  box-shadow: var(--slip-edge), 0 8px 18px rgba(40, 24, 10, 0.38), 0 1px 2px rgba(40, 24, 10, 0.3);
 }
 html.in-book select option {
   padding: 0.28rem 0.8rem 0.28rem 0.6rem;

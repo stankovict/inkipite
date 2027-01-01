@@ -14,8 +14,9 @@
   width: min(460px, 90vw);
   padding: 1.7rem 2.2rem 1.2rem;
   transform: rotate(-0.5deg);
-  background: var(--slip) center / 100% 100% no-repeat;
-  filter: drop-shadow(0 10px 18px rgba(40, 24, 10, 0.4)) drop-shadow(0 2px 3px rgba(40, 24, 10, 0.3));
+  border-radius: 6px;
+  background: var(--slip);
+  box-shadow: var(--slip-edge), 0 10px 18px rgba(40, 24, 10, 0.4), 0 2px 3px rgba(40, 24, 10, 0.3);
   font-family: var(--font-text);
   color: var(--ink);
 }

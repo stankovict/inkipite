@@ -1,14 +1,15 @@
-import { Component, HostListener, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { concatMap, from, last } from 'rxjs';
 import { WorldEntityService } from '../world-entity.service';
 import { EntityImage, WorldEntity } from '../world-entity.model';
 import { Ask } from '../../shared/ask/ask';
 import { I18n, TPipe } from '../../i18n/i18n';
+import { PictureViewer } from '../../shared/picture-viewer/picture-viewer';
 
 /** Pictures kept with an entry (maps, sketches...), each with an optional caption. */
 @Component({
   selector: 'app-entity-gallery',
-  imports: [TPipe],
+  imports: [TPipe, PictureViewer],
   templateUrl: './entity-gallery.html',
   styleUrl: './entity-gallery.css',
 })
@@ -78,11 +79,6 @@ export class EntityGallery {
       next: (updated) => this.done(updated),
       error: () => this.fail(),
     });
-  }
-
-  @HostListener('document:keydown.escape')
-  protected closeViewer(): void {
-    this.viewing.set(null);
   }
 
   private done(updated: WorldEntity): void {

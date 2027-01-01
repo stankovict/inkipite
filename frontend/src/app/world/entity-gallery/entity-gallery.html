@@ -30,16 +30,7 @@
 <input #files type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif" (change)="onFiles($event)" />
 
 @if (viewing(); as image) {
-  <div class="viewer" (click)="viewing.set(null)">
-    <figure (click)="$event.stopPropagation()">
-      <img [src]="url(image)" [alt]="image.caption ?? ''" />
-      @if (image.caption) {
-        <figcaption>{{ image.caption }}</figcaption>
-      }
-      <div class="viewer-links">
-        <button type="button" (click)="viewing.set(null)">{{ 'zatvori' | t }}</button>
-        <button type="button" (click)="remove(image)">{{ 'ukloni sliku' | t }}</button>
-      </div>
-    </figure>
-  </div>
+  <app-picture-viewer [src]="url(image)" [caption]="image.caption" (closed)="viewing.set(null)">
+    <button type="button" (click)="remove(image)">{{ 'ukloni sliku' | t }}</button>
+  </app-picture-viewer>
 }

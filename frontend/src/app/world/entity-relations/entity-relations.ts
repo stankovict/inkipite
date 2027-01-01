@@ -4,13 +4,14 @@ import { RouterLink } from '@angular/router';
 import { RelationService } from '../relation.service';
 import { WorldEntityService } from '../world-entity.service';
 import { CUSTOM_KIND, RELATION_KINDS, RelationView } from '../relation.model';
+import { switchMap } from 'rxjs';
 import { TYPES, WorldEntity, WorldEntitySummary } from '../world-entity.model';
 import { I18n, TPipe } from '../../i18n/i18n';
 import { Ask } from '../../shared/ask/ask';
 import { RelationWeb } from '../relation-web/relation-web';
 import { fold } from '../../shared/fold';
 
-/** The links of one entry, written like a sentence ("neprijatelj · Kael"), with adding and removing. */
+/** The links of one entry, written like a sentence ("neprijatelj · Kael"), with adding, changing and removing. */
 @Component({
   selector: 'app-entity-relations',
   imports: [TPipe, ReactiveFormsModule, RouterLink, RelationWeb],
@@ -36,6 +37,8 @@ export class EntityRelations {
     () => this.entity().type === 'CHARACTER' && this.relations().some((r) => r.otherType === 'CHARACTER'),
   );
   protected readonly adding = signal(false);
+  /** the link being changed; the form then saves over it instead of adding a new one */
+  protected readonly editing = signal<RelationView | null>(null);
   protected readonly busy = signal(false);
   protected readonly failed = signal<string | null>(null);
 
@@ -70,6 +73,38 @@ export class EntityRelations {
   }
 
   protected startAdding(): void {
+    this.editing.set(null);
+    this.open();
+  }
+
+  /**
+   * The same form, filled with the link as it is: as one of the offered kinds if its names still match
+   * one, otherwise as "svoja vrsta veze" with both names written out.
+   */
+  protected startEditing(relation: RelationView): void {
+    this.editing.set(relation);
+    this.open();
+    this.relationService.forBook(this.entity().projectId).subscribe({
+      next: (all) => {
+        const full = all.find((b) => b.id === relation.id);
+        // what the other entry reads: the other name of the pair
+        const there = full ? (relation.outgoing ? full.inverseLabel : full.label) : relation.label;
+        // a pair that is still one of the offered kinds shows as that kind, not as "svoja"
+        const known = RELATION_KINDS.find((k) => this.i18n.t(k.label) === relation.label && this.i18n.t(k.inverse) === there);
+        const kind = known?.key ?? CUSTOM_KIND;
+        this.form.setValue({ kind, label: relation.label, inverseLabel: there, note: relation.note ?? '', oneWay: relation.oneWay });
+      },
+    });
+    this.chosen.set({ id: relation.otherId, name: relation.otherName, type: relation.otherType } as WorldEntitySummary);
+    this.query.set(relation.otherName);
+  }
+
+  protected cancel(): void {
+    this.adding.set(false);
+    this.editing.set(null);
+  }
+
+  private open(): void {
     this.adding.set(true);
     this.failed.set(null);
     this.form.reset();
@@ -132,15 +167,27 @@ export class EntityRelations {
       names = { label: this.i18n.t(known.label), inverseLabel: this.i18n.t(known.inverse) };
     }
     this.busy.set(true);
-    this.relationService.add(this.entity().id, { targetId: target.id, kind, note, oneWay, ...names }).subscribe({
+    const request = { targetId: target.id, kind, note, oneWay, ...names };
+    const old = this.editing();
+    // a change is written as the new link first, and only then the old one taken away,
+    // so a failed save never loses the link
+    const saved = old
+      ? this.relationService.add(this.entity().id, request).pipe(
+          switchMap(() => this.relationService.delete(old.id)),
+          switchMap(() => this.relationService.forEntity(this.entity().id)),
+        )
+      : this.relationService.add(this.entity().id, request);
+    saved.subscribe({
       next: (list) => {
         this.relations.set(list);
-        this.adding.set(false);
+        this.cancel();
         this.busy.set(false);
       },
       error: () => {
         this.failed.set(this.i18n.t('Veza nije sačuvana.'));
         this.busy.set(false);
+        // show what is really there now, if only half of a change went through
+        this.load(this.entity().id);
       },
     });
   }

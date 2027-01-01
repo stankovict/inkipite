@@ -5,7 +5,7 @@
       <div class="inner" [style.transform]="transform()" [style.--z]="zoom()">
         <img class="drawing" [src]="url()" [alt]="'Mapa sveta' | t" draggable="false" />
         @for (m of markers(); track m.id) {
-          <a class="pin" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100" [routerLink]="['/unos', m.entityId]" (click)="closed.emit()">
+          <a class="pin" [class.west]="m.x > 0.78" [style.left.%]="m.x * 100" [style.top.%]="m.y * 100" [routerLink]="['/unos', m.entityId]" (click)="closed.emit()">
             <span class="dot"></span><span class="name">{{ m.entityName }}</span>
           </a>
         }

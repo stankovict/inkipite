@@ -1,0 +1,20 @@
+<div class="veil" toBody (click)="cancelled.emit()">
+  <div class="box" (click)="$event.stopPropagation()">
+    <div class="frame" #frame (wheel)="wheel($event)" (pointerdown)="down($event)" (pointermove)="move($event)" (pointerup)="up()" (pointercancel)="up()">
+      <img #pic [src]="src()" alt="" draggable="false" (load)="loaded(pic)"
+           [style.width.px]="width()" [style.transform]="'translate(' + view().x + 'px, ' + view().y + 'px)'" />
+      <!-- the arch as it will be on the page; what lies outside it is dimmed -->
+      <svg class="arch" viewBox="0 0 170 220" preserveAspectRatio="none" aria-hidden="true">
+        <path class="dim" fill-rule="evenodd" d="M0 0H170V220H0Z M7 212 V84 A78 78 0 0 1 163 84 V212 Q163 215 160 215 H10 Q7 215 7 212 Z" />
+        <path class="line" d="M7 212 V84 A78 78 0 0 1 163 84 V212 Q163 215 160 215 H10 Q7 215 7 212 Z" />
+      </svg>
+    </div>
+    <input class="zoom" type="range" min="1" [max]="maxZoom" step="0.01" [value]="view().zoom" (input)="slide($any($event.target).value)"
+           [attr.aria-label]="'uvećanje' | t" />
+    <p class="hint">{{ 'prevuci sliku da je pomeriš · točkić ili klizač je uvećava' | t }}</p>
+    <div class="links">
+      <button type="button" (click)="save()">{{ 'sačuvaj' | t }}</button>
+      <button type="button" (click)="cancelled.emit()">{{ 'odustani' | t }}</button>
+    </div>
+  </div>
+</div>
