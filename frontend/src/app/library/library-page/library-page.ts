@@ -8,6 +8,8 @@ import { SystemService } from '../../system/system.service';
 import { BookCover } from '../../codex/book-cover/book-cover';
 import { CandleLight } from '../../codex/candle-light/candle-light';
 import { BookPicker } from '../book-picker/book-picker';
+import { FadingNote, PROBLEM_STAYS } from '../../shared/fading-note';
+import { LockSettings } from '../../lock/lock-settings/lock-settings';
 import { BackupRestore } from '../backup-restore/backup-restore';
 import { Ask } from '../../shared/ask/ask';
 import { I18n, TPipe } from '../../i18n/i18n';
@@ -18,7 +20,7 @@ import { I18n, TPipe } from '../../i18n/i18n';
  */
 @Component({
   selector: 'app-library-page',
-  imports: [TPipe, ReactiveFormsModule, BookCover, CandleLight, BookPicker, BackupRestore],
+  imports: [TPipe, ReactiveFormsModule, BookCover, CandleLight, BookPicker, BackupRestore, LockSettings],
   templateUrl: './library-page.html',
   styleUrl: './library-page.css',
 })
@@ -37,14 +39,17 @@ export class LibraryPage {
   readonly opening = signal(false);
   readonly adding = signal(false);
   readonly busy = signal(false);
-  readonly message = signal<string | null>(null);
-  readonly error = signal<string | null>(null);
+  /** notes under the menu fade and go by themselves (shared/fading-note.ts) */
+  readonly message = new FadingNote();
+  readonly error = new FadingNote(PROBLEM_STAYS);
   readonly lastBackup = signal<BackupInfo | null>(null);
   /** set once the server has been asked to stop; the desk then only says so */
   readonly stopped = signal(false);
   readonly restoring = signal(false);
   /** making and bringing back copies, folded away until needed */
   readonly copiesOpen = signal(false);
+  /** the password settings, in the same small line as the copies */
+  readonly lockOpen = signal(false);
 
   // a form needs a FormGroup, otherwise (ngSubmit) never fires and the browser reloads the page instead
   readonly newBook = new FormGroup({
@@ -56,8 +61,24 @@ export class LibraryPage {
     return book ? this.projectService.coverUrl(book) : null;
   });
 
+  private readonly picker = viewChild(BookPicker);
+
   constructor() {
     this.store.loadBooks();
+  }
+
+  /**
+   * One thing open in the menu at a time: the list of books, the new book, the copies or the
+   * password. Opening one closes the others, so the menu never grows into a tall column.
+   */
+  only(part: 'list' | 'new' | 'copies' | 'lock'): void {
+    this.adding.set(part === 'new');
+    this.copiesOpen.set(part === 'copies');
+    this.lockOpen.set(part === 'lock');
+    this.restoring.set(false);
+    if (part !== 'list') {
+      this.picker()?.listOpen.set(false);
+    }
   }
 
   openBook(): void {
@@ -171,7 +192,7 @@ export class LibraryPage {
       return;
     }
     this.busy.set(true);
-    this.message.set(this.i18n.t('Pakujem knjigu...'));
+    this.message.hold(this.i18n.t('Pakujem knjigu...'));
     try {
       const { service } = await this.transfer();
       const { blob, fileName } = await service.exportBook(book);
@@ -197,12 +218,12 @@ export class LibraryPage {
       return;
     }
     this.busy.set(true);
-    this.message.set(this.i18n.t('Uvozim knjigu...'));
+    this.message.hold(this.i18n.t('Uvozim knjigu...'));
     const { service, NotABookError, NewerBookError } = await this.transfer();
     try {
       const names = this.store.books().map((b) => b.name);
       const book = await service.importBook(file, names, (done, total) =>
-        this.message.set(this.i18n.t('Uvozim knjigu... {done} / {total}', { done, total })),
+        this.message.hold(this.i18n.t('Uvozim knjigu... {done} / {total}', { done, total })),
       );
       this.store.add(book);
       this.done(this.i18n.t('Knjiga „{name}” je na stolu.', { name: book.name }));
@@ -230,7 +251,7 @@ export class LibraryPage {
     }
     this.system.shutdown().subscribe({
       next: () => this.stopped.set(true),
-      error: () => this.error.set(this.i18n.t('Inkipite nije uspeo da se ugasi.')),
+      error: () => this.error.show(this.i18n.t('Inkipite nije uspeo da se ugasi.')),
     });
   }
 
@@ -240,14 +261,14 @@ export class LibraryPage {
 
   private done(message: string | null): void {
     this.busy.set(false);
-    this.error.set(null);
-    this.message.set(message);
+    this.error.show(null);
+    this.message.show(message);
   }
 
   private fail(message: string): void {
     this.busy.set(false);
     // the note of what was going on ("Uvozim knjigu...") would read as if it still were
-    this.message.set(null);
-    this.error.set(message);
+    this.message.show(null);
+    this.error.show(message);
   }
 }

@@ -30,5 +30,7 @@ inkipite:
   allowed-hosts: localhost:${server.port},127.0.0.1:${server.port},localhost:4200,127.0.0.1:4200
   media-dir: ${java.io.tmpdir}/inkipite-test/media
   backup-dir: ${java.io.tmpdir}/inkipite-test/backups
+  # never a file: the tests that need a password give each their own
+  lock-file: ${java.io.tmpdir}/inkipite-test/no-lock/lozinka
   backups-to-keep: 10
   startup-backup: false

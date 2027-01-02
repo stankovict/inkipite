@@ -1,0 +1,30 @@
+/* the same desk as the menu, with nothing on it but the name and the line for the password */
+.desk {
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(32, 22, 14, 0.5) 100%),
+    var(--desk-grain),
+    var(--desk-smoke) center / cover no-repeat,
+    radial-gradient(ellipse 85% 80% at 35% 35%, #4d3827, #36281c 70%, #2c2017);
+}
+
+.lock {
+  /* no z-index: it would shut a filled-in password off from the desk it blends into (styles.css) */
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 0.7rem;
+  color: #f4ecda; text-align: center;
+}
+.brand { margin: 0 0 1.2rem; font-family: var(--font-menu); font-weight: 400; font-size: 4.8rem; line-height: 1; }
+
+/* the one line to write on, in gold ink (.gold-field, styles.css) */
+.gold-field { width: 20rem; margin-bottom: 0.3rem; }
+input { font-size: 24px; letter-spacing: 0.12em; }
+input::placeholder { letter-spacing: 0.02em; }
+/* written like the menu's items: gold when pointed at or reached with Tab */
+button { margin-top: 0.2rem; padding: 0.3rem 1.4rem; font-family: var(--font-menu); font-size: 23px; letter-spacing: 0.02em; color: inherit; background: none; box-shadow: none; border-radius: 0; text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 2px 5px rgba(0, 0, 0, 0.75); }
+button::first-letter { text-transform: uppercase; }
+button:hover, button:focus-visible { outline: none; color: var(--desk-hover); text-shadow: var(--desk-glow); }
+.error-note { min-height: 1.4em; margin: 0; font-size: 16px; font-style: italic; color: #f0a28c; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+.error-note { transition: opacity 0.8s ease; }
+.leaving { opacity: 0; }

@@ -30,6 +30,7 @@ Inkipite keeps the worlds you write about (characters, places, peoples, lore, ma
 - **A book all the way through.** Questions, open lists and hover notes appear on the app's own parchment, not in the browser's grey boxes, and the pointer is a quill, with the margin hand on what can be clicked.
 - **Search** across a whole book (the magnifier at the top, or Ctrl+K). It covers names, texts, facts and events and ignores diacritics (`djordje` finds "Đorđe").
 - **PDF export.** The whole book is laid out on A4 pages, with cover, contents, map, entries and chronicle, and ends with a colophon, like a manuscript.
+- **Optional password.** Set one under **lozinka** (password) in the main menu and no book, picture or copy opens without it; after half an hour without use the books lock again, and whatever was open waits under the lock screen. Without a password everything works as before.
 - **Backups.** One zip with the database and all images, made on demand or automatically once a day, and **restored from the main menu**: pick a saved copy or load one from disk. The current state is copied first, so a restore can be undone.
 - **Export and import of one book.** A single file with everything in the book, to share a world or move it to another library. An import always becomes a new book.
 
@@ -117,6 +118,8 @@ Each computer has its own library. To move your books to another computer, make 
 ### Privacy
 
 The server listens only on `127.0.0.1:8765`. Other devices on your network cannot reach it, and Inkipite never connects to the internet.
+
+The optional password keeps the books closed to anyone who opens Inkipite on your computer. It does not encrypt the files in `~/inkipite`; for that, use the disk encryption of your system (offered when installing Fedora, BitLocker on Windows). Only a hash of the password is kept, in the file `~/inkipite/lozinka`. If you forget the password, close Inkipite, delete that file and start it again.
 
 ### PDF export
 

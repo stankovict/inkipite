@@ -4,28 +4,27 @@
   <aside class="menu">
     <h1 class="brand gilded">Inkipite</h1>
 
-    <app-book-picker />
+    <app-book-picker (opened)="openBook()" (listOpened)="only('list')" />
 
-    @if (store.world()) {
-      <button type="button" class="menu-link" (click)="openBook()">{{ 'otvori knjigu' | t }}</button>
-    }
     @if (adding()) {
       <form class="new-book" [formGroup]="newBook" (ngSubmit)="createBook()">
-        <input formControlName="title" [placeholder]="'naslov nove knjige' | t" />
+        <span class="gold-field"><input formControlName="title" [placeholder]="'naslov nove knjige' | t" /></span>
         <div class="row">
-          <button type="submit" class="seal" [disabled]="busy()">{{ 'napravi' | t }}</button>
+          <button type="submit" [disabled]="busy()">{{ 'napravi' | t }}</button>
           <button type="button" (click)="adding.set(false)">{{ 'odustani' | t }}</button>
         </div>
       </form>
     } @else {
-      <button type="button" class="menu-link" (click)="adding.set(true)">{{ 'nova knjiga' | t }}</button>
+      <button type="button" class="menu-link" (click)="only('new')">{{ 'nova knjiga' | t }}</button>
       <button type="button" class="menu-link" (click)="importInput.click()" [disabled]="busy()">{{ 'uvezi knjigu' | t }}</button>
     }
 
     <div class="sep" aria-hidden="true">· · ❧ · ·</div>
     <!-- what is rarely needed, in one small line -->
     <div class="extras">
-      <button type="button" (click)="copiesOpen.set(!copiesOpen())" [attr.aria-expanded]="copiesOpen()">{{ 'kopije' | t }}</button>
+      <button type="button" (click)="copiesOpen() ? copiesOpen.set(false) : only('copies')" [attr.aria-expanded]="copiesOpen()">{{ 'kopije' | t }}</button>
+      <span aria-hidden="true">·</span>
+      <button type="button" (click)="lockOpen() ? lockOpen.set(false) : only('lock')" [attr.aria-expanded]="lockOpen()">{{ 'lozinka' | t }}</button>
       <span aria-hidden="true">·</span>
       @if (i18n.lang() === 'sr') {
         <button type="button" lang="en" (click)="i18n.use('en')">English</button>
@@ -56,12 +55,21 @@
       </div>
     }
 
-    @if (message(); as m) {
-      <p class="note">{{ m }}</p>
+    @if (lockOpen()) {
+      @defer (on immediate) {
+        <app-lock-settings />
+      }
     }
-    @if (error() ?? store.error(); as e) {
-      <p class="error-note">{{ e }}</p>
-    }
+
+    <!-- a place of its own under the menu, kept empty, so a note coming or going moves nothing -->
+    <div class="notes">
+      @if (message.text(); as m) {
+        <p class="note" [class.leaving]="message.leaving()">{{ m }}</p>
+      }
+      @if (error.text() ?? store.error(); as e) {
+        <p class="error-note" [class.leaving]="error.leaving()">{{ e }}</p>
+      }
+    </div>
 
   </aside>
 

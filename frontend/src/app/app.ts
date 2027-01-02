@@ -6,15 +6,21 @@ import { AskSlip } from './shared/ask/ask';
 import { Tips } from './shared/tips/tips';
 import { LinkPreview } from './shared/link-preview/link-preview';
 import { BookBar } from './shared/book-bar/book-bar';
+import { LockScreen } from './lock/lock-screen/lock-screen';
+import { LockService } from './lock/lock.service';
+import { LockState } from './lock/lock-state';
 
 @Component({
-  imports: [RouterOutlet, BookBar, AskSlip, Tips, LinkPreview],
+  imports: [RouterOutlet, BookBar, AskSlip, Tips, LinkPreview, LockScreen],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App {
   private readonly router = inject(Router);
+  protected readonly lock = inject(LockState);
+  /** once the books have been open, they stay rendered under the lock screen, unsaved words included */
+  protected opened = false;
 
   /** inside a book, but not on the printed (PDF) pages, which have their own way back */
   protected readonly inBook = toSignal(
@@ -31,6 +37,13 @@ export class App {
     // a page scrolled down fades its text out at the top edge instead of cutting it (styles.css
     // .scrolled); at the top it does not, so the first line is never faded. One listener for all.
     document.addEventListener('scroll', markScrolled, { capture: true, passive: true });
+    // is there a password, and is it given? Until the answer nothing of the books is shown or asked for
+    void inject(LockService).check();
+    effect(() => {
+      if (this.lock.state() === 'open') {
+        this.opened = true;
+      }
+    });
   }
 }
 

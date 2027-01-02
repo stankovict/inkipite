@@ -1,0 +1,12 @@
+<div class="desk" role="dialog" aria-modal="true" aria-labelledby="lock-name">
+  <app-candle-light />
+  <form class="lock" (submit)="open($event)">
+    <h1 id="lock-name" class="brand gilded">Inkipite</h1>
+    <span class="gold-field">
+      <input #field type="password" autocomplete="current-password" [disabled]="busy()"
+             [attr.aria-label]="'lozinka' | t" [placeholder]="'lozinka' | t" />
+    </span>
+    <button type="submit" [disabled]="busy()">{{ 'otvori' | t }}</button>
+    <p class="error-note" aria-live="polite" [class.leaving]="error.leaving()">{{ (error.text() ?? '') | t }}</p>
+  </form>
+</div>

@@ -3,14 +3,15 @@
     @if (store.books().length > 1) {
       <button type="button" class="arrow" (click)="step(-1)" [attr.aria-label]="'prethodna knjiga' | t">‹</button>
     }
-    <span class="chosen" [title]="book.name">{{ book.name }}</span>
+    <!-- the name itself opens the book; the gold glow says so, with no note over the menu -->
+    <button type="button" class="chosen" [attr.aria-label]="('otvori knjigu' | t) + ': ' + book.name" (click)="opened.emit()">{{ book.name }}</button>
     @if (store.books().length > 1) {
       <button type="button" class="arrow" (click)="step(1)" [attr.aria-label]="'sledeća knjiga' | t">›</button>
     }
   </div>
   @if (store.books().length > 1) {
     <!-- under the name, quietly: the whole list -->
-    <button type="button" class="toggle all" (click)="listOpen.set(!listOpen())" [attr.aria-expanded]="listOpen()">
+    <button type="button" class="toggle all" (click)="toggleList()" [attr.aria-expanded]="listOpen()">
       {{ 'sve knjige' | t }} <span class="count">· {{ store.books().length }}</span>
       <span class="chevron" aria-hidden="true" [class.up]="listOpen()">▾</span>
     </button>

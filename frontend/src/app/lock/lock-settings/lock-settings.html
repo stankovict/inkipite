@@ -1,0 +1,36 @@
+<div class="lock-settings">
+  @if (step() === 'none') {
+    @if (state.hasPassword()) {
+      <button type="button" class="menu-link small" (click)="closeNow()">{{ 'zaključaj sada' | t }}</button>
+      <button type="button" class="menu-link small" (click)="begin('change')">{{ 'promeni lozinku' | t }}</button>
+      <button type="button" class="menu-link small" (click)="begin('remove')">{{ 'skini lozinku' | t }}</button>
+    } @else {
+      <button type="button" class="menu-link small" (click)="begin('set')">{{ 'postavi lozinku' | t }}</button>
+    }
+  } @else {
+    <form (submit)="save($event)">
+      @if (step() !== 'set') {
+        <span class="gold-field"><input name="current" type="password" autocomplete="current-password" [placeholder]="'sadašnja lozinka' | t" [attr.aria-label]="'sadašnja lozinka' | t" /></span>
+      }
+      @if (step() !== 'remove') {
+        <span class="gold-field"><input name="password" type="password" autocomplete="new-password" [placeholder]="'nova lozinka' | t" [attr.aria-label]="'nova lozinka' | t" /></span>
+        <span class="gold-field"><input name="again" type="password" autocomplete="new-password" [placeholder]="'još jednom' | t" [attr.aria-label]="'nova lozinka još jednom' | t" /></span>
+      }
+      <div class="row">
+        <button type="submit" [disabled]="busy()">{{ (step() === 'remove' ? 'skini' : 'sačuvaj') | t }}</button>
+        <button type="button" (click)="begin('none')">{{ 'odustani' | t }}</button>
+      </div>
+    </form>
+  }
+  @if (error.text(); as e) {
+    <p class="error-note" [class.leaving]="error.leaving()">{{ e | t }}</p>
+  } @else if (done.text(); as d) {
+    <p class="note" [class.leaving]="done.leaving()">{{ d | t }}</p>
+  }
+  @if (step() === 'set' || (step() === 'none' && !state.hasPassword() && !done.text())) {
+    <p class="note">{{ 'Bez nje se ne otvara nijedna knjiga, a posle pola sata mirovanja knjige se same zaključaju.' | t }}</p>
+  }
+  @if (step() !== 'none' || state.hasPassword()) {
+    <p class="note">{{ 'Zaboravljena lozinka: ugasi Inkipite, obriši fajl „lozinka“ u fascikli inkipite u svom korisničkom folderu i pokreni ga ponovo.' | t }}</p>
+  }
+</div>

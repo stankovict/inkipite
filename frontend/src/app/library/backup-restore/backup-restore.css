@@ -3,7 +3,7 @@ button { outline: none; background: none; font-family: var(--font-menu); text-sh
 
 /* the same torn strip as the menu items, so these read as part of the menu */
 .link { padding: 0.3rem 1.3rem; font-size: 20px; color: inherit; }
-.link:not(:disabled):hover, .link:focus-visible { color: var(--ink); text-shadow: none; background: var(--ribbon-band) center / 100% 100% no-repeat; }
+.link:not(:disabled):hover, .link:focus-visible { outline: none; color: var(--desk-hover); text-shadow: var(--desk-glow); }
 .link::first-letter { text-transform: uppercase; }
 .quiet:not(:hover, :focus-visible) { color: #e8cdb8; }
 .row { display: flex; gap: 0.2rem; }

@@ -48,6 +48,10 @@ inkipite:
   allowed-hosts: localhost:${server.port},127.0.0.1:${server.port},localhost:4200,127.0.0.1:4200
   media-dir: ${user.home}/inkipite/media
   backup-dir: ${user.home}/inkipite/backups
+  # the optional password before the books (LockService); without this file nothing is locked
+  lock-file: ${user.home}/inkipite/lozinka
+  # minutes without use after which the books lock again
+  lock-idle-minutes: 30
   # how many copies to keep; older ones are removed
   backups-to-keep: 10
   # besides those, the newest copy of each of the last 8 weeks

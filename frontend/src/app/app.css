@@ -1,1 +1,3 @@
 .defs { position: absolute; width: 0; height: 0; }
+/* only a wrapper for the lock (app.html): it adds no box of its own */
+.app-under { display: contents; }

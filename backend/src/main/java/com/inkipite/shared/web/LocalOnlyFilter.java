@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Inkipite has no login, so it answers only to itself.
+ * Inkipite answers only to itself (and, with a password set, only to a browser holding the key: LockFilter).
  *
  * Host: a web page can point its own domain name at 127.0.0.1 ("DNS rebinding") and then read
  * our API as if it were the same site. Such a request still carries that foreign name in Host,

@@ -1,0 +1,18 @@
+/* the look of the menu around it (library-page.css); --strip and --menu-shadow come from .menu */
+.lock-settings { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; }
+.menu-link, form button { font-family: var(--font-menu); letter-spacing: 0.02em; color: inherit; text-shadow: var(--menu-shadow); background: none; }
+.menu-link { font-size: 18px; padding: 0.3rem 1.4rem; }
+.menu-link:hover, .menu-link:focus-visible, form button:hover, form button:focus-visible { outline: none; color: var(--desk-hover); text-shadow: var(--desk-glow); }
+.menu-link::first-letter, form button::first-letter { text-transform: uppercase; }
+
+form { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; margin: 0.2rem 0; }
+/* each field a line of gold ink (.gold-field, styles.css) */
+.gold-field { width: min(16rem, 100%); }
+input { font-size: 19px; }
+.row { display: flex; gap: 1rem; align-items: center; }
+form button { font-size: 18px; box-shadow: none; border-radius: 0; padding: 0.2rem 1.1rem; }
+
+.note { margin: 0.25rem 0 0; font-size: 15px; font-style: italic; color: rgba(240, 225, 195, 0.7); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); max-width: 22rem; }
+.error-note { margin: 0.3rem 0 0; font-size: 16px; font-style: italic; color: #f0a28c; }
+.note, .error-note { transition: opacity 0.8s ease; }
+.leaving { opacity: 0; }

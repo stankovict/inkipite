@@ -1,11 +1,12 @@
-import { Component, ElementRef, afterRenderEffect, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, computed, inject, output, signal } from '@angular/core';
 import { fold } from '../../shared/fold';
 import { WorldStore } from '../../world/world-store';
 import { TPipe } from '../../i18n/i18n';
 
 /**
  * The books on the desk, in little room: the chosen one between two arrows, and the whole list
- * only when asked for. The arrows (or ← and → on the keyboard) go round the books one by one.
+ * only when asked for. The arrows (or ← and → on the keyboard) go round the books one by one,
+ * and the chosen book's name opens it.
  */
 @Component({
   selector: 'app-book-picker',
@@ -18,6 +19,10 @@ export class BookPicker {
   readonly store = inject(WorldStore);
   private readonly host = inject(ElementRef<HTMLElement>);
 
+  /** the chosen book's name was clicked: open it */
+  readonly opened = output<void>();
+  /** the whole list was opened; the menu closes what else was open, so one thing is open at a time */
+  readonly listOpened = output<void>();
   readonly listOpen = signal(false);
   /** from this many books on, the open list can be searched by name */
   readonly findFrom = 6;
@@ -27,6 +32,13 @@ export class BookPicker {
     const q = fold(this.query().trim());
     return this.store.books().map((b, i) => ({ book: b, no: i + 1 })).filter((x) => !q || fold(x.book.name).includes(q));
   });
+
+  toggleList(): void {
+    this.listOpen.set(!this.listOpen());
+    if (this.listOpen()) {
+      this.listOpened.emit();
+    }
+  }
 
   /** Enter takes the first book found; Esc empties the field before it closes anything */
   onFind(event: KeyboardEvent): void {

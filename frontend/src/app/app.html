@@ -10,15 +10,27 @@
   </filter>
 </svg>
 
-@if (inBook()) {
-  <app-book-bar />
+<!-- nothing of the books before the lock is known to be open; once opened it stays under the lock screen -->
+@if (lock.state() !== 'unknown' && (lock.state() === 'open' || opened)) {
+  <!-- inert under the lock screen: nothing there can be reached with Tab or read aloud -->
+  <div class="app-under" [attr.inert]="lock.state() === 'locked' ? '' : null">
+    @if (inBook()) {
+      <app-book-bar />
+    }
+    <router-outlet />
+    <app-ask />
+    <app-tips />
+    <!-- the slip on resting over a [[link]]; loaded once the page is up, to keep the start light -->
+    @if (inBook()) {
+      @defer (on idle) {
+        <app-link-preview />
+      }
+    }
+  </div>
 }
-<router-outlet />
-<app-ask />
-<app-tips />
-<!-- the slip on resting over a [[link]]; loaded once the page is up, to keep the start light -->
-@if (inBook()) {
-  @defer (on idle) {
-    <app-link-preview />
+<!-- its own small file: most people never set a password, so the start does not carry it -->
+@if (lock.state() === 'locked') {
+  @defer (on immediate) {
+    <app-lock-screen />
   }
 }

@@ -9,6 +9,10 @@
 @import '@fontsource/fondamento/400.css';
 
 :root {
+  /* on the dark desk, a pointed-at or Tab-reached item turns gold and glows, like the gilded name above;
+     the only colour besides it is the red seal that confirms */
+  --desk-hover: #f3d58a;
+  --desk-glow: 0 0 10px rgba(240, 190, 90, 0.55), 0 0 2px rgba(0, 0, 0, 0.9);
   /* the app's own cursors: a quill to point, the margin hand on what can be clicked, a thin ink I to type;
      each falls back to the system cursor if the picture does not load */
   /* a picture that sinks into the page evenly all round, never cut off sharp on one side */
@@ -469,7 +473,9 @@ html.in-book select optgroup {
 html.in-book select optgroup option { font-weight: 400; letter-spacing: 0; color: var(--ink); padding-left: 1rem; }
 html.in-book select optgroup option:checked { color: var(--vermilion); }
 
-/* the search over the open list of books: no box, only a thin line of gold ink to write on */
+/* On the desk every field is only a thin line of gold ink to write on: the search over the list
+   of books, the new book's title, the password. */
+:root { --gold-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'%3E%3Cpath d='M2 3.4 C40 2.2 80 4.4 120 3 S180 2.6 198 3.6' fill='none' stroke='%23d8b878' stroke-width='1.4'/%3E%3C/svg%3E") 0 100% / 100% 6px no-repeat; }
 .book-find {
   display: block;
   width: min(13rem, 70%);
@@ -483,7 +489,7 @@ html.in-book select optgroup option:checked { color: var(--vermilion); }
   font-style: italic;
   text-align: center;
   color: #f0dcae;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6' preserveAspectRatio='none'%3E%3Cpath d='M2 3.4 C40 2.2 80 4.4 120 3 S180 2.6 198 3.6' fill='none' stroke='%23d8b878' stroke-width='1.4'/%3E%3C/svg%3E") 0 100% / 100% 6px no-repeat;
+  background: var(--gold-line);
 }
 .book-find::placeholder { color: rgba(240, 220, 174, 0.45); }
 .book-find:focus { outline: none; box-shadow: none; border: none; }
@@ -519,3 +525,17 @@ app-book-picker .none { list-style: none; padding: 0.4rem 0; font-style: italic;
 .desk-sheet .web-title { margin: 0; font-family: var(--font-blackletter); font-weight: 400; font-size: 34px; color: var(--lapis); }
 .desk-sheet .web-title::first-letter { color: var(--vermilion); }
 .desk-sheet .sub { margin: 0; font-style: italic; color: var(--ink-soft); }
+
+
+/* The same line under a field in a wrapper (.gold-field > input): the menu's forms and the lock.
+   A browser that fills in a saved password paints the field light with black letters, and no page
+   can change those colours. Turned round (grey, inverted, contrast) they become black with white
+   letters, and "screen" lets the black vanish into the desk: the gold line stays, the dots read. */
+.gold-field { display: inline-block; background: var(--gold-line); }
+.gold-field > input {
+  display: block; width: 100%; padding: 0.2rem 0.4rem 0.35rem; border: none; border-radius: 0; box-shadow: none;
+  font-family: var(--font-menu); font-style: italic; text-align: center; color: #f0dcae; background: transparent;
+}
+.gold-field > input::placeholder { color: rgba(240, 220, 174, 0.45); }
+.gold-field > input:focus { outline: none; box-shadow: none; border: none; }
+.gold-field > input:autofill { filter: grayscale(1) invert(1) contrast(4) sepia(0.4); mix-blend-mode: screen; }

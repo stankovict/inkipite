@@ -32,7 +32,12 @@ button { outline: none; }
   text-overflow: ellipsis;
   color: #f0cf7f;
   text-shadow: var(--menu-shadow);
+  padding: 0;
+  letter-spacing: normal;
+  background: none;
 }
+/* already gold, so pointed at it gets lighter and glows, like the arrows beside it */
+.chosen:hover, .chosen:focus-visible { color: #fff1cf; text-shadow: var(--desk-glow); }
 
 /* the arrows are drawn, so they stay crisp and easy to hit; the ‹ › in the markup is for reading aloud */
 .arrow {
