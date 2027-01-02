@@ -37,6 +37,9 @@
         <app-entity-mentions [entity]="e" />
       } @else {
         <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
+          @if (draft.restored()) {
+            <app-draft-note (discard)="discardDraft()" />
+          }
           <label>
             <span class="label">{{ 'Šta je' | t }}</span>
             <select formControlName="type">

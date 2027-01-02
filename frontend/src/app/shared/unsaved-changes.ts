@@ -6,6 +6,8 @@ import { Ask } from './ask/ask';
 /** a page with a form that may hold text that is not saved yet */
 export interface HasUnsavedChanges {
   hasUnsavedChanges(): boolean;
+  /** called when you choose to leave anyway, so a kept draft of that text goes too */
+  discardUnsaved?(): void;
 }
 
 /**
@@ -13,10 +15,17 @@ export interface HasUnsavedChanges {
  * the back button. Closing the tab or reloading is caught by each page's beforeunload handler,
  * because the router does not see those.
  */
-export const confirmLeave: CanDeactivateFn<HasUnsavedChanges> = (page) =>
-  !page.hasUnsavedChanges() ||
-  inject(Ask).ask({
-    text: inject(I18n).t('Imaš izmene koje nisu sačuvane. Da li ipak da napustiš stranicu?'),
-    yes: 'napusti',
-    careful: true,
-  });
+export const confirmLeave: CanDeactivateFn<HasUnsavedChanges> = (page) => {
+  if (!page.hasUnsavedChanges()) {
+    return true;
+  }
+  const text = inject(I18n).t('Imaš izmene koje nisu sačuvane. Da li ipak da napustiš stranicu?');
+  return inject(Ask)
+    .ask({ text, yes: 'napusti', careful: true })
+    .then((leave) => {
+      if (leave) {
+        page.discardUnsaved?.();
+      }
+      return leave;
+    });
+};

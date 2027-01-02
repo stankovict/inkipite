@@ -29,6 +29,9 @@
         }
       } @else {
         <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
+          @if (draft.restored()) {
+            <app-draft-note (discard)="discardDraft()" />
+          }
           <label>
             <span class="label">{{ 'Naslov' | t }}</span>
             <input formControlName="name" />

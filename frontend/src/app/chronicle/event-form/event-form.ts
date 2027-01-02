@@ -1,4 +1,7 @@
 import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DraftKeeper } from '../../shared/drafts';
+import { DraftNote } from '../../shared/draft-note/draft-note';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TYPES, WorldEntitySummary } from '../../world/world-entity.model';
 import { ChronicleService } from '../chronicle.service';
@@ -10,7 +13,7 @@ import { fold } from '../../shared/fold';
 /** Writes a new event, or changes the one chosen in the timeline. */
 @Component({
   selector: 'app-event-form',
-  imports: [TPipe, ReactiveFormsModule, InkLinks],
+  imports: [TPipe, ReactiveFormsModule, InkLinks, DraftNote],
   templateUrl: './event-form.html',
   styleUrl: './event-form.css',
 })
@@ -39,6 +42,11 @@ export class EventForm {
   });
 
   readonly who = signal<Participant[]>([]);
+  /** the event as typed and not saved yet, the new one or the one being edited */
+  protected readonly draft = new DraftKeeper(
+    () => 'dogadjaj.' + this.bookId() + '.' + (this.event()?.id ?? 'novi'),
+    () => ({ ...this.form.getRawValue(), who: this.who() }),
+  );
   readonly query = signal('');
   readonly active = signal(0);
   /** the list is shown only while the name field has focus */
@@ -57,16 +65,33 @@ export class EventForm {
       const event = this.event();
       untracked(() => this.fill(event));
     });
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.form.dirty && this.draft.touch());
+  }
+
+  /** thrown away on purpose (another event chosen, "odustani", leaving): its draft goes too */
+  dropDraft(): void {
+    this.draft.drop();
+  }
+
+  /** the brought-back text is not wanted: the form goes back to what is saved */
+  discardDraft(): void {
+    this.draft.drop();
+    this.fill(this.event());
   }
 
   addWho(entry: WorldEntitySummary): void {
     this.who.update((list) => [...list, { id: entry.id, name: entry.name, type: entry.type }]);
+    // the people are kept beside the form, so the form is told it changed
+    this.form.markAsDirty();
+    this.draft.touch();
     this.query.set('');
     this.active.set(0);
   }
 
   removeWho(id: string): void {
     this.who.update((list) => list.filter((p) => p.id !== id));
+    this.form.markAsDirty();
+    this.draft.touch();
   }
 
   onWhoKey(event: KeyboardEvent): void {
@@ -90,6 +115,8 @@ export class EventForm {
       this.listOpen.set(false);
     } else if (event.key === 'Backspace' && !this.query() && this.who().length) {
       this.who.update((list) => list.slice(0, -1));
+      this.form.markAsDirty();
+    this.draft.touch();
     }
   }
 
@@ -120,6 +147,7 @@ export class EventForm {
       next: () => {
         this.saving.set(false);
         this.error.set(null);
+        this.draft.drop();
         // a new event keeps the era, since the next one is often in the same age
         this.fill(null, v.eraId);
         this.saved.emit();
@@ -157,5 +185,13 @@ export class EventForm {
       description: event?.description ?? '',
     });
     this.who.set(event ? [...event.entities] : []);
+    // the form is filled for this event now, so its draft (if one waits) is the one looked for
+    const draft = untracked(() => this.draft.take());
+    if (draft) {
+      const { who, ...fields } = draft;
+      this.form.setValue(fields);
+      this.who.set(who);
+      this.form.markAsDirty();
+    }
   }
 }

@@ -22,13 +22,15 @@ import { Attribute, EntityType, SECTIONS, TYPES, WorldEntity, sectionOf } from '
 import { I18n, TPipe } from '../../i18n/i18n';
 import { Ask } from '../../shared/ask/ask';
 import { HasUnsavedChanges } from '../../shared/unsaved-changes';
+import { DraftKeeper } from '../../shared/drafts';
+import { DraftNote } from '../../shared/draft-note/draft-note';
 
 type AttributeForm = FormGroup<{ label: FormControl<string>; value: FormControl<string> }>;
 
 /** One entry of the book, laid out like a page about a character in a manuscript. */
 @Component({
   selector: 'app-entity-page',
-  imports: [LinkedText, InkLinks, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, MarginNotes, EntityEvents, EntityMentions],
+  imports: [LinkedText, InkLinks, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, EntityPortrait, EntityGallery, EntityRelations, MarginNotes, EntityEvents, EntityMentions, DraftNote],
   templateUrl: './entity-page.html',
   styleUrl: './entity-page.css',
   host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
@@ -81,6 +83,12 @@ export class EntityPage implements HasUnsavedChanges {
     attributes: this.fb.array<AttributeForm>([]),
   });
 
+  /** what is typed here and not saved yet, kept in case the window or the server goes down */
+  protected readonly draft = new DraftKeeper(
+    () => (this.entity() ? 'unos.' + this.entity()!.id : null),
+    () => this.form.getRawValue(),
+  );
+
   get attributeRows(): FormArray<AttributeForm> {
     return this.form.controls.attributes;
   }
@@ -115,10 +123,20 @@ export class EntityPage implements HasUnsavedChanges {
           this.entity.set(entity);
           this.editing.set(false);
           this.error.set(null);
+          // text left unsaved here last time: the page opens on it, in the form
+          if (this.draft.waiting()) {
+            this.startEditing();
+          }
         },
         error: () => this.error.set(this.i18n.t('Ova stranica ne postoji ili ne može da se učita.')),
       });
 
+    // every change typed while editing is kept as a draft a moment later
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.editing() && this.form.dirty) {
+        this.draft.touch();
+      }
+    });
     this.form.controls.type.valueChanges.pipe(takeUntilDestroyed()).subscribe((type) => {
       const from = this.formType();
       this.formType.set(type);
@@ -150,6 +168,8 @@ export class EntityPage implements HasUnsavedChanges {
   }
 
   startEditing(): void {
+    // filling the form must not count as typing, or it would be kept as a draft of itself
+    this.form.markAsPristine();
     const entity = this.entity();
     if (!entity) {
       return;
@@ -178,7 +198,25 @@ export class EntityPage implements HasUnsavedChanges {
     });
     // filling the form is not a change; only what you type from now on is
     this.form.markAsPristine();
+    const draft = this.draft.take();
+    if (draft) {
+      this.attributeRows.clear();
+      draft.attributes.forEach((row) => this.attributeRows.push(this.row(row.label, row.value)));
+      this.form.patchValue({ type: draft.type, name: draft.name, epithet: draft.epithet, content: draft.content });
+      this.form.markAsDirty();
+    }
     this.editing.set(true);
+  }
+
+  /** leaving on purpose with "napusti": the unsaved text goes with the choice */
+  discardUnsaved(): void {
+    this.draft.drop();
+  }
+
+  /** the brought-back text is not wanted: the form goes back to what is saved */
+  discardDraft(): void {
+    this.draft.drop();
+    this.startEditing();
   }
 
   /** true while the form holds something you typed and have not saved */
@@ -211,6 +249,7 @@ export class EntityPage implements HasUnsavedChanges {
     if (this.hasUnsavedChanges() && !(await this.ask.ask({ text: this.i18n.t('Odbaciti izmene koje nisu sačuvane?'), yes: 'odbaci', careful: true }))) {
       return;
     }
+    this.draft.drop();
     this.editing.set(false);
   }
 
@@ -240,6 +279,7 @@ export class EntityPage implements HasUnsavedChanges {
       .subscribe({
         next: (updated) => {
           this.entity.set(updated);
+          this.draft.drop();
           this.form.markAsPristine();
           this.editing.set(false);
           this.saving.set(false);

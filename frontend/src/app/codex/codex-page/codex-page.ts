@@ -22,11 +22,13 @@ import { I18n, TPipe } from '../../i18n/i18n';
 import { Ask } from '../../shared/ask/ask';
 import { watchSize } from '../../shared/watch-size';
 import { HasUnsavedChanges } from '../../shared/unsaved-changes';
+import { DraftKeeper } from '../../shared/drafts';
+import { DraftNote } from '../../shared/draft-note/draft-note';
 
 /** The first spread of a book: title, introduction and contents on the left, map on the right. */
 @Component({
   selector: 'app-codex-page',
-  imports: [LinkedText, InkLinks, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, MarginNotes, BookMap],
+  imports: [LinkedText, InkLinks, TPipe, ReactiveFormsModule, RouterLink, IlluminatedInitial, MarginNotes, BookMap, DraftNote],
   templateUrl: './codex-page.html',
   styleUrl: './codex-page.css',
   host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
@@ -96,6 +98,12 @@ export class CodexPage implements HasUnsavedChanges {
     name: ['', [Validators.required, Validators.maxLength(200)]],
     description: ['', Validators.maxLength(2000)],
   });
+  /** the book's name and introduction as typed and not saved yet, in case the window goes down */
+  protected readonly draft = new DraftKeeper(
+    () => (this.world() ? 'uvod.' + this.world()!.id : null),
+    () => this.form.getRawValue(),
+  );
+  private draftLooked: string | null = null;
 
   constructor() {
     this.store.justOpened.set(false);
@@ -110,6 +118,19 @@ export class CodexPage implements HasUnsavedChanges {
       const id = this.world()?.id;
       if (id) {
         untracked(() => this.loadCounts(id));
+      }
+    });
+    // an introduction left unsaved last time: the first page opens on it, in the form (once per book)
+    effect(() => {
+      const id = this.world()?.id;
+      if (id && id !== this.draftLooked) {
+        this.draftLooked = id;
+        untracked(() => this.draft.waiting() && this.startEditing());
+      }
+    });
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      if (this.editing() && this.form.dirty) {
+        this.draft.touch();
       }
     });
     // the checks read the whole book, so they wait until the page is up (and run again after the
@@ -134,10 +155,28 @@ export class CodexPage implements HasUnsavedChanges {
     if (!world) {
       return;
     }
+    // filling the form must not count as typing, or it would be kept as a draft of itself
+    this.form.markAsPristine();
     this.form.setValue({ name: world.name, description: world.description ?? '' });
     // filling the form is not a change; only what you type from now on is
     this.form.markAsPristine();
+    const draft = this.draft.take();
+    if (draft) {
+      this.form.setValue(draft);
+      this.form.markAsDirty();
+    }
     this.editing.set(true);
+  }
+
+  /** the brought-back text is not wanted: the form goes back to what is saved */
+  discardDraft(): void {
+    this.draft.drop();
+    this.startEditing();
+  }
+
+  /** leaving on purpose with "napusti": the unsaved text goes with the choice */
+  discardUnsaved(): void {
+    this.draft.drop();
   }
 
   /** true while the form holds something you typed and have not saved */
@@ -156,6 +195,7 @@ export class CodexPage implements HasUnsavedChanges {
     if (this.hasUnsavedChanges() && !(await this.ask.ask({ text: this.i18n.t('Odbaciti izmene koje nisu sačuvane?'), yes: 'odbaci', careful: true }))) {
       return;
     }
+    this.draft.drop();
     this.editing.set(false);
   }
 
@@ -172,6 +212,7 @@ export class CodexPage implements HasUnsavedChanges {
     this.projectService.update(world.id, this.form.getRawValue()).subscribe({
       next: (updated) => {
         this.store.replace(updated);
+        this.draft.drop();
         this.form.markAsPristine();
         this.editing.set(false);
         this.saving.set(false);

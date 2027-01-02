@@ -357,6 +357,8 @@ export const EN: Record<string, string> = {
   "Pominje se u": "Mentioned in",
   "opis knjige": "the book's description",
   "Nedoumice": "Loose threads",
+  "Vraćen je tekst koji nije bio sačuvan.": "Text that was not saved has been brought back.",
+  "odbaci ga": "throw it away",
   "Vraćaj samo kopije koje si sama napravila u Inkipiteu.": "Restore only copies you made yourself in Inkipite.",
   "lozinka": "password",
   "prikaži lozinku": "show password",

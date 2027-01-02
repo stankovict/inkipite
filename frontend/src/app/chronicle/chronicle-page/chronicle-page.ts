@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
@@ -13,6 +13,8 @@ import { Timeline } from '../timeline/timeline';
 import { LinkedText } from '../../shared/linked-text';
 import { EntryIndex } from '../../shared/entry-index';
 import { I18n, TPipe } from '../../i18n/i18n';
+import { HasUnsavedChanges } from '../../shared/unsaved-changes';
+import { Ask } from '../../shared/ask/ask';
 
 /** The chronicle of a book: the timeline on the left, writing events and eras on the right. */
 @Component({
@@ -20,14 +22,17 @@ import { I18n, TPipe } from '../../i18n/i18n';
   imports: [TPipe, RouterLink, LinkedText, EventForm, EraList, Timeline],
   templateUrl: './chronicle-page.html',
   styleUrl: './chronicle-page.css',
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
 })
-export class ChroniclePage {
+export class ChroniclePage implements HasUnsavedChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly i18n = inject(I18n);
   private readonly chronicle = inject(ChronicleService);
   private readonly entityService = inject(WorldEntityService);
   protected readonly entryIndex = inject(EntryIndex);
   readonly store = inject(WorldStore);
+  private readonly ask = inject(Ask);
+  private readonly eventForm = viewChild(EventForm);
 
   readonly bookId = toSignal(this.route.paramMap.pipe(map((p) => p.get('bookId') ?? '')), { initialValue: '' });
   /** an event to show first, when coming from an entry's page */
@@ -89,8 +94,39 @@ export class ChroniclePage {
     });
   }
 
-  select(event: ChronicleEvent): void {
+  /** another event, or the same one closed: first asks whether to drop what was typed in the form */
+  async select(event: ChronicleEvent): Promise<void> {
+    if (this.hasUnsavedChanges() && !(await this.ask.ask({ text: this.i18n.t('Odbaciti izmene koje nisu sačuvane?'), yes: 'odbaci', careful: true }))) {
+      return;
+    }
+    this.eventForm()?.dropDraft();
     this.selected.set(this.selected()?.id === event.id ? null : event);
+  }
+
+  /** "odustani" in the form: asks first if something was typed */
+  async cancelEdit(): Promise<void> {
+    if (this.hasUnsavedChanges() && !(await this.ask.ask({ text: this.i18n.t('Odbaciti izmene koje nisu sačuvane?'), yes: 'odbaci', careful: true }))) {
+      return;
+    }
+    this.eventForm()?.dropDraft();
+    this.selected.set(null);
+  }
+
+  /** leaving on purpose with "napusti": the unsaved text goes with the choice */
+  discardUnsaved(): void {
+    this.eventForm()?.dropDraft();
+  }
+
+  /** true while the event form holds something typed and not saved (a link, the back button, closing) */
+  hasUnsavedChanges(): boolean {
+    return !!this.eventForm()?.form.dirty;
+  }
+
+  /** closing the tab or reloading: the browser shows its own question */
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) {
+      event.preventDefault();
+    }
   }
 
   onSaved(): void {

@@ -23,6 +23,7 @@ export const routes: Routes = [
   {
     path: 'knjiga/:bookId/hronika',
     loadComponent: () => import('./chronicle/chronicle-page/chronicle-page').then((m) => m.ChroniclePage),
+    canDeactivate: [confirmLeave],
   },
   {
     path: 'knjiga/:bookId/nedoumice',

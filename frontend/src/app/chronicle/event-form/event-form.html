@@ -1,4 +1,7 @@
 <form class="edit-form" [formGroup]="form" (ngSubmit)="save()">
+  @if (draft.restored()) {
+    <app-draft-note (discard)="discardDraft()" />
+  }
   <div class="when">
     <label>
       <span class="label">{{ 'Era' | t }}</span>

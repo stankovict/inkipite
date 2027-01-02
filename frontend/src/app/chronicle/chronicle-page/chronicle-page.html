@@ -60,7 +60,7 @@
   <section class="page right">
     <h2 class="heading inked">{{ (selected() ? 'Izmeni događaj' : 'Upiši događaj') | t }}</h2>
     <app-event-form [bookId]="bookId()" [eras]="eras()" [entries]="entries()" [event]="selected()"
-                    (saved)="onSaved()" (cancelled)="selected.set(null)" />
+                    (saved)="onSaved()" (cancelled)="cancelEdit()" />
 
     <h2 class="heading inked eras-heading">{{ 'Ere' | t }}</h2>
     <app-era-list [bookId]="bookId()" [eras]="eras()" (changed)="reload()" />
