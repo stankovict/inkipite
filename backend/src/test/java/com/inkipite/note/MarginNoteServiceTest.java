@@ -46,4 +46,13 @@ class MarginNoteServiceTest {
         assertEquals(ilka, all.get(1).entityId());
         assertEquals("levoruka?", all.get(1).text());
     }
+
+    @Test
+    void anImportedNoteKeepsTheDayItWasWrittenButNeverOneToCome() {
+        UUID book = projects.create(new ProjectRequest("Stare beleške", null)).id();
+        java.time.LocalDateTime then = java.time.LocalDateTime.of(2025, 3, 14, 9, 30);
+        assertEquals(then, notes.addToBook(book, "iz uvoza", then).createdAt());
+        java.time.LocalDateTime later = java.time.LocalDateTime.now().plusYears(1);
+        assertEquals(true, notes.addToBook(book, "iz budućnosti", later).createdAt().isBefore(later));
+    }
 }

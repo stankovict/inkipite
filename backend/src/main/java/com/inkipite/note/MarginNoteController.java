@@ -25,7 +25,7 @@ public class MarginNoteController {
     @PostMapping("/entities/{id}/notes")
     @ResponseStatus(HttpStatus.CREATED)
     public NoteDto addToEntity(@PathVariable UUID id, @Valid @RequestBody NoteRequest request) {
-        return service.addToEntity(id, request.text());
+        return service.addToEntity(id, request.text(), request.createdAt());
     }
 
     @GetMapping("/projects/{id}/notes")
@@ -41,7 +41,7 @@ public class MarginNoteController {
     @PostMapping("/projects/{id}/notes")
     @ResponseStatus(HttpStatus.CREATED)
     public NoteDto addToBook(@PathVariable UUID id, @Valid @RequestBody NoteRequest request) {
-        return service.addToBook(id, request.text());
+        return service.addToBook(id, request.text(), request.createdAt());
     }
 
     @PutMapping("/notes/{id}")

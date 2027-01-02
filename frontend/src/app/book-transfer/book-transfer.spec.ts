@@ -110,7 +110,7 @@ describe('importing a book', () => {
 
   it('refuses a book from a newer Inkipite, whose parts this version may not know', async () => {
     // said as it is: a book, only newer, so the reader knows to update rather than give up on the file
-    await expect(importing(withJson(book({ version: 2 })))).rejects.toBeInstanceOf(NewerBookError);
+    await expect(importing(withJson(book({ version: 3 })))).rejects.toBeInstanceOf(NewerBookError);
     expect(calls).toEqual([]);
   });
 
@@ -154,10 +154,26 @@ describe('importing a book', () => {
     expect(calls.at(-1)).toBe('delete book-1');
   });
 
+  it('reads an entry without facts, pictures or notes as one that has none', async () => {
+    // an older or hand-trimmed file: the parts that may be missing are simply empty
+    const trimmed = book();
+    const radoje = trimmed.entries[1] as Partial<(typeof trimmed.entries)[1]>;
+    delete radoje.attributes;
+    delete radoje.images;
+    delete radoje.notes;
+    await importing(withJson(trimmed));
+    expect(calls).toContain('entry Radoje');
+  });
+
+  it('keeps the marks on the map even when the file has no map picture', async () => {
+    await importing(withJson(book({ markers: [{ entry: 'k-radoje', x: 0.2, y: 0.3 }] })));
+    expect(calls).toContain('marker entry-3');
+  });
+
   it('removes the half-made book when an entry in book.json is broken', async () => {
-    // a hand-edited file: an entry without its list of facts
+    // a hand-edited file: a list of pictures that is not a list
     const broken = book();
-    delete (broken.entries[1] as Partial<(typeof broken.entries)[1]>).attributes;
+    (broken.entries[1] as unknown as { images: unknown }).images = 5;
     await expect(importing(withJson(broken))).rejects.toBeTruthy();
     expect(calls.at(-1)).toBe('delete book-1');
   });

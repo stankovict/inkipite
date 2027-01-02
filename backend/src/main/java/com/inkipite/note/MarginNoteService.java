@@ -7,6 +7,7 @@ import com.inkipite.world.WorldEntityRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -44,14 +45,24 @@ public class MarginNoteService {
 
     @Transactional
     public NoteDto addToEntity(UUID entityId, String text) {
+        return addToEntity(entityId, text, null);
+    }
+
+    @Transactional
+    public NoteDto addToEntity(UUID entityId, String text, LocalDateTime writtenAt) {
         WorldEntity entity = requireEntity(entityId);
-        return NoteDto.from(repository.save(new MarginNote(entity.getProjectId(), entityId, text.trim())));
+        return NoteDto.from(repository.save(new MarginNote(entity.getProjectId(), entityId, text.trim(), writtenAt)));
     }
 
     @Transactional
     public NoteDto addToBook(UUID projectId, String text) {
+        return addToBook(projectId, text, null);
+    }
+
+    @Transactional
+    public NoteDto addToBook(UUID projectId, String text, LocalDateTime writtenAt) {
         requireProject(projectId);
-        return NoteDto.from(repository.save(new MarginNote(projectId, null, text.trim())));
+        return NoteDto.from(repository.save(new MarginNote(projectId, null, text.trim(), writtenAt)));
     }
 
     @Transactional

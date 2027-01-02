@@ -21,7 +21,7 @@ Inkipite keeps the worlds you write about (characters, places, peoples, lore, ma
 - **Mentioned in.** Each entry lists the other entries, the events and the introduction that link to it, each with the words around the link, so the links can be followed backwards.
 - **Portraits** for characters and **image galleries** with captions for every entry.
 - **Relationships** between entries, with a separate wording for each direction (parent / child), or shown in one direction only.
-- **Web of characters.** The characters and their ties drawn on a loose sheet, opened from the top of any page in a book: around one character, or the whole book. Click a character to bring it to the middle, double-click to open its page, and drag characters where you want them; the places are remembered.
+- **Web of characters.** The characters and their ties drawn on a loose sheet, opened from the top of any page in a book: around one character, or the whole book. Click a character to bring it to the middle, double-click to open its page, and drag characters where you want them; the places are kept in the book, so backups and exported books carry them too.
 - **World map.** Upload a map you drew. It blends into the page, and you can pin markers on it that link to places. Click it to open it large and clear, and zoom in with the wheel.
 - **Chronicle.** A list of eras and events, including eras that count backwards, with links to everyone and everything involved.
 - **Timeline.** The chronicle as one strip: the eras as soft bands, the events as small red medallions in order. Open it from the chronicle; click an event to find it there.
@@ -32,7 +32,7 @@ Inkipite keeps the worlds you write about (characters, places, peoples, lore, ma
 - **PDF export.** The whole book is laid out on A4 pages, with cover, contents, map, entries and chronicle, and ends with a colophon, like a manuscript.
 - **Optional password.** Set one under **lozinka** (password) in the main menu and no book, picture or copy opens without it; after half an hour without use the books lock again, and whatever was open waits under the lock screen. Without a password everything works as before.
 - **Backups.** One zip with the database and all images, made on demand or automatically once a day, and **restored from the main menu**: pick a saved copy or load one from disk. The current state is copied first, so a restore can be undone.
-- **Export and import of one book.** A single file with everything in the book, to share a world or move it to another library. An import always becomes a new book.
+- **Export and import of one book.** A single file with everything in the book, to share a world or move it to another library: texts and facts, portraits with the whole pictures they were cut from, galleries, links, map and its marks, chronicle, margin notes with the day they were written, and the layout of the web of characters. An import always becomes a new book.
 
 | | |
 |---|---|

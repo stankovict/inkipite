@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { TPipe } from '../../i18n/i18n';
 import { RelationService } from '../relation.service';
+import { WebPin, WebPinService } from '../web-pin.service';
 import { WorldEntityService } from '../world-entity.service';
 import {
   LABEL_GAP,
@@ -67,6 +68,7 @@ export class RelationWeb {
 
   private readonly relations = inject(RelationService);
   private readonly entries = inject(WorldEntityService);
+  private readonly pins = inject(WebPinService);
   private readonly router = inject(Router);
 
   protected readonly sheet = SHEET;
@@ -75,7 +77,7 @@ export class RelationWeb {
   private readonly trail = signal<(string | null)[]>([]);
   protected readonly canGoBack = computed(() => this.trail().length > 0);
   protected readonly hover = signal<string | null>(null);
-  /** where the reader dragged characters in the whole book; kept between visits */
+  /** where the reader dragged characters in the whole book; kept in the book, between visits */
   private readonly pinned = signal(new Map<string, Point>());
   /** in the view around one character, dragging only moves things until it changes */
   private readonly moved = signal(new Map<string, Point>());
@@ -189,12 +191,38 @@ export class RelationWeb {
     afterNextRender(() => {
       document.body.appendChild(host);
       this.focus.set(this.start());
-      this.pinned.set(readPinned(this.bookId()));
+      this.loadPinned();
       forkJoin([this.relations.forBook(this.bookId()), this.entries.list(this.bookId())]).subscribe(([rels, list]) =>
         this.web.set(buildWeb(rels, list)),
       );
     });
     inject(DestroyRef).onDestroy(() => host.remove());
+  }
+
+  /** the layout from the book; one still kept in this browser from before is moved into the book */
+  private loadPinned(): void {
+    const bookId = this.bookId();
+    this.pins.forBook(bookId).subscribe({
+      next: (list) => {
+        const old = list.length ? null : readOldPinned(bookId);
+        if (old?.size) {
+          this.pinned.set(old);
+          this.pins.replace(bookId, this.pinList()).subscribe({ next: () => localStorage.removeItem(oldKey(bookId)), error: () => undefined });
+        } else {
+          this.pinned.set(new Map(list.map((p) => [p.entityId, { x: p.x, y: p.y }])));
+        }
+      },
+      // without it the web is laid out afresh, as for a new book
+      error: () => undefined,
+    });
+  }
+
+  private savePinned(): void {
+    this.pins.replace(this.bookId(), this.pinList()).subscribe({ error: () => undefined });
+  }
+
+  private pinList(): WebPin[] {
+    return [...this.pinned()].map(([entityId, p]) => ({ entityId, x: p.x, y: p.y }));
   }
 
   protected portrait(p: Person): string {
@@ -298,7 +326,7 @@ export class RelationWeb {
 
   protected up(): void {
     if (this.drag?.moved && this.drag.id && !this.focus()) {
-      writePinned(this.bookId(), this.pinned());
+      this.savePinned();
     }
     // the click that follows a drag must not put the character in the middle
     setTimeout(() => (this.drag = null));
@@ -362,21 +390,15 @@ function toward(a: Point, b: Point, r: number): Point {
   return { x: a.x + (dx / d) * r, y: a.y + (dy / d) * r };
 }
 
-const key = (bookId: string) => `inkipite.web.${bookId}`;
+/** where the layout was kept before it moved into the book: read once, then handed to the book */
+const oldKey = (bookId: string) => `inkipite.web.${bookId}`;
 
-function readPinned(bookId: string): Map<string, Point> {
+function readOldPinned(bookId: string): Map<string, Point> | null {
   try {
-    return new Map(Object.entries(JSON.parse(localStorage.getItem(key(bookId)) ?? '{}')));
+    const text = localStorage.getItem(oldKey(bookId));
+    return text ? new Map(Object.entries(JSON.parse(text))) : null;
   } catch {
-    return new Map();
-  }
-}
-
-function writePinned(bookId: string, pinned: Map<string, Point>): void {
-  try {
-    localStorage.setItem(key(bookId), JSON.stringify(Object.fromEntries(pinned)));
-  } catch {
-    // a browser that keeps nothing just lays the book out again next time
+    return null;
   }
 }
 

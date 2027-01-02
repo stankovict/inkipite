@@ -29,8 +29,9 @@ export class NoteService {
     return this.http.get<BookNote[]>(`/api/v1/projects/${bookId}/notes/all`);
   }
 
-  add(owner: NoteOwner, id: string, text: string): Observable<Note> {
-    return this.http.post<Note>(this.base(owner, id), { text });
+  /** createdAt only from an import, so a note keeps the day it was written */
+  add(owner: NoteOwner, id: string, text: string, createdAt?: string): Observable<Note> {
+    return this.http.post<Note>(this.base(owner, id), createdAt ? { text, createdAt } : { text });
   }
 
   update(noteId: string, text: string): Observable<Note> {

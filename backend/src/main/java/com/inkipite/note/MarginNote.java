@@ -29,14 +29,22 @@ public class MarginNote {
     }
 
     public MarginNote(UUID projectId, UUID entityId, String text) {
+        this(projectId, entityId, text, null);
+    }
+
+    /** writtenAt: the day an imported note was first written; null means now */
+    public MarginNote(UUID projectId, UUID entityId, String text, LocalDateTime writtenAt) {
         this.projectId = projectId;
         this.entityId = entityId;
         this.text = text;
+        this.createdAt = writtenAt;
     }
 
     @PrePersist
     void onCreate() {
-        this.createdAt = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now();
+        // a day in the future cannot be when it was written
+        this.createdAt = createdAt == null || createdAt.isAfter(now) ? now : createdAt;
     }
 
     public void changeText(String text) {

@@ -9,7 +9,8 @@ import { NoteService } from '../notes/note.service';
 import { MapService } from '../map/map.service';
 import { ChronicleService } from '../chronicle/chronicle.service';
 import { I18n } from '../i18n/i18n';
-import { BOOK_FORMAT, BOOK_VERSION, BookFile, extensionOf, fileNameFor, isBookFile, isNewerBook, pictureFile } from './book-file';
+import { BOOK_FORMAT, BOOK_VERSION, BookFile, extensionOf, fileNameFor, isBookFile, isNewerBook, noteOf, pictureFile } from './book-file';
+import { WebPinService } from '../world/web-pin.service';
 
 /**
  * Export and import of one book, through the same API the pages use. An import always makes a new
@@ -24,6 +25,7 @@ export class BookTransfer {
   private readonly notes = inject(NoteService);
   private readonly maps = inject(MapService);
   private readonly chronicle = inject(ChronicleService);
+  private readonly webPins = inject(WebPinService);
   private readonly i18n = inject(I18n);
 
   /** the whole book as a zip file, named after it */
@@ -39,13 +41,14 @@ export class BookTransfer {
       return full;
     };
 
-    const [entries, relations, markers, eras, events, bookNotes] = await Promise.all([
+    const [entries, relations, markers, eras, events, bookNotes, pins] = await Promise.all([
       firstValueFrom(this.entities.listFull(book.id)),
       firstValueFrom(this.relations.forBook(book.id)),
       firstValueFrom(this.maps.markers(book.id)),
       firstValueFrom(this.chronicle.eras(book.id)),
       firstValueFrom(this.chronicle.events(book.id)),
       firstValueFrom(this.notes.list('book', book.id)),
+      firstValueFrom(this.webPins.forBook(book.id)),
     ]);
 
     const data: BookFile = {
@@ -57,7 +60,7 @@ export class BookTransfer {
         description: book.description,
         cover: await picture(this.projects.coverUrl(book), 'files/cover'),
         map: await picture(this.projects.mapUrl(book), 'files/map'),
-        notes: bookNotes.map((n) => n.text),
+        notes: bookNotes.map((n) => ({ text: n.text, createdAt: n.createdAt })),
       },
       entries: [],
       relations: relations.map((r) => ({
@@ -68,6 +71,7 @@ export class BookTransfer {
       events: events.map((e) => ({
         era: e.eraId, year: e.year, title: e.title, description: e.description, entries: e.entities.map((p) => p.id),
       })),
+      webPins: pins.map((p) => ({ entry: p.entityId, x: p.x, y: p.y })),
     };
     for (const e of entries) {
       const images = [];
@@ -77,8 +81,9 @@ export class BookTransfer {
       data.entries.push({
         key: e.id, type: e.type, name: e.name, epithet: e.epithet, content: e.content, attributes: e.attributes,
         portrait: await picture(this.entities.portraitUrl(e), `files/portraits/${e.id}`),
+        portraitOriginal: await picture(this.entities.portraitOriginalUrl(e), `files/portraits/${e.id}-original`),
         images,
-        notes: (await firstValueFrom(this.notes.list('entity', e.id))).map((n) => n.text),
+        notes: (await firstValueFrom(this.notes.list('entity', e.id))).map((n) => ({ text: n.text, createdAt: n.createdAt })),
       });
     }
 
@@ -113,7 +118,9 @@ export class BookTransfer {
     // a second book with the same name would be hard to tell apart on the desk
     const name = existingNames.includes(data.book.name) ? this.i18n.t('{name} (uvezena)', { name: data.book.name }) : data.book.name;
     const book = await firstValueFrom(this.projects.create({ name, description: data.book.description ?? '' }));
-    const total = data.entries.length + data.relations.length + data.events.length + 2;
+    // an older file may lack a part; it is then read as empty rather than failing the whole import
+    const events = data.events ?? [];
+    const total = data.entries.length + data.relations.length + events.length + 2;
     let done = 0;
     const step = () => progress(++done, total);
     try {
@@ -121,21 +128,21 @@ export class BookTransfer {
       for (const e of data.entries) {
         const created = await firstValueFrom(this.entities.create(book.id, {
           type: e.type, name: e.name, epithet: e.epithet ?? '', content: e.content ?? '',
-          attributes: e.attributes.map((a) => ({ label: a.label, value: a.value })),
+          attributes: (e.attributes ?? []).map((a) => ({ label: a.label, value: a.value })),
         }));
         newId.set(e.key, created.id);
         const portrait = pic(e.portrait);
         if (portrait) {
-          await firstValueFrom(this.entities.uploadPortrait(created.id, portrait));
+          await firstValueFrom(this.entities.uploadPortrait(created.id, portrait, pic(e.portraitOriginal ?? null) ?? undefined));
         }
-        for (const img of e.images) {
+        for (const img of e.images ?? []) {
           const f = pic(img.file);
           if (f) {
             await firstValueFrom(this.entities.addImage(created.id, f, img.caption ?? ''));
           }
         }
-        for (const text of e.notes) {
-          await firstValueFrom(this.notes.add('entity', created.id, text));
+        for (const note of (e.notes ?? []).map(noteOf)) {
+          await firstValueFrom(this.notes.add('entity', created.id, note.text, note.createdAt));
         }
         step();
       }
@@ -150,10 +157,10 @@ export class BookTransfer {
         step();
       }
       const newEra = new Map<string, string>();
-      for (const era of data.eras) {
+      for (const era of data.eras ?? []) {
         newEra.set(era.key, (await firstValueFrom(this.chronicle.addEra(book.id, era.name, era.countsDown))).id);
       }
-      for (const ev of data.events) {
+      for (const ev of events) {
         await firstValueFrom(this.chronicle.addEvent(book.id, {
           eraId: ev.era ? (newEra.get(ev.era) ?? null) : null,
           year: ev.year,
@@ -163,18 +170,25 @@ export class BookTransfer {
         }));
         step();
       }
-      for (const text of data.book.notes) {
-        await firstValueFrom(this.notes.add('book', book.id, text));
+      for (const note of (data.book.notes ?? []).map(noteOf)) {
+        await firstValueFrom(this.notes.add('book', book.id, note.text, note.createdAt));
       }
       const map = pic(data.book.map);
       if (map) {
         await firstValueFrom(this.projects.uploadMap(book.id, map));
-        for (const m of data.markers) {
-          const entry = newId.get(m.entry);
-          if (entry) {
-            await firstValueFrom(this.maps.add(book.id, entry, m.x, m.y));
-          }
+      }
+      // marks are kept even without a map picture, as the book keeps them: a new map shows them again
+      for (const m of data.markers ?? []) {
+        const entry = newId.get(m.entry);
+        if (entry) {
+          await firstValueFrom(this.maps.add(book.id, entry, m.x, m.y));
         }
+      }
+      const pins = (data.webPins ?? [])
+        .map((p) => ({ entityId: newId.get(p.entry) ?? '', x: p.x, y: p.y }))
+        .filter((p) => p.entityId);
+      if (pins.length) {
+        await firstValueFrom(this.webPins.replace(book.id, pins));
       }
       step();
       const cover = pic(data.book.cover);

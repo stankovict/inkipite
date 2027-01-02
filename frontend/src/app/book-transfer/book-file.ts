@@ -5,31 +5,51 @@ import { EntityType } from '../world/world-entity.model';
  * Ids inside are only keys that tie the parts together; an imported book gets new ones.
  */
 export const BOOK_FORMAT = 'inkipite-book';
-export const BOOK_VERSION = 1;
+/**
+ * 2: notes carry the day they were written, portraits the whole picture they were cut from, and the
+ * web of characters its layout. A version 1 file is still read; an older Inkipite refuses a 2 as newer.
+ */
+export const BOOK_VERSION = 2;
 /** books exported before the app was renamed from InkLite: the same format under its old name */
 const OLD_FORMAT = 'inklite-book';
 
+/** a margin note; version 1 wrote only its text */
+export type BookNote = string | { text: string; createdAt: string };
+
+/**
+ * Fields marked optional may be missing from older files and are read as empty; whatever is added
+ * later must be optional too, so no older file stops importing.
+ */
 export interface BookFile {
   format: typeof BOOK_FORMAT | typeof OLD_FORMAT;
   version: number;
   exportedAt: string;
-  book: { name: string; description: string | null; cover: string | null; map: string | null; notes: string[] };
+  book: { name: string; description: string | null; cover: string | null; map: string | null; notes?: BookNote[] };
   entries: {
     key: string;
     type: EntityType;
     name: string;
     epithet: string | null;
     content: string | null;
-    attributes: { label: string; value: string | null }[];
+    attributes?: { label: string; value: string | null }[];
     portrait: string | null;
-    images: { file: string; caption: string | null }[];
-    notes: string[];
+    /** the whole picture the portrait was cut from (version 2) */
+    portraitOriginal?: string | null;
+    images?: { file: string; caption: string | null }[];
+    notes?: BookNote[];
   }[];
   relations: { source: string; target: string; label: string; inverseLabel: string; note: string | null; oneWay: boolean }[];
-  markers: { entry: string; x: number; y: number }[];
+  markers?: { entry: string; x: number; y: number }[];
   /** in chronicle order */
-  eras: { key: string; name: string; countsDown: boolean }[];
-  events: { era: string | null; year: number | null; title: string; description: string | null; entries: string[] }[];
+  eras?: { key: string; name: string; countsDown: boolean }[];
+  events?: { era: string | null; year: number | null; title: string; description: string | null; entries: string[] }[];
+  /** where characters were dragged in the web of characters (version 2) */
+  webPins?: { entry: string; x: number; y: number }[];
+}
+
+/** a note from either version, as text and (when known) the day it was written */
+export function noteOf(note: BookNote): { text: string; createdAt?: string } {
+  return typeof note === 'string' ? { text: note } : note;
 }
 
 const TYPE_BY_EXTENSION: Record<string, string> = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
@@ -62,5 +82,5 @@ export function isNewerBook(value: unknown): boolean {
 export function isBookFile(value: unknown): value is BookFile {
   const v = value as Partial<BookFile> | null;
   return !!v && (v.format === BOOK_FORMAT || v.format === OLD_FORMAT) && typeof v.version === 'number' && v.version <= BOOK_VERSION
-    && !!v.book && Array.isArray(v.entries) && Array.isArray(v.relations) && Array.isArray(v.events);
+    && !!v.book && typeof v.book.name === 'string' && Array.isArray(v.entries) && Array.isArray(v.relations);
 }
