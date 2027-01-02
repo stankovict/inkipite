@@ -40,8 +40,13 @@ export class WorldEntityService {
     return this.http.delete<void>(`/api/v1/entities/${id}`);
   }
 
-  uploadPortrait(id: string, file: File): Observable<WorldEntity> {
-    return this.http.post<WorldEntity>(`/api/v1/entities/${id}/portrait`, this.fileForm(file));
+  /** the cut the arch shows, and (when a new picture was chosen) the whole picture it was cut from */
+  uploadPortrait(id: string, file: File, original?: File): Observable<WorldEntity> {
+    const form = this.fileForm(file);
+    if (original) {
+      form.append('original', original);
+    }
+    return this.http.post<WorldEntity>(`/api/v1/entities/${id}/portrait`, form);
   }
 
   deletePortrait(id: string): Observable<WorldEntity> {
@@ -52,6 +57,13 @@ export class WorldEntityService {
   portraitUrl(entity: WorldEntity): string | null {
     return entity.imagePath
       ? `/api/v1/entities/${entity.id}/portrait?v=${encodeURIComponent(entity.updatedAt)}`
+      : null;
+  }
+
+  /** the whole picture behind the portrait, to fit it into the arch again */
+  portraitOriginalUrl(entity: WorldEntity): string | null {
+    return entity.imagePath
+      ? `/api/v1/entities/${entity.id}/portrait/original?v=${encodeURIComponent(entity.updatedAt)}`
       : null;
   }
 

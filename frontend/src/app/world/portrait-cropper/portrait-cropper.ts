@@ -84,6 +84,9 @@ export class PortraitCropper {
     canvas.height = Math.round(w / ARCH);
     const ctx = canvas.getContext('2d')!;
     ctx.imageSmoothingQuality = 'high';
+    // a see-through picture (PNG, WEBP) would turn black in a JPEG; it lies on the page's parchment instead
+    ctx.fillStyle = '#e9d8b2';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(this.imgRef().nativeElement, r.sx, r.sy, r.sw, r.sh, 0, 0, canvas.width, canvas.height);
     canvas.toBlob((blob) => blob && this.saved.emit(blob), 'image/jpeg', 0.92);
   }

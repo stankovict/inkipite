@@ -30,7 +30,8 @@ spring:
   servlet:
     multipart:
       max-file-size: 20MB
-      max-request-size: 20MB
+      # a portrait comes with the whole picture it was cut from, so a request may carry two files
+      max-request-size: 45MB
 
 logging:
   file:

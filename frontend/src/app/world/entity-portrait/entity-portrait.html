@@ -21,6 +21,6 @@
 @if (viewing() && url(); as src) {
   <app-picture-viewer [src]="src" (closed)="viewing.set(false)" />
 }
-@if (cropping(); as src) {
-  <app-portrait-cropper [src]="src" (saved)="cropped($event)" (cancelled)="endCrop()" />
+@if (cropping(); as c) {
+  <app-portrait-cropper [src]="c.src" (saved)="cropped($event)" (cancelled)="endCrop()" />
 }

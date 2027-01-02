@@ -70,13 +70,19 @@ public class WorldEntityController {
 
     @PostMapping(path = "/entities/{id}/portrait", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public WorldEntityResponse uploadPortrait(@PathVariable UUID id,
-                                              @RequestParam("file") MultipartFile file) {
-        return service.uploadPortrait(id, file);
+                                              @RequestParam("file") MultipartFile file,
+                                              @RequestParam(name = "original", required = false) MultipartFile original) {
+        return service.uploadPortrait(id, file, original);
     }
 
     @GetMapping("/entities/{id}/portrait")
     public ResponseEntity<Resource> portrait(@PathVariable UUID id) {
         return image(service.getPortrait(id));
+    }
+
+    @GetMapping("/entities/{id}/portrait/original")
+    public ResponseEntity<Resource> portraitOriginal(@PathVariable UUID id) {
+        return image(service.getPortraitOriginal(id));
     }
 
     @DeleteMapping("/entities/{id}/portrait")

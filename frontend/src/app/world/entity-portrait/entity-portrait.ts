@@ -25,8 +25,8 @@ export class EntityPortrait {
   /** the portrait opened large */
   protected readonly viewing = signal(false);
   protected readonly failed = signal(false);
-  /** the picture being fitted into the arch before it is saved */
-  protected readonly cropping = signal<string | null>(null);
+  /** the picture being fitted into the arch before it is saved, and the file it came from if new */
+  protected readonly cropping = signal<{ src: string; original?: File } | null>(null);
   protected readonly url = computed(() => this.entityService.portraitUrl(this.entity()));
 
   protected onFile(event: Event): void {
@@ -36,29 +36,31 @@ export class EntityPortrait {
     if (!file) {
       return;
     }
-    // first into the arch: moved and brought closer, then saved as the arch shows it
-    this.cropping.set(URL.createObjectURL(file));
+    // first into the arch: moved and brought closer, then saved as the arch shows it, with the
+    // whole picture kept beside it
+    this.cropping.set({ src: URL.createObjectURL(file), original: file });
   }
 
-  /** the portrait there already is, fitted again */
+  /** fitted again from the whole picture it was cut from, so the cut can also grow */
   protected refit(): void {
-    const url = this.url();
+    const url = this.entityService.portraitOriginalUrl(this.entity());
     if (url) {
-      this.cropping.set(url);
+      this.cropping.set({ src: url });
     }
   }
 
   protected cropped(blob: Blob): void {
+    const original = this.cropping()?.original;
     this.endCrop();
     this.busy.set(true);
-    this.entityService.uploadPortrait(this.entity().id, new File([blob], 'portret.jpg', { type: 'image/jpeg' })).subscribe({
+    this.entityService.uploadPortrait(this.entity().id, new File([blob], 'portret.jpg', { type: 'image/jpeg' }), original).subscribe({
       next: (updated) => this.done(updated),
       error: () => this.fail(),
     });
   }
 
   protected endCrop(): void {
-    const src = this.cropping();
+    const src = this.cropping()?.src;
     if (src?.startsWith('blob:')) {
       URL.revokeObjectURL(src);
     }

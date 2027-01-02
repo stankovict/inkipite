@@ -148,16 +148,42 @@ public class WorldEntityService {
 
     // ---------- portrait (the main picture, shown in the arch for characters) ----------
 
+    /** the picture a portrait was cut from, kept whole so it can be fitted into the arch again */
+    private static final String ORIGINAL = "portrait-original";
+
+    /**
+     * The arch shows only a cut of the picture. The picture itself is kept beside it, whole and in
+     * its own format (original), so fitting it again can widen the cut and never cuts a cut again.
+     * Without original (fitting the same picture again) the one kept before stays.
+     */
     @Transactional
-    public WorldEntityResponse uploadPortrait(UUID id, MultipartFile file) {
+    public WorldEntityResponse uploadPortrait(UUID id, MultipartFile file, MultipartFile original) {
         WorldEntity entity = getEntity(id);
         String oldPath = entity.getImagePath();
         String newPath = mediaStorage.saveImage(file, folderOf(id), "portrait");
         if (oldPath != null && !oldPath.equals(newPath)) {
             mediaStorage.deleteAfterCommit(oldPath);
         }
+        if (original != null && !original.isEmpty()) {
+            String oldOriginal = mediaStorage.find(folderOf(id), ORIGINAL);
+            String newOriginal = mediaStorage.saveImage(original, folderOf(id), ORIGINAL);
+            if (oldOriginal != null && !oldOriginal.equals(newOriginal)) {
+                mediaStorage.deleteAfterCommit(oldOriginal);
+            }
+        }
         entity.changeImage(newPath);
         return respond(repository.saveAndFlush(entity));
+    }
+
+    /** the whole picture behind the portrait; a portrait from before originals were kept is its own */
+    public StoredImage getPortraitOriginal(UUID id) {
+        WorldEntity entity = getEntity(id);
+        if (entity.getImagePath() == null) {
+            throw new NotFoundException("Entity has no portrait: " + id);
+        }
+        String original = mediaStorage.find(folderOf(id), ORIGINAL);
+        String path = original != null ? original : entity.getImagePath();
+        return new StoredImage(mediaStorage.load(path), mediaStorage.contentType(path));
     }
 
     public StoredImage getPortrait(UUID id) {
@@ -174,6 +200,10 @@ public class WorldEntityService {
         if (entity.getImagePath() != null) {
             mediaStorage.deleteAfterCommit(entity.getImagePath());
             entity.changeImage(null);
+        }
+        String original = mediaStorage.find(folderOf(id), ORIGINAL);
+        if (original != null) {
+            mediaStorage.deleteAfterCommit(original);
         }
         return respond(repository.saveAndFlush(entity));
     }

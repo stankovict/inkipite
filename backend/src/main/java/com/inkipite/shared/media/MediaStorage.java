@@ -77,6 +77,17 @@ public class MediaStorage {
         return relativePath;
     }
 
+    /** the stored picture named baseName in a folder, whatever its extension, or null if there is none */
+    public String find(String folder, String baseName) {
+        for (String extension : EXTENSION_BY_TYPE.values()) {
+            String relativePath = folder + "/" + baseName + extension;
+            if (Files.isRegularFile(resolve(relativePath))) {
+                return relativePath;
+            }
+        }
+        return null;
+    }
+
     public Resource load(String relativePath) {
         Path path = resolve(relativePath);
         if (!Files.isRegularFile(path)) {
