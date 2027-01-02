@@ -137,8 +137,9 @@ public final class InkipiteLauncher {
             if (!profileInUse()) {
                 clearCache();
             }
+            // --start-maximized: the window opens over the whole screen, with its title bar and close button kept
             List<String> command = new ArrayList<>(List.of(browser, "--app=" + URL, "--user-data-dir=" + WINDOW,
-                    "--no-first-run", "--no-default-browser-check"));
+                    "--start-maximized", "--no-first-run", "--no-default-browser-check"));
             if (!WINDOWS) {
                 // names the window under X11; on Wayland it is named after the address (see the .desktop file)
                 command.add("--class=Inkipite");

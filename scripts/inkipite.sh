@@ -65,8 +65,9 @@ open_window() {
   # pages kept from an older version would show it again after an update; the window needs no cache
   # between runs, so it starts without one (only when no Inkipite window is open)
   [ -L "$WINDOW_DIR/SingletonLock" ] || rm -rf "$WINDOW_DIR/Default/Cache" "$WINDOW_DIR/Default/Code Cache"
-  # --class names the window under X11; on Wayland it is named after the address (see inkipite.desktop)
-  "$1" --app="$URL" --user-data-dir="$WINDOW_DIR" --class=Inkipite \
+  # --class names the window under X11; on Wayland it is named after the address (see inkipite.desktop).
+  # --start-maximized: over the whole screen, with its title bar and close button kept
+  "$1" --app="$URL" --user-data-dir="$WINDOW_DIR" --class=Inkipite --start-maximized \
     --no-first-run --no-default-browser-check >/dev/null 2>&1 &
   # The browser holds SingletonLock while any window of this profile is open, so the lock, not the
   # process started above, says when they are all closed (a second click only hands its window to

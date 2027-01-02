@@ -117,9 +117,9 @@ if ($appBrowser) {
         Remove-Item -Recurse -Force -ErrorAction SilentlyContinue `
             (Join-Path $WindowDir 'Default\Cache'), (Join-Path $WindowDir 'Default\Code Cache')
     }
-    # a window without tabs or address bar, with its own profile
+    # a window without tabs or address bar, with its own profile, over the whole screen (title bar kept)
     Start-Process -FilePath $appBrowser -ArgumentList "--app=$Url",
-        "`"--user-data-dir=$WindowDir`"", '--no-first-run', '--no-default-browser-check'
+        "`"--user-data-dir=$WindowDir`"", '--start-maximized', '--no-first-run', '--no-default-browser-check'
     # Closing the last window stops Inkipite too. The lock, not the process started above, says when
     # they are all closed: Edge can end that process at once and go on in one of its own.
     $seen = $false
