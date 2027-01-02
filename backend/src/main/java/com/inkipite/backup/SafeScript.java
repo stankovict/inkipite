@@ -13,7 +13,8 @@ import java.util.Set;
  * writes any file, CREATE ALIAS runs Java. A copy that came from someone else could do that on this
  * computer. So before a restore the script is read token by token, strings and quoted names kept
  * whole, and only what H2's own SCRIPT writes is let through: users, schemas, sequences, tables,
- * indexes, constraints, rows, comments and a few harmless settings. No function calls, no subqueries, nothing else.
+ * indexes, constraints, rows, comments and a few harmless settings. No function calls and nothing that reaches
+ * outside the database; a nested (VALUES ...) or (TABLE x) is let through, as it only reads the database itself.
  * A copy Inkipite made always passes; anything else is refused before a thing is changed.
  */
 final class SafeScript {

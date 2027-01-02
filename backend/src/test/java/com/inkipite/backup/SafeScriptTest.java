@@ -28,6 +28,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** what a copy may run when restored: everything H2 writes for Inkipite, and nothing that reaches outside */
 @SpringBootTest
@@ -107,5 +108,19 @@ class SafeScriptTest {
                 "\u000BCALL FILE_WRITE('x', '/tmp/P7.txt');")) {
             assertThrows(BadRequestException.class, () -> SafeScript.check(copy + "\n" + evil), evil);
         }
+    }
+
+    @Test
+    void h2ItselfLoadsNoClassButItsOwn() {
+        // the second wall, behind the check above: even a statement that got through could not load a class
+        var e = assertThrows(Exception.class, () -> jdbc.execute("CREATE TABLE \"X9\"(\"A\" INT) ENGINE \"java.lang.Object\""));
+        assertTrue(String.valueOf(rootCause(e).getMessage()).contains("90134"), () -> rootCause(e).getMessage());
+    }
+
+    private static Throwable rootCause(Throwable t) {
+        while (t.getCause() != null) {
+            t = t.getCause();
+        }
+        return t;
     }
 }

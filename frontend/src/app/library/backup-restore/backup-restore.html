@@ -8,6 +8,8 @@
       <span>{{ 'Vraćaj samo kopije koje si sama napravila u Inkipiteu.' | t }}</span>
     }
     <span>{{ 'Pre toga pravim kopiju sadašnjeg stanja, pa i ovo može da se poništi.' | t }}</span>
+    <!-- drafts live in the window, not in the copy, and are dropped after a restore (library-page onRestored) -->
+    <span>{{ 'Tekst koji nije sačuvan ne ulazi u kopiju i biće odbačen.' | t }}</span>
   </p>
   <div class="row">
     <button type="button" class="link" (click)="confirm()" [disabled]="working()">

@@ -169,7 +169,11 @@ export class EventForm {
       return;
     }
     this.chronicle.deleteEvent(editing.id).subscribe({
-      next: () => this.saved.emit(),
+      next: () => {
+        // a draft for a deleted event has nothing left to return to
+        this.draft.drop();
+        this.saved.emit();
+      },
       error: () => this.error.set(this.i18n.t('Događaj nije obrisan.')),
     });
   }

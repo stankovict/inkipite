@@ -272,6 +272,7 @@ export const EN: Record<string, string> = {
   "Sve knjige vraćam na stanje od {when}.": "Every book goes back to how it was on {when}.",
   "Sve knjige vraćam na stanje iz fajla {name}.": "Every book goes back to how it is in the file {name}.",
   "Pre toga pravim kopiju sadašnjeg stanja, pa i ovo može da se poništi.": "First I make a copy of how things are now, so this can be undone too.",
+  "Tekst koji nije sačuvan ne ulazi u kopiju i biće odbačen.": "Text that is not saved is not in the copy and will be dropped.",
   "novija kopija": "newer copy",
   "starija kopija": "older copy",
   "vrati ovu kopiju": "restore this copy",

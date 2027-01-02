@@ -5,6 +5,7 @@ import { EntityImage, WorldEntity } from '../world-entity.model';
 import { Ask } from '../../shared/ask/ask';
 import { I18n, TPipe } from '../../i18n/i18n';
 import { PictureViewer } from '../../shared/picture-viewer/picture-viewer';
+import { shrinkPicture } from '../../shared/shrink-picture';
 
 /** Pictures kept with an entry (maps, sketches...), each with an optional caption. */
 @Component({
@@ -43,7 +44,8 @@ export class EntityGallery {
     // one after another, so the order stays the order you picked them in
     from(files)
       .pipe(
-        concatMap((file) => this.entityService.addImage(id, file)),
+        // a large photo is made smaller first (shrink-picture.ts), so the book does not grow by megabytes
+        concatMap((file) => from(shrinkPicture(file)).pipe(concatMap((small) => this.entityService.addImage(id, small)))),
         last(),
       )
       .subscribe({
