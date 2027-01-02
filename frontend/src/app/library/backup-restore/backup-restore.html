@@ -4,6 +4,8 @@
       {{ 'Sve knjige vraćam na stanje od {when}.' | t: { when: long(p.backup) } }}
     } @else {
       {{ 'Sve knjige vraćam na stanje iz fajla {name}.' | t: { name: p.file.name } }}
+      <!-- a copy from elsewhere is checked before it runs (SafeScript), but only one's own is known to be whole -->
+      <span>{{ 'Vraćaj samo kopije koje si sama napravila u Inkipiteu.' | t }}</span>
     }
     <span>{{ 'Pre toga pravim kopiju sadašnjeg stanja, pa i ovo može da se poništi.' | t }}</span>
   </p>

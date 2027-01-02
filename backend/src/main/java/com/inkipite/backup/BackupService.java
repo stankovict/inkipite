@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -172,6 +173,8 @@ public class BackupService {
             Files.createDirectories(stagedMedia);
             // unpacked before the safety copy is made: making it may rotate out the very copy being restored
             unpack(zipFile, stagedSql, stagedMedia);
+            // only what Inkipite itself writes into a copy may run; checked before anything changes
+            SafeScript.check(Files.readString(stagedSql, StandardCharsets.UTF_8));
 
             BackupInfo before = create();
             try {

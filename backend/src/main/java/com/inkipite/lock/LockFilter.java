@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -42,9 +43,21 @@ public class LockFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        String path = request.getRequestURI();
-        if (!lock.isSet() || !path.startsWith("/api/")
-                || FREE.contains(request.getMethod() + " " + path) || lock.isOpen(keyOf(request))) {
+        if (!lock.isSet()) {
+            chain.doFilter(request, response);
+            return;
+        }
+        // The raw address can hide /api behind %61pi or api;x, which Spring decodes or drops before it
+        // picks a controller. Such spellings are never needed by the app, so they are refused outright,
+        // and the decision is made on the path as Spring will see it, decoded and normalized.
+        String raw = request.getRequestURI().toLowerCase(Locale.ROOT);
+        if (raw.contains(";") || raw.contains("%2e") || raw.contains("%2f") || raw.contains("%5c")) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+        String path = request.getServletPath() + (request.getPathInfo() == null ? "" : request.getPathInfo());
+        boolean api = path.toLowerCase(Locale.ROOT).startsWith("/api/") || path.equalsIgnoreCase("/api");
+        if (!api || FREE.contains(request.getMethod() + " " + path) || lock.isOpen(keyOf(request))) {
             chain.doFilter(request, response);
             return;
         }
