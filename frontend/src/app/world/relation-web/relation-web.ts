@@ -79,6 +79,7 @@ export class RelationWeb {
   protected readonly hover = signal<string | null>(null);
   /** where the reader dragged characters in the whole book; kept in the book, between visits */
   private readonly pinned = signal(new Map<string, Point>());
+  protected readonly saveFailed = signal(false);
   /** in the view around one character, dragging only moves things until it changes */
   private readonly moved = signal(new Map<string, Point>());
 
@@ -207,9 +208,16 @@ export class RelationWeb {
         const old = list.length ? null : readOldPinned(bookId);
         if (old?.size) {
           this.pinned.set(old);
-          this.pins.replace(bookId, this.pinList()).subscribe({ next: () => localStorage.removeItem(oldKey(bookId)), error: () => undefined });
+          // the server leaves out characters deleted since; what comes back is what the book now holds
+          this.pins.replace(bookId, this.pinList()).subscribe({
+            next: (kept) => {
+              localStorage.removeItem(oldKey(bookId));
+              this.pinned.set(toMap(kept));
+            },
+            error: () => this.saveFailed.set(true),
+          });
         } else {
-          this.pinned.set(new Map(list.map((p) => [p.entityId, { x: p.x, y: p.y }])));
+          this.pinned.set(toMap(list));
         }
       },
       // without it the web is laid out afresh, as for a new book
@@ -218,7 +226,11 @@ export class RelationWeb {
   }
 
   private savePinned(): void {
-    this.pins.replace(this.bookId(), this.pinList()).subscribe({ error: () => undefined });
+    // a failed save is said in place of the hint; silent, the next drag would look saved when it isn't
+    this.pins.replace(this.bookId(), this.pinList()).subscribe({
+      next: () => this.saveFailed.set(false),
+      error: () => this.saveFailed.set(true),
+    });
   }
 
   private pinList(): WebPin[] {
@@ -392,6 +404,10 @@ function toward(a: Point, b: Point, r: number): Point {
 
 /** where the layout was kept before it moved into the book: read once, then handed to the book */
 const oldKey = (bookId: string) => `inkipite.web.${bookId}`;
+
+function toMap(list: WebPin[]): Map<string, Point> {
+  return new Map(list.map((p) => [p.entityId, { x: p.x, y: p.y }]));
+}
 
 function readOldPinned(bookId: string): Map<string, Point> | null {
   try {

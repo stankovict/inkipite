@@ -1,5 +1,6 @@
 import { PictureViewer } from '../../shared/picture-viewer/picture-viewer';
 import { PortraitCropper } from '../portrait-cropper/portrait-cropper';
+import { shrinkPicture } from '../../shared/shrink-picture';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { WorldEntityService } from '../world-entity.service';
 import { WorldEntity } from '../world-entity.model';
@@ -49,10 +50,11 @@ export class EntityPortrait {
     }
   }
 
-  protected cropped(blob: Blob): void {
-    const original = this.cropping()?.original;
+  protected async cropped(blob: Blob): Promise<void> {
+    const chosen = this.cropping()?.original;
     this.endCrop();
     this.busy.set(true);
+    const original = chosen ? await originalToKeep(chosen) : undefined;
     this.entityService.uploadPortrait(this.entity().id, new File([blob], 'portret.jpg', { type: 'image/jpeg' }), original).subscribe({
       next: (updated) => this.done(updated),
       error: () => this.fail(),
@@ -87,4 +89,17 @@ export class EntityPortrait {
     this.busy.set(false);
     this.failed.set(true);
   }
+}
+
+/** the server takes a file up to 20 MB; a little below, so the rest of the request still fits */
+const MAX_UPLOAD = 19 * 1024 * 1024;
+
+/**
+ * The whole picture kept beside a portrait, made smaller first as gallery pictures are: a large scan
+ * sent as it is would be refused, and the portrait lost with it. If it is still too large, the
+ * portrait goes without its original, as before originals were kept.
+ */
+export async function originalToKeep(file: File): Promise<File | undefined> {
+  const smaller = await shrinkPicture(file);
+  return smaller.size <= MAX_UPLOAD ? smaller : undefined;
 }

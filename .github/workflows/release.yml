@@ -39,13 +39,16 @@ jobs:
           npx ng build
           # only a warning, as in install.sh: a missing English text shows the Serbian one
           node scripts/check-i18n.mjs || echo "::warning::Neki tekstovi nemaju engleski prevod."
+          # a tag on a broken commit must not become a release: a failing test stops everything here
+          npx ng test --watch=false
 
       - name: Jar
         run: |
           STATIC=backend/src/main/resources/static
           rm -rf "$STATIC" && mkdir -p "$STATIC"
           cp -r frontend/dist/frontend/browser/. "$STATIC/"
-          (cd backend && ./mvnw -B -q -DskipTests clean package)
+          # with the tests: the lock, the copy check and the rest run before any package is made
+          (cd backend && ./mvnw -B -q clean package)
           mkdir -p out
           cp "$(ls backend/target/*.jar | grep -v -- '-plain' | head -n 1)" out/inkipite.jar
 

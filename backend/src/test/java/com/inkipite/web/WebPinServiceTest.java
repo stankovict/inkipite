@@ -2,7 +2,6 @@ package com.inkipite.web;
 
 import com.inkipite.project.ProjectRequest;
 import com.inkipite.project.ProjectService;
-import com.inkipite.shared.exception.BadRequestException;
 import com.inkipite.world.EntityType;
 import com.inkipite.world.WorldEntityRequest;
 import com.inkipite.world.WorldEntityService;
@@ -15,7 +14,6 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** the web's layout lives in the book: written whole, gone with its character, and only for this book */
 @SpringBootTest
@@ -55,10 +53,14 @@ class WebPinServiceTest {
     }
 
     @Test
-    void aPlaceForAnotherBooksEntryIsRefused() {
+    void placesForEntriesNotInTheBookAreLeftOutAndTheRestIsKept() {
         UUID book = projects.create(new ProjectRequest("Prva", null)).id();
         UUID other = projects.create(new ProjectRequest("Druga", null)).id();
+        UUID ilka = character(book, "Ilka");
         UUID stranger = character(other, "Stranac");
-        assertThrows(BadRequestException.class, () -> pins.replace(book, List.of(new WebPinDto(stranger, 1, 1))));
+        UUID deleted = UUID.randomUUID();
+        assertEquals(List.of(new WebPinDto(ilka, 5, 6)), pins.replace(book, List.of(
+                new WebPinDto(stranger, 1, 1), new WebPinDto(deleted, 2, 2), new WebPinDto(ilka, 5, 6),
+                new WebPinDto(ilka, Double.NaN, 0))));
     }
 }

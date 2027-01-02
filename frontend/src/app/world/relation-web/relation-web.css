@@ -54,3 +54,4 @@ path.dim { opacity: 0.14; }
 .more { font-family: var(--font-text); font-style: italic; font-size: 13px; fill: var(--ink-soft); }
 
 .hint { margin: 0.3rem 0 0; text-align: right; font-style: italic; font-size: 13px; color: var(--faded); }
+.hint.failed { color: var(--vermilion); }

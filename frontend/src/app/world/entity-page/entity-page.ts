@@ -85,7 +85,8 @@ export class EntityPage implements HasUnsavedChanges {
 
   /** what is typed here and not saved yet, kept in case the window or the server goes down */
   protected readonly draft = new DraftKeeper(
-    () => (this.entity() ? 'unos.' + this.entity()!.id : null),
+    // the book is in the key so that deleting the book can find its entries' drafts too
+    () => (this.entity() ? 'unos.' + this.entity()!.projectId + '.' + this.entity()!.id : null),
     () => this.form.getRawValue(),
   );
 
@@ -201,7 +202,7 @@ export class EntityPage implements HasUnsavedChanges {
     const draft = this.draft.take();
     if (draft) {
       this.attributeRows.clear();
-      draft.attributes.forEach((row) => this.attributeRows.push(this.row(row.label, row.value)));
+      (Array.isArray(draft.attributes) ? draft.attributes : []).forEach((row) => this.attributeRows.push(this.row(row.label, row.value)));
       this.form.patchValue({ type: draft.type, name: draft.name, epithet: draft.epithet, content: draft.content });
       this.form.markAsDirty();
     }
@@ -298,7 +299,11 @@ export class EntityPage implements HasUnsavedChanges {
       return;
     }
     this.entityService.delete(entity.id).subscribe({
-      next: () => this.router.navigate(['/knjiga', entity.projectId, 'odeljak', this.section()?.slug ?? '']),
+      next: () => {
+        // a draft for a deleted entry has nothing left to return to
+        this.draft.drop();
+        this.router.navigate(['/knjiga', entity.projectId, 'odeljak', this.section()?.slug ?? '']);
+      },
       error: () => this.error.set(this.i18n.t('Brisanje nije uspelo.')),
     });
   }

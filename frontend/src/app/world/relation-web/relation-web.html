@@ -85,6 +85,10 @@
         }
       </svg>
     </div>
-    <p class="hint">{{ 'klik stavlja lika u sredinu · dvoklik otvara stranicu lika · prevuci lika da ga pomeriš' | t }}</p>
+    @if (saveFailed()) {
+      <p class="hint failed">{{ 'Raspored nije sačuvan. Pomeri lika još jednom da probam ponovo.' | t }}</p>
+    } @else {
+      <p class="hint">{{ 'klik stavlja lika u sredinu · dvoklik otvara stranicu lika · prevuci lika da ga pomeriš' | t }}</p>
+    }
   </div>
 </div>

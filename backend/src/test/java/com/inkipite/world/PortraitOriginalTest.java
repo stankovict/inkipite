@@ -5,14 +5,18 @@ import com.inkipite.project.ProjectService;
 import com.inkipite.shared.exception.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /** the whole picture behind a portrait stays, so it can be fitted into the arch again from the start */
@@ -24,6 +28,9 @@ class PortraitOriginalTest {
 
     @Autowired
     private ProjectService projects;
+
+    @Value("${inkipite.media-dir}")
+    private String mediaDir;
 
     private static MockMultipartFile file(String name, String type, String bytes) {
         return new MockMultipartFile(name, "x", type, bytes.getBytes());
@@ -63,5 +70,22 @@ class PortraitOriginalTest {
         UUID una = entities.create(book, new WorldEntityRequest(EntityType.CHARACTER, "Una", null, null, List.of())).id();
         entities.uploadPortrait(una, file("file", "image/jpeg", "samo-isecak"), null);
         assertArrayEquals("samo-isecak".getBytes(), read(entities.getPortraitOriginal(una)));
+    }
+
+    @Test
+    void theOriginalLeavesWithTheEntryAndWithTheBook() {
+        UUID book = projects.create(new ProjectRequest("Brisanje", null)).id();
+        UUID vuk = entities.create(book, new WorldEntityRequest(EntityType.CHARACTER, "Vuk", null, null, List.of())).id();
+        UUID una = entities.create(book, new WorldEntityRequest(EntityType.CHARACTER, "Una", null, null, List.of())).id();
+        entities.uploadPortrait(vuk, file("file", "image/jpeg", "v"), file("original", "image/png", "vuk-ceo"));
+        entities.uploadPortrait(una, file("file", "image/jpeg", "u"), file("original", "image/png", "una-cela"));
+        Path vukFolder = Path.of(mediaDir, "entities", vuk.toString());
+        Path unaFolder = Path.of(mediaDir, "entities", una.toString());
+
+        entities.delete(vuk);
+        assertFalse(Files.exists(vukFolder), "the entry's folder, original and all");
+
+        projects.delete(book);
+        assertFalse(Files.exists(unaFolder), "the book's entries, originals and all");
     }
 }

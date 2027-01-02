@@ -3,6 +3,20 @@ import { signal } from '@angular/core';
 const PREFIX = 'inkipite.nacrt.';
 
 /**
+ * throws away drafts whose key passes the test: those of a deleted book, or all of them after a
+ * restore, when the text they were typed over is gone
+ */
+export function dropDrafts(which: (key: string) => boolean): void {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(PREFIX) && which(k.slice(PREFIX.length)))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // storage off: nothing was kept either
+  }
+}
+
+/**
  * What is typed into a form and not saved yet, kept in this browser as it is typed: if the window
  * or the server goes down, the text waits for the next time the same form is opened. A draft is
  * dropped as soon as it is saved or thrown away on purpose. Only this computer's window profile

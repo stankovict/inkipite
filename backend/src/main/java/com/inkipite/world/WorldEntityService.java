@@ -121,13 +121,7 @@ public class WorldEntityService {
     @Transactional
     public void delete(UUID id) {
         WorldEntity entity = getEntity(id);
-        if (entity.getImagePath() != null) {
-            mediaStorage.deleteAfterCommit(entity.getImagePath());
-        }
-        for (EntityImage image : imageRepository.findByEntityIdOrderBySortOrderAsc(id)) {
-            mediaStorage.deleteAfterCommit(image.getImagePath());
-        }
-        mediaStorage.deleteFolderAfterCommit(folderOf(id));
+        deleteFilesOf(entity);
         // the database removes the image rows together with the entity (ON DELETE CASCADE)
         repository.delete(entity);
     }
@@ -136,14 +130,28 @@ public class WorldEntityService {
     @Transactional
     public void deleteMediaOfProject(UUID projectId) {
         for (WorldEntity entity : repository.findByProjectIdOrderByNameAsc(projectId)) {
-            if (entity.getImagePath() != null) {
-                mediaStorage.deleteAfterCommit(entity.getImagePath());
-            }
-            for (EntityImage image : imageRepository.findByEntityIdOrderBySortOrderAsc(entity.getId())) {
-                mediaStorage.deleteAfterCommit(image.getImagePath());
-            }
-            mediaStorage.deleteFolderAfterCommit(folderOf(entity.getId()));
+            deleteFilesOf(entity);
         }
+    }
+
+    /**
+     * every file an entry has: portrait, the uncut original of it, gallery pictures, then the folder.
+     * The original has no row in the database, so it is looked up on disk; left behind it would keep a deleted
+     * character's picture forever, in every later copy, and keep the folder from being removed.
+     */
+    private void deleteFilesOf(WorldEntity entity) {
+        UUID id = entity.getId();
+        if (entity.getImagePath() != null) {
+            mediaStorage.deleteAfterCommit(entity.getImagePath());
+        }
+        String original = mediaStorage.find(folderOf(id), ORIGINAL);
+        if (original != null) {
+            mediaStorage.deleteAfterCommit(original);
+        }
+        for (EntityImage image : imageRepository.findByEntityIdOrderBySortOrderAsc(id)) {
+            mediaStorage.deleteAfterCommit(image.getImagePath());
+        }
+        mediaStorage.deleteFolderAfterCommit(folderOf(id));
     }
 
     // ---------- portrait (the main picture, shown in the arch for characters) ----------

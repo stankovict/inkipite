@@ -32,7 +32,13 @@ final class SafeScript {
             "FLOAT", "BINARY", "VARBINARY", "VALUES", "UNIQUE");
     /** never in a copy Inkipite makes; refused anywhere, even after an allowed start */
     private static final Set<String> NEVER = Set.of(
-            "SELECT", "CALL", "ALIAS", "TRIGGER", "RUNSCRIPT", "SCRIPT", "LINKED", "EXECUTE", "CHECK", "DOMAIN", "AGGREGATE");
+            "SELECT", "CALL", "ALIAS", "TRIGGER", "RUNSCRIPT", "SCRIPT", "LINKED", "EXECUTE", "CHECK", "DOMAIN", "AGGREGATE",
+            // CREATE TABLE ... AS VALUES (...) and GENERATED columns run an expression; ENGINE and WITH make H2 load a class by name
+            "AS", "GENERATED", "ENGINE", "WITH");
+    /** a quoted name may stand before "(" only as the table after these: the column list of a table, a key or an index */
+    private static final Set<String> BEFORE_TABLE = Set.of("TABLE", "REFERENCES", "ON");
+    /** what SCRIPT writes after DEFAULT; an expression there would run on every later insert, and end up in every later copy */
+    private static final Set<String> DEFAULT_WORDS = Set.of("CURRENT_TIMESTAMP", "TRUE", "FALSE", "NULL");
     /** the few settings SCRIPT may write first; none of them reaches outside the database */
     private static final Set<String> SETTINGS = Set.of(
             "DB_CLOSE_DELAY", "DEFAULT_LOCK_TIMEOUT", "WRITE_DELAY", "CACHE_SIZE", "DEFAULT_TABLE_TYPE");
@@ -70,6 +76,17 @@ final class SafeScript {
         }
         for (int i = 0; i < s.size(); i++) {
             Token t = s.get(i);
+            boolean beforeParen = i + 1 < s.size() && s.get(i + 1).kind() == Kind.PUNCT && s.get(i + 1).text().equals("(");
+            // H2 calls "FILE_WRITE"(...) just as it calls FILE_WRITE(...), so a quoted name is checked too:
+            // SCRIPT only writes one before "(" as "SCHEMA"."TABLE"( after TABLE, REFERENCES or ON
+            if (t.kind() == Kind.NAME && beforeParen
+                    && !(i >= 3 && s.get(i - 1).text().equals(".") && s.get(i - 2).kind() == Kind.NAME
+                         && s.get(i - 3).kind() == Kind.WORD && BEFORE_TABLE.contains(s.get(i - 3).text().toUpperCase(Locale.ROOT)))) {
+                refuse("quoted name before (");
+            }
+            if (t.is("DEFAULT") && !plainDefault(s, i + 1)) {
+                refuse("DEFAULT with an expression");
+            }
             if (t.kind() == Kind.WORD) {
                 String word = t.text().toUpperCase(Locale.ROOT);
                 boolean call = i + 1 < s.size() && s.get(i + 1).text().equals("(") && s.get(i + 1).kind() == Kind.PUNCT;
@@ -78,6 +95,21 @@ final class SafeScript {
                 }
             }
         }
+    }
+
+    private static boolean plainDefault(List<Token> s, int i) {
+        if (i < s.size() && s.get(i).text().equals("-")) {
+            i++;
+        }
+        if (i >= s.size()) {
+            return false;
+        }
+        Token v = s.get(i);
+        boolean value = v.kind() == Kind.NUMBER || v.kind() == Kind.STRING
+                || (v.kind() == Kind.WORD && DEFAULT_WORDS.contains(v.text().toUpperCase(Locale.ROOT)));
+        // the value must be all there is: DEFAULT 1 + "F"(...) is an expression too
+        Token next = i + 1 < s.size() ? s.get(i + 1) : null;
+        return value && (next == null || next.kind() == Kind.WORD || next.text().equals(",") || next.text().equals(")"));
     }
 
     private static boolean starts(List<Token> s, String... words) {
@@ -102,18 +134,17 @@ final class SafeScript {
         int n = sql.length();
         while (i < n) {
             char c = sql.charAt(i);
-            if (Character.isWhitespace(c)) {
+            if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+                // only the spaces SCRIPT writes; H2 may read other odd characters differently than this reader does
                 i++;
             } else if (c == '-' && i + 1 < n && sql.charAt(i + 1) == '-') {
-                while (i < n && sql.charAt(i) != '\n') {
+                // H2 ends a line comment at \r as well as \n; ending it only at \n would hide a statement H2 runs
+                while (i < n && sql.charAt(i) != '\n' && sql.charAt(i) != '\r') {
                     i++;
                 }
             } else if (c == '/' && i + 1 < n && sql.charAt(i + 1) == '*') {
-                int end = sql.indexOf("*/", i + 2);
-                if (end < 0) {
-                    refuse("unclosed comment");
-                }
-                i = end + 2;
+                // SCRIPT never writes block comments, and where they end is H2's business; not worth guessing
+                refuse("block comment");
             } else if (c == '\'') {
                 i = quoted(sql, i, '\'');
                 out.add(new Token(Kind.STRING, ""));

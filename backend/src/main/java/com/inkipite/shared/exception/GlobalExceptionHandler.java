@@ -1,5 +1,6 @@
 package com.inkipite.shared.exception;
 
+import com.inkipite.backup.RestoreFailedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -28,6 +29,14 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadRequestException.class)
     public ProblemDetail handleBadRequest(BadRequestException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    /** the name of the safety copy goes along, so the page can say which copy puts things back */
+    @ExceptionHandler(RestoreFailedException.class)
+    public ProblemDetail handleRestoreFailed(RestoreFailedException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+        problem.setProperty("safetyCopy", ex.safetyCopy());
+        return problem;
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)

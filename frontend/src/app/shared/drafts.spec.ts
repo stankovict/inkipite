@@ -1,4 +1,4 @@
-import { DraftKeeper } from './drafts';
+import { DraftKeeper, dropDrafts } from './drafts';
 
 describe('a draft of unsaved text', () => {
   beforeEach(() => {
@@ -31,5 +31,15 @@ describe('a draft of unsaved text', () => {
     vi.advanceTimersByTime(400);
     expect(new DraftKeeper(() => 'entry:2', () => '').take()).toBeNull();
     expect(new DraftKeeper(() => 'entry:1', () => '').take()).toBe('prvi');
+  });
+
+  it('of a deleted book go with it, and other books keep theirs', () => {
+    for (const key of ['uvod.b1', 'unos.b1.e1', 'dogadjaj.b1.novi', 'uvod.b2', 'unos.b2.e9']) {
+      new DraftKeeper(() => key, () => 'tekst').touch();
+      vi.advanceTimersByTime(400);
+    }
+    localStorage.setItem('inkipite.lang', 'sr');
+    dropDrafts((k) => k === 'uvod.b1' || k.startsWith('unos.b1.') || k.startsWith('dogadjaj.b1.'));
+    expect(Object.keys(localStorage).sort()).toEqual(['inkipite.lang', 'inkipite.nacrt.unos.b2.e9', 'inkipite.nacrt.uvod.b2']);
   });
 });

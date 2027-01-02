@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { BackupInfo, BackupService } from '../../backup/backup.service';
 import { MONTHS_OF } from '../../shared/dates';
@@ -34,10 +35,19 @@ export class BackupRestore {
   readonly current = computed(() => this.list()[this.index()] ?? null);
 
   constructor() {
+    this.load();
+  }
+
+  /** chosen is shown once the list is in: after a failed restore, the copy that puts things back */
+  private load(chosen?: string): void {
     this.backups.list().subscribe({
       next: (list) => {
         this.list.set(list);
         this.loaded.set(true);
+        const at = list.findIndex((b) => b.fileName === chosen);
+        if (at >= 0) {
+          this.index.set(at);
+        }
       },
       error: () => this.error.set(this.i18n.t('Spisak kopija ne može da se pročita.')),
     });
@@ -72,10 +82,17 @@ export class BackupRestore {
         this.working.set(false);
         this.restored.emit(before);
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         this.working.set(false);
         this.pending.set(null);
-        this.error.set(this.i18n.t('Kopija nije vraćena. Ništa nije promenjeno.'));
+        // only a restore that stopped after the safety copy names it; every other failure changed nothing
+        const safety: string | undefined = err.error?.safetyCopy;
+        if (!safety) {
+          this.error.set(this.i18n.t('Kopija nije vraćena. Ništa nije promenjeno.'));
+          return;
+        }
+        this.load(safety);
+        this.error.set(this.i18n.t('Vraćanje je stalo na pola puta, pa knjige možda nisu cele. Stanje od pre je u kopiji koja je sada izabrana; vrati nju.'));
       },
     });
   }

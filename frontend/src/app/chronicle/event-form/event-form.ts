@@ -116,7 +116,7 @@ export class EventForm {
     } else if (event.key === 'Backspace' && !this.query() && this.who().length) {
       this.who.update((list) => list.slice(0, -1));
       this.form.markAsDirty();
-    this.draft.touch();
+      this.draft.touch();
     }
   }
 
@@ -188,9 +188,10 @@ export class EventForm {
     // the form is filled for this event now, so its draft (if one waits) is the one looked for
     const draft = untracked(() => this.draft.take());
     if (draft) {
+      // patchValue, not setValue: a draft from an older version may lack a field the form has now
       const { who, ...fields } = draft;
-      this.form.setValue(fields);
-      this.who.set(who);
+      this.form.patchValue(fields);
+      this.who.set(Array.isArray(who) ? who : []);
       this.form.markAsDirty();
     }
   }

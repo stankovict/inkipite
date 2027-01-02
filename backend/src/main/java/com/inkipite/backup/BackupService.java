@@ -168,6 +168,7 @@ public class BackupService {
         Path staging = mediaDir.resolveSibling("restore-staging");
         Path stagedMedia = staging.resolve("media");
         Path stagedSql = staging.resolve("database.sql");
+        BackupInfo before = null;
         try {
             deleteTree(staging);
             Files.createDirectories(stagedMedia);
@@ -176,7 +177,7 @@ public class BackupService {
             // only what Inkipite itself writes into a copy may run; checked before anything changes
             SafeScript.check(Files.readString(stagedSql, StandardCharsets.UTF_8));
 
-            BackupInfo before = create();
+            before = create();
             try {
                 loadDatabase(stagedSql);
             } catch (RuntimeException e) {
@@ -188,6 +189,11 @@ public class BackupService {
             log.info("Restored from {}; the state before is in {}", zipFile.getFileName(), before.fileName());
             return before;
         } catch (IOException e) {
+            // once the safety copy exists, the pictures may be half swapped; the person needs its name
+            if (before != null) {
+                log.error("Restore failed after the safety copy {} was made", before.fileName(), e);
+                throw new RestoreFailedException(before.fileName(), e);
+            }
             throw new UncheckedIOException("Restore failed", e);
         } finally {
             deleteTreeQuietly(staging);
@@ -243,7 +249,7 @@ public class BackupService {
         } catch (IOException | RuntimeException e) {
             // very unlikely, but then the safety copy is the way back, so the message names it
             log.error("Could not put back the state from {}", before.fileName(), e);
-            throw new IllegalStateException("Restore failed; the previous state is in " + before.fileName(), e);
+            throw new RestoreFailedException(before.fileName(), e);
         } finally {
             SafeFiles.deleteQuietly(sql);
         }

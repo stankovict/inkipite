@@ -162,7 +162,8 @@ export class CodexPage implements HasUnsavedChanges {
     this.form.markAsPristine();
     const draft = this.draft.take();
     if (draft) {
-      this.form.setValue(draft);
+      // patchValue, not setValue: a draft from an older version may lack a field the form has now
+      this.form.patchValue(draft);
       this.form.markAsDirty();
     }
     this.editing.set(true);

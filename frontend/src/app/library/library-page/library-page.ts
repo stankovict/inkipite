@@ -13,6 +13,7 @@ import { LockSettings } from '../../lock/lock-settings/lock-settings';
 import { BackupRestore } from '../backup-restore/backup-restore';
 import { Ask } from '../../shared/ask/ask';
 import { I18n, TPipe } from '../../i18n/i18n';
+import { dropDrafts } from '../../shared/drafts';
 
 /**
  * The desk: the main menu on the left (your books, a new book, covers, backup and restore)
@@ -109,7 +110,7 @@ export class LibraryPage {
         this.store.add(book);
         this.newBook.reset();
         this.adding.set(false);
-        this.done(`Nova knjiga „${book.name}” je na stolu.`);
+        this.done(this.i18n.t('Nova knjiga „{name}” je na stolu.', { name: book.name }));
       },
       error: () => this.fail(this.i18n.t('Knjiga nije napravljena.')),
     });
@@ -162,7 +163,8 @@ export class LibraryPage {
     this.projectService.delete(book.id).subscribe({
       next: () => {
         this.store.remove(book.id);
-        this.done(`Knjiga „${book.name}” je izbrisana.`);
+        dropDrafts((k) => k === 'uvod.' + book.id || k.startsWith('unos.' + book.id + '.') || k.startsWith('dogadjaj.' + book.id + '.'));
+        this.done(this.i18n.t('Knjiga „{name}” je izbrisana.', { name: book.name }));
       },
       error: () => this.fail(this.i18n.t('Knjiga nije izbrisana.')),
     });
@@ -240,6 +242,8 @@ export class LibraryPage {
   onRestored(before: BackupInfo): void {
     this.restoring.set(false);
     this.lastBackup.set(null);
+    // the text the drafts were typed over is replaced, so they would only come back over the restored text
+    dropDrafts(() => true);
     this.store.loadBooks();
     this.done(this.i18n.t('Vraćeno. Stanje od pre vraćanja je sačuvano kao {name}.', { name: before.fileName }));
   }
