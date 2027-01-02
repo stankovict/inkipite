@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TPipe } from '../../i18n/i18n';
 import { LockService } from '../lock.service';
 import { LockState } from '../lock-state';
+import { Peek } from '../peek/peek';
 import { FadingNote, PROBLEM_STAYS } from '../../shared/fading-note';
 
 /** shortest password taken; it guards against the curious at the computer, not against machines */
@@ -13,7 +14,7 @@ type Step = 'none' | 'set' | 'change' | 'remove';
 /** under "lozinka" in the menu: set one, change it, take it off, or close the books now */
 @Component({
   selector: 'app-lock-settings',
-  imports: [TPipe],
+  imports: [TPipe, Peek],
   templateUrl: './lock-settings.html',
   styleUrl: './lock-settings.css',
 })

@@ -5,6 +5,7 @@
     <span class="gold-field">
       <input #field type="password" autocomplete="current-password" [disabled]="busy()"
              [attr.aria-label]="'lozinka' | t" [placeholder]="'lozinka' | t" />
+      <app-peek [field]="field" />
     </span>
     <button type="submit" [disabled]="busy()">{{ 'otvori' | t }}</button>
     <p class="error-note" aria-live="polite" [class.leaving]="error.leaving()">{{ (error.text() ?? '') | t }}</p>

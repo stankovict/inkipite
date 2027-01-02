@@ -10,11 +10,11 @@
   } @else {
     <form (submit)="save($event)">
       @if (step() !== 'set') {
-        <span class="gold-field"><input name="current" type="password" autocomplete="current-password" [placeholder]="'sadašnja lozinka' | t" [attr.aria-label]="'sadašnja lozinka' | t" /></span>
+        <span class="gold-field"><input #currentField name="current" type="password" autocomplete="current-password" [placeholder]="'sadašnja lozinka' | t" [attr.aria-label]="'sadašnja lozinka' | t" /><app-peek [field]="currentField" /></span>
       }
       @if (step() !== 'remove') {
-        <span class="gold-field"><input name="password" type="password" autocomplete="new-password" [placeholder]="'nova lozinka' | t" [attr.aria-label]="'nova lozinka' | t" /></span>
-        <span class="gold-field"><input name="again" type="password" autocomplete="new-password" [placeholder]="'još jednom' | t" [attr.aria-label]="'nova lozinka još jednom' | t" /></span>
+        <span class="gold-field"><input #passwordField name="password" type="password" autocomplete="new-password" [placeholder]="'nova lozinka' | t" [attr.aria-label]="'nova lozinka' | t" /><app-peek [field]="passwordField" /></span>
+        <span class="gold-field"><input #againField name="again" type="password" autocomplete="new-password" [placeholder]="'još jednom' | t" [attr.aria-label]="'nova lozinka još jednom' | t" /><app-peek [field]="againField" /></span>
       }
       <div class="row">
         <button type="submit" [disabled]="busy()">{{ (step() === 'remove' ? 'skini' : 'sačuvaj') | t }}</button>

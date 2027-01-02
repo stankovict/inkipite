@@ -358,6 +358,8 @@ export const EN: Record<string, string> = {
   "opis knjige": "the book's description",
   "Nedoumice": "Loose threads",
   "lozinka": "password",
+  "prikaži lozinku": "show password",
+  "sakrij lozinku": "hide password",
   "otvori": "open",
   "Pogrešna lozinka.": "Wrong password.",
   "Previše pokušaja. Sačekaj pola minuta.": "Too many tries. Wait half a minute.",

@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { CandleLight } from '../../codex/candle-light/candle-light';
 import { TPipe } from '../../i18n/i18n';
 import { LockService } from '../lock.service';
+import { Peek } from '../peek/peek';
 import { FadingNote, PROBLEM_STAYS } from '../../shared/fading-note';
 
 /**
@@ -12,7 +13,7 @@ import { FadingNote, PROBLEM_STAYS } from '../../shared/fading-note';
  */
 @Component({
   selector: 'app-lock-screen',
-  imports: [CandleLight, TPipe],
+  imports: [CandleLight, TPipe, Peek],
   templateUrl: './lock-screen.html',
   styleUrl: './lock-screen.css',
 })
