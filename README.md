@@ -19,14 +19,15 @@ Inkipite keeps the worlds you write about (characters, places, peoples, lore, ma
 - **Finding your way in a chapter:** filter by name, sort by name or by last change (remembered per chapter), and in mixed chapters show one kind only.
 - **Links in the text.** Write `[[Kael]]` or `[[Kael|the card thief]]` in a text and it becomes a link to that entry. After `[[` the names of the book's entries are suggested as you type, so a link is never misspelt. A name two entries share is told apart by its kind, `[[Frostvale (place)]]`, and a name with no entry yet is marked, so it is easy to spot. Links work in entries, in the book's introduction and in the chronicle's events. Resting the pointer on a link (or reaching it with Tab) shows a slip with the entry's portrait, subtitle and first lines, so you can recall who someone is without leaving the page.
 - **Mentioned in.** Each entry lists the other entries, the events and the introduction that link to it, each with the words around the link, so the links can be followed backwards.
-- **Portraits** for characters and **image galleries** with captions for every entry.
+- **Portraits** for characters and **image galleries** with captions for every entry. A portrait is fitted into its arch by moving and zooming; the whole picture it was cut from is kept, so it can be fitted again later, even wider. Large pictures are made smaller before they are saved, so a book does not grow by megabytes for each photo.
 - **Relationships** between entries, with a separate wording for each direction (parent / child), or shown in one direction only.
-- **Web of characters.** The characters and their ties drawn on a loose sheet, opened from the top of any page in a book: around one character, or the whole book. Click a character to bring it to the middle, double-click to open its page, and drag characters where you want them; the places are kept in the book, so backups and exported books carry them too.
+- **Web of characters.** The characters and their ties drawn on a loose sheet, opened from the top of any page in a book: around one character, or the whole book. Click a character to bring it to the middle and double-click to open its page. In the whole-book view, drag characters where you want them; those places are kept in the book, so backups and exported books carry them too.
 - **World map.** Upload a map you drew. It blends into the page, and you can pin markers on it that link to places. Click it to open it large and clear, and zoom in with the wheel.
 - **Chronicle.** A list of eras and events, including eras that count backwards, with links to everyone and everything involved.
 - **Timeline.** The chronicle as one strip: the eras as soft bands, the events as small red medallions in order. Open it from the chronicle; click an event to find it there.
 - **Margin notes** on every entry and on the book's first page, and all of them gathered in one chapter, **Beleške sa margina** (margin notes), listed the way the book is read.
 - **Nedoumice** (loose threads). A chapter that reads the whole book and lists what does not add up or still waits for a decision: names in `[[ ]]` with no entry, events before a character's birth or after their death, entries connected to nothing, places missing from the map and events without an era. Nothing is changed by itself; the contents show how many there are.
+- **Nothing typed is lost.** Text in an entry, the introduction or an event is kept as you type; if the window or the computer goes down, it comes back the next time, and leaving a page with unsaved text asks first.
 - **A book all the way through.** Questions, open lists and hover notes appear on the app's own parchment, not in the browser's grey boxes, and the pointer is a quill, with the margin hand on what can be clicked.
 - **Search** across a whole book (the magnifier at the top, or Ctrl+K). It covers names, texts, facts and events and ignores diacritics (`djordje` finds "Đorđe").
 - **PDF export.** The whole book is laid out on A4 pages, with cover, contents, map, entries and chronicle, and ends with a colophon, like a manuscript.
@@ -58,7 +59,7 @@ The easiest way. Java comes inside, so nothing else is needed. Take the file for
 - **Fedora:** `inkipite-<version>-1.x86_64.rpm`, installed with `sudo dnf install ./inkipite-*.rpm`.
 - **Ubuntu 24.04+ / Debian 13+:** `inkipite_<version>_amd64.deb`, installed with `sudo apt install ./inkipite_*.deb`.
 
-Inkipite opens in a window of its own, through Edge on Windows and Chromium or Chrome on Linux when one is installed (otherwise in an ordinary browser tab). Closing the window stops Inkipite. On Linux, right-clicking the icon also offers **Ugasi Inkipite**.
+Inkipite opens in a window of its own, through Edge or Chrome on Windows and Chromium, Chrome, Brave or Edge on Linux when one is installed (otherwise in an ordinary browser tab). Closing the window stops Inkipite. On Linux, right-clicking the icon also offers **Ugasi Inkipite**.
 
 To update, stop Inkipite and install the newer file the same way. Your books stay where they are; removing Inkipite does not remove them either.
 
@@ -88,7 +89,7 @@ cd inkipite
 
 The installer builds a single jar, copies it to `~/inkipite/app` and adds **Inkipite** to your application menu. Run `install.sh` again to update after pulling changes.
 
-The launcher opens Inkipite in a window of its own (no tabs, no address bar) through Chromium or Google Chrome, with a separate browser profile in `~/inkipite/window`, so it never mixes with your everyday browser. Closing that window stops Inkipite too. Without either, it opens a Firefox tab, or the default browser. To pick another browser, set `INKIPITE_BROWSER`, for example `INKIPITE_BROWSER=firefox ~/inkipite/app/inkipite.sh`. On Windows the window opens through Edge.
+The launcher opens Inkipite in a window of its own (no tabs, no address bar) through Chromium, Google Chrome, Brave or Edge, with a separate browser profile in `~/inkipite/window`, so it never mixes with your everyday browser. Closing that window stops Inkipite too. Without either, it opens a Firefox tab, or the default browser. To pick another browser, set `INKIPITE_BROWSER`, for example `INKIPITE_BROWSER=firefox ~/inkipite/app/inkipite.sh`. On Windows the window opens through Edge, or Chrome when Edge is missing.
 
 **Windows:** clone the repository and double-click `scripts\windows\install.cmd`. It builds the app and installs it the same way as the package.
 
@@ -129,7 +130,7 @@ Inside a book, click the page icon at the top (**izvoz u PDF**, export to PDF), 
 
 A backup is made from **kopije** (copies) at the bottom of the main menu, and automatically at start-up when the last one is older than a day. Each backup is a zip containing `database.zip`, `database.sql` and a `media/` folder. `database.zip` is the quickest way back. `database.sql` holds the same data as plain SQL, for the case where a newer version of Inkipite can no longer open an older database file (see below).
 
-To restore, open **kopije** (copies) at the bottom of the main menu, choose **Vrati iz kopije** (restore from a copy) and pick a saved copy, or load one from disk. Inkipite first makes a copy of the current state, so the restore itself can be undone. It reads `database.sql`, so a copy made by an older version works too.
+To restore, open **kopije** (copies) at the bottom of the main menu, choose **Vrati iz kopije** (restore from a copy) and pick a saved copy, or load one from disk. Inkipite first makes a copy of the current state, so the restore itself can be undone. It reads `database.sql`, so a copy made by an older version works too. If a restore fails, the state from before is put back; if it stops half way, Inkipite says which copy holds the state from before and chooses it, ready to restore. Restore only copies you made yourself: a copy is checked before it runs (see *How it's built*), and anything Inkipite would not have written into one is refused.
 
 The manual steps below are only for the case where Inkipite itself no longer starts. To restore by hand on Linux (with the rpm or deb installer, stop Inkipite with `/opt/inkipite/bin/Inkipite --stop` instead, and its jar is `/opt/inkipite/lib/app/inkipite.jar`):
 
@@ -156,7 +157,7 @@ mv ~/inkipite/data ~/inkipite/data.old && mkdir ~/inkipite/data
 java -cp h2-*.jar org.h2.tools.RunScript -url "jdbc:h2:$HOME/inkipite/data/inkipite" -user sa -script database.sql
 ```
 
-Then copy the `media` folder back as above and start Inkipite.
+Do this only with a copy you made yourself: unlike a restore from the app, it runs the file without checking it. Then copy the `media` folder back as above and start Inkipite.
 
 ## How it's built
 
@@ -164,7 +165,7 @@ Then copy the `media` folder back as above and start Inkipite.
 flowchart LR
   subgraph PC["Your computer (nothing leaves it)"]
     L["Launcher<br/>(InkipiteLauncher.java)"] -->|starts| S["Spring Boot server<br/>127.0.0.1:8765"]
-    L -->|opens| W["Browser window<br/>Chromium · Chrome · Edge<br/>--app mode, own profile"]
+    L -->|opens| W["Browser window<br/>Chromium · Chrome · Brave · Edge<br/>--app mode, own profile"]
     W -->|"REST /api/v1"| S
     S --> DB[("H2 file database<br/>~/inkipite/data")]
     S --> M["Pictures<br/>~/inkipite/media"]
@@ -177,6 +178,8 @@ The Angular app is built into the jar and served by Spring Boot; the launcher st
 - **Offline and local only.** A worldbuilding notebook holds unpublished writing, so it never needs an account or the network. The server listens on `127.0.0.1` only, and `LocalOnlyFilter` refuses requests addressed to any other `Host` and changes sent from another site (by their `Origin`), so another web page in the browser cannot reach or change your books.
 - **H2 in a file, schema by Flyway.** One embedded database needs no installation and lives next to the pictures in `~/inkipite`. Every change to the schema is a numbered Flyway migration and Hibernate only validates it, so an old database is always brought forward the same way. Backups are taken with H2's own `BACKUP` (consistent while running) and also written as plain SQL, which any later H2 version can read; restoring loads that SQL and lets Flyway bring an older copy up to date.
 - **Closing the window stops the server.** A browser in app mode gives no exit code to wait for (Edge hands the window to another process at once), so the launcher watches the window profile's lock instead (`SingletonLock` on Linux, `lockfile` on Windows) and, when it is gone, asks the server to shut down cleanly over `POST /api/v1/shutdown`.
+- **A copy is checked before it is restored.** H2 can do more than tables (write files, run Java), so before a restore `SafeScript` reads the copy's SQL token by token and lets through only what H2's own `SCRIPT` writes: tables, indexes, constraints, rows and a few harmless settings, with no function calls and no expressions after `DEFAULT`. H2 may also load only its own classes (`h2.allowedClasses`), a second wall should the check ever miss something.
+- **The password** is never stored, only a PBKDF2 hash; the unlocked state is an HttpOnly, SameSite=Strict cookie. The lock decides on the same path Spring routes by, and odd spellings of an address (encoded letters, `;`, `..`) are refused first; a test sends such requests over real HTTP.
 - **Export and import of a book live in the frontend.** They use the same REST API as the pages, so no second code path in the backend has to follow every new kind of data; the zip is made with fflate, loaded only when needed. An import builds a new book step by step and removes it again if anything fails.
 - **A small, fast start.** Pages inside a book are lazy routes, preloaded after start, which keeps the initial bundle within its 500 kB budget; Angular runs zoneless, on signals. The interface texts are written in Serbian and looked up in an English dictionary; `scripts/check-i18n.mjs` lists any text that has no translation.
 - **Installers with Java inside.** `jlink` makes a small runtime and `jpackage` turns it into an msi, rpm and deb; a tag runs one GitHub Actions workflow that builds all of them on Windows, Fedora and Ubuntu and attaches them to a draft release.
@@ -199,7 +202,7 @@ cd frontend && npx ng serve               # app on http://localhost:4200, proxie
 
 The installed app and the development server use the same port, so stop one before starting the other.
 
-- **Database changes** go into new Flyway migrations in `backend/src/main/resources/db/migration/` (the next one is `V9__…`). Existing migrations are never edited. Hibernate only validates the schema.
+- **Database changes** go into new Flyway migrations in `backend/src/main/resources/db/migration/` (the next one is `V10__…`). Existing migrations are never edited. Hibernate only validates the schema.
 - **Production build:** `install.sh` / `install.ps1` copy the Angular build into `backend/src/main/resources/static` (ignored by Git) and package everything into one executable jar.
 - **API:** REST under `/api/v1`. Errors are returned as RFC 9457 problem details.
 
